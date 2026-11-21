@@ -111,8 +111,15 @@ on-arrival: {!
         Q.erc_relations -= 5;
         Q.cup_relations -= 5;
         Q.independence_trust -= 10;
-        Q.snap_blame = Q.player_party;
-        Q.snap_counterparty = Q.player_party == "cup" ? "erc" : "cup";
+        var cupVeto = Q.parlament_coalition_sovereignty_assembly_result == "veto" || Q.parlament_coalition_sovereignty_assembly_result == "tie";
+        if (cupVeto) {
+            // The CUP assembly sank the candidate: CUP carries the blame.
+            Q.snap_blame = "cup";
+            Q.snap_counterparty = Q.parlament_coalition_sovereignty_kind == "jxcat" ? "jxcat" : Q.parlament_coalition_sovereignty_kind == "jxsi" ? "jxsi" : Q.parlament_current_ciu;
+        } else {
+            Q.snap_blame = Q.player_party;
+            Q.snap_counterparty = Q.player_party == "cup" ? "erc" : "cup";
+        }
         Q.snap_severity = 0.14;
     }
 !}

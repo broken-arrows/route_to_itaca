@@ -720,7 +720,8 @@ on-arrival: {!
             members = members.concat(constituents.length ? constituents : [partner]);
         }
         return G.joinText(members.filter(function (p, i) {
-            return p != Q.player_party && members.indexOf(p) == i && !(Q[p + "_relations"] > 40);
+            // A repeat election softens the bar slightly; it does not remove it.
+            return p != Q.player_party && members.indexOf(p) == i && !(Q[p + "_relations"] > (Q.parlament_repeat_election ? 35 : 40));
         }).map(function (p) { return G.text("{party} does not trust us enough.", { party: G.nameText("party", p) }); }), " ");
     }
     G.setText(Q, "parlament_coalition_sovereignty_triple_trust_reasons", sovereigntyTrustReasons([Q.parlament_current_ciu, "erc", "cup"]));
@@ -742,7 +743,7 @@ on-arrival: {!
         if (liveCiuRelations > 55 && Q.erc_relations > 55 && !(liveCiuRelations > 65 && Q.erc_relations > 65)) {
             Q.parlament_coalition_sovereignty_cup_cabinet_cost = 1;
         }
-        if (Q.cup_endavant_strength > 30) cupCabinetReasons.push(G.text("Endavant currently holds too much influence within the party, and opposes joining such a reactionary governemnt."));
+        if (Q.cup_endavant_strength > 30) cupCabinetReasons.push(G.text("Endavant currently holds too much influence within the party, and opposes joining such a reactionary government."));
         if (Q.parlament_current_ciu_s >= sP("erc") && Q.cup_thirdsector_strength >= 30) {
             cupCabinetReasons.push(G.text("The Third Sector is currently too strong to accept a National Concentration government led by {party}.", { party: Q.parlament_current_ciu }));
         }
@@ -924,22 +925,7 @@ on-arrival: {!
             G.parlamentShift(Q, {from: "cup", to: {erc: 0.25}});
         }
     }
-    if (Q.cat_spa_relations < 40) {
-        var otherDemographics = Q.parlament_demographics.filter(function (d) { return d != "unemployed" && d != "ind"; });
-        if (Q.psc_leader != "Àngel Ros" && Q.psc_leader != "Montserrat Tura") {
-            G.parlamentShift(Q, {from: "ppc", to: {cs: 1.25}, demographics: ["unemployed"]});
-            G.parlamentShift(Q, {from: "psc", to: {cs: 0.75}, demographics: ["unemployed"]});
-        } else {
-            G.parlamentShift(Q, {from: "ppc", to: {cs: 1.25}, demographics: ["unemployed"]});
-            G.parlamentShift(Q, {from: "psc", to: {cs: 0.25}, demographics: ["unemployed"]});
-            // Cs gained 3 here against 2 lost; the third point now comes from abstention.
-            G.parlamentShift(Q, {from: "ppc", to: {cs: 1}, demographics: ["ind"]});
-            G.parlamentShift(Q, {from: "psc", to: {cs: 1}, demographics: ["ind"]});
-            G.parlamentShift(Q, {from: "abstain", to: {cs: 1}, demographics: ["ind"]});
-        }
-        G.parlamentShift(Q, {from: "ppc", to: {cs: 0.8}, demographics: otherDemographics});
-        G.parlamentShift(Q, {from: "psc", to: {cs: 0.2}, demographics: otherDemographics});
-    }
+    // Repeat-election fatigue (all lists to abstention) is applied in snap_election.
 !}
 call: snap_election
 

@@ -1,5 +1,5 @@
 title: About
-subtitle: v0.1.1 - alpha
+subtitle: v0.1.2 - alpha
 go-to: force_new_page_about
 role: main-menu-item
 
@@ -68,6 +68,10 @@ Any and all reports are most welcome!
 @changelog
 
 = changelog
+
+**v0.1.2**
+
+· Rebalanced Parlament elections, independence trust in government, etc. Securing and pro-independence seat majority should be easier now.
 
 **v0.1.1**
 

@@ -98,7 +98,7 @@ set-jump: policy_concessions
 title: Catalan Independence Policies
 go-to: policy_concessions
 choose-if: parlament_coalition_concessions_indy < 1 and parlament_coalition_leverage >= 5
-unavailable-subtitle: [? if parlament_coalition_concessions_indy >= 1: We've already proposed independence-related concessions.?][? if parlament_coalition_leverage < 5: We don't have enough leverage to propose more concessions.?]
+unavailable-subtitle: [? if parlament_coalition_concessions_indy >= 1: We've already proposed independence-related concessions. ?][? if parlament_coalition_leverage < 5: We don't have enough leverage to propose more concessions.?]
 on-arrival: {!
     Q.parlament_coalition_policy_indy_demanded = true;
     Q.parlament_coalition_concessions = true;

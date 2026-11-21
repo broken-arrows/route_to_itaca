@@ -16,7 +16,7 @@ role: event
 
 = The Question of the Question
 
-[? if president_party == player_party: We are decided ?][? if president_party != player_party: [? if president_gender == "m": President?][? if president_gender == "f": Presidenta?] [+ president +] is decided ?] to make use of the recently-approved Law on Non-Binding Consulatations to organize a plebiscite on Catalan Independence. The big question, however, is what question to ask. 
+[? if president_party == player_party: We are decided ?][? if president_party != player_party: [? if president_gender == "m": President?][? if president_gender == "f": Presidenta?] [+ president +] is decided ?] to make use of the recently-approved Law on Non-Binding Consultations to organize a plebiscite on Catalan Independence. The big question, however, is what question to ask. 
 
 - @short
 - @double

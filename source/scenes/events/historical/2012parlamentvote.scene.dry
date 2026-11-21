@@ -25,7 +25,7 @@ unavailable-subtitle: Speaker of the House [+ speaker +] ([+ speaker_party +]) i
 
 @abstract
 title: Self-determination should arise from broad consensuses
-subtitle: Apealing to democracy and dialogue between institutions, including the European Union, may convince on-the-fence parties to join in.
+subtitle: Appealing to democracy and dialogue between institutions, including the European Union, may convince on-the-fence parties to join in.
 on-arrival: parlament2012psc = 0; parlament2012icv = 1; parlament2012si = 1; erc_roadmap = 1; ciu_roadmap = 1; independence_trust += 5; psc_relations -= 5; icv_relations +=5;
 go-to: timeline2012
 
@@ -138,7 +138,7 @@ on-arrival: {!
 
 <div data-widget="chamber-vote" data-props='{"configFrom":"parlament2012_vote_result"}'></div>
 
-The vote has confortably passed with [+ parlament2012_yes +] out of the [+ parlament_s_majority +] needed. [? if parlament2012psc = 0 : After hours of debate, the PSC was not convinced to join in. Instead, they voted on their own resolution calling for the vote to explicitly happen within the Constitutional framework and with no set time limits. ?][? if parlament2012si = 0: SI has chosen to abstain as they missed a recognition of Catalan sovereignty without mentions of Spain. ?]
+The vote has comfortably passed with [+ parlament2012_yes +] votes in favour, out of the [+ parlament_s_majority +] needed. [? if parlament2012psc = 0 : After hours of debate, the PSC was not convinced to join in. Instead, they voted on their own resolution calling for the vote to explicitly happen within the Constitutional framework and with no set time limits. ?][? if parlament2012si = 0: SI has chosen to abstain as they missed a recognition of Catalan sovereignty without mentions of Spain. ?]
 
 
 - @post_event: Continue...

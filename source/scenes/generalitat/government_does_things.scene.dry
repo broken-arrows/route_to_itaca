@@ -177,8 +177,8 @@ on-arrival: {!
         }
         if (consultationReady)
             add(consultationHolder, consultationField, consultationTarget, G.text("prepare extraordinary polling places for the upcoming non-binding consultation"),
-                consultationMinistry == "education" ? G.text("The Education Ministry adapt and prepare schools and other minsitry-controlled spaces to ensure voting is available to everyone") :
-                    G.text("The Health Ministry will adapt and prepare health centres and other minsitry-controlled spaces f to ensure voting is available to everyone"),
+                consultationMinistry == "education" ? G.text("The Education Ministry adapt and prepare schools and other ministry-controlled spaces to ensure voting is available to everyone") :
+                    G.text("The Health Ministry will adapt and prepare health centres and other ministry-controlled spaces f to ensure voting is available to everyone"),
                 1000, "neutral", "consultation_preparation");
         for (var service of [["education_minister_party", "education_spending", "education", "education"], ["health_minister_party", "healthcare_spending", "healthcare", "health"]]) {
             var level = Q[service[1]];

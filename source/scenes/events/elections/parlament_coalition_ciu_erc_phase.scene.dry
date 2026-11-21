@@ -100,7 +100,7 @@ new-page: true
 go-to: parlament_coalition_setnames
 set-jump: choices
 
-[? if not parlament_coalition_changes: The representatives of [+ parlament_current_ciu +] have come forward with a [?if ciu_erc_coalition_phase > 1: new?] proposal for the formation of a new coalition government: ?][? if parlament_coalition_changes: After our ammendments, the proposal for the formation of a new coalition government looks like this: ?]
+[? if not parlament_coalition_changes: The representatives of [+ parlament_current_ciu +] have come forward with a [?if ciu_erc_coalition_phase > 1: new?] proposal for the formation of a new coalition government: ?][? if parlament_coalition_changes: After our amendments, the proposal for the formation of a new coalition government looks like this: ?]
 
 @choices
 go-to: parlament_coalition_fiscal_policies.summary
@@ -133,7 +133,7 @@ set-jump: policy_concessions
 title: Catalan Independence Policies
 go-to: policy_concessions
 choose-if: parlament_coalition_concessions_indy < 1 and parlament_coalition_leverage >= 5 and (not pdcat_external_support or pdcat_roadmap >= parlament_current_ciu_roadmap)
-unavailable-subtitle: [? if pdcat_external_support and pdcat_roadmap < parlament_current_ciu_roadmap: PDeCAT will not support a national commitment beyond its roadmap.?][? if parlament_coalition_concessions_indy >= 1: We've already proposed independence-related concessions.?][? if parlament_coalition_leverage < 5: We don't have enough leverage to propose more concessions.?]
+unavailable-subtitle: [? if pdcat_external_support and pdcat_roadmap < parlament_current_ciu_roadmap: PDeCAT will not support a national commitment beyond its roadmap.?][? if parlament_coalition_concessions_indy >= 1: We've already proposed independence-related concessions. ?][? if parlament_coalition_leverage < 5: We don't have enough leverage to propose more concessions.?]
 on-arrival: {!
     Q.parlament_coalition_policy_indy_demanded = true;
     Q.parlament_coalition_concessions = true;

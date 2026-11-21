@@ -32,7 +32,7 @@ The Ministry of Education handles the second-largest budget in the Generalitat. 
 - @easy_discard
 
 @prepare_consultation
-title: Adapt schools and other minsitry-controlled spaces for the upcoming non-binding consultation
+title: Adapt schools and other ministry-controlled spaces for the upcoming non-binding consultation
 subtitle: These could be adapted into extraordinary polling stations for those municipalities where the local authorities refuse to collaborate with the organization of such a vote. \[-1 resources\]
 view-if: parlament_non_binding_consultations and not consultation_happened
 choose-if: party_resources >= 1 and consultation_education_preparations < 2

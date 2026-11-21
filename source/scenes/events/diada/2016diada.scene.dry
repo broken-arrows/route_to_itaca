@@ -46,7 +46,8 @@ on-arrival: {!
         // Diada 2016 — post-27S disillusionment, CUP-CDC budget gridlock, smaller crowds.
         // Effect AND street turnout decided dynamically from current state (existing Q
         // vars only). Model + rationale: simulations/diada_dynamics.py.
-        var IM = Q.independence_movement, IT = Q.independence_trust;
+        // Out of office, the street reads the opposition-era trust reserve.
+        var IM = Q.independence_movement, IT = Q.independence_trust_regime == "out" ? Q.independence_trust_reserve : Q.independence_trust;
         Q.diada2016_trust = IT;
         var SD = Q.social_dissent, CSR = Q.cat_spa_relations;
         var pod = Q.podemos_channeling || 0;
