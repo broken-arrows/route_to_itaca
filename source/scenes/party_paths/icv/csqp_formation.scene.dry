@@ -24,7 +24,10 @@ on-arrival: {!
     var nationalLeft = (Q.podemos_congreso_catalunya_support || 0) + (Q.up_congreso_catalunya_support || 0);
     var congresoShare = congresoValid > 0 ? 100 * nationalLeft / congresoValid : 0;
     var allyShare = valid > 0 ? 100 * allied / valid : 0;
-    Q.csqp_autonomy_credible = allyShare >= Math.max(5, congresoShare * autonomyRatio);
+    // Barcelona municipal support for the ICV/BComú space adds weight to the autonomy claim.
+    var leftLocalValid = Q.parties_bcn.reduce((sum, p) => sum + (Q[p + '_local_barcelona_support'] || 0), 0);
+    var leftLocalShare = leftLocalValid > 0 ? 100 * ((Q.icv_local_barcelona_support || 0) + (Q.bcomu_local_barcelona_support || 0)) / leftLocalValid : 0;
+    Q.csqp_autonomy_credible = allyShare + 0.2 * leftLocalShare >= Math.max(5, congresoShare * autonomyRatio);
     Q.csqp_oliveres_cost = Math.max(0, (Q.icv_relations >= 65 ? 1 : 2) - (Q.csqp_podemos_confederal ? 1 : 0));
 
     Q.csqp_formed = true;
@@ -116,7 +119,7 @@ Despite his popularity, the fact is that Arcadi Oliveres is asking for a level o
 title: Arcadi Oliveres has it his way
 subtitle: With our support, he can gather enough momentum to make this work [? if csqp_oliveres_cost = 2: \[-2 resources\] ?][? if csqp_oliveres_cost = 1: \[-1 resources\] ?]
 choose-if: {! return Q.csqp_autonomy_credible && Q.csqp_relations >= 55 && Q.party_resources >= Q.csqp_oliveres_cost; !}
-unavailable-subtitle: [? if not csqp_autonomy_credible: Podemos has too much influence already, and is not willing to let go of this amount of party powers. ?][? if csqp_relations < 55: Our relations with ICV-EUiA (now CSQP) are not good enough. ?][? if party_resources < csqp_oliveres_cost: Not enough resources. ?]
+unavailable-subtitle: [? if not csqp_autonomy_credible: Podemos sees little reason to share the reins with ICV-EUiA and other independents, partners that carry comparatively so little weight... ?][? if csqp_relations < 55: Our relations with ICV-EUiA (now CSQP) are not good enough. ?][? if party_resources < csqp_oliveres_cost: Not enough resources. ?]
 on-arrival: {!
     if (Q.parlament_current_icv == 'csqp' && Q.csqp_leader == '???'
         && Q.csqp_autonomy_credible && Q.csqp_relations >= 55 && Q.party_resources >= Q.csqp_oliveres_cost) {

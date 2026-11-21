@@ -25,7 +25,9 @@ on-arrival: {!
     var allyShare = valid > 0 ? 100 * allied / valid : 0;
     var localValid = Q.parties_bcn.reduce((sum, p) => sum + (Q[p + '_local_barcelona_support'] || 0), 0);
     var bcomuShare = localValid > 0 ? 100 * (Q.bcomu_local_barcelona_support || 0) / localValid : 0;
-    Q.cecp_autonomy_credible = allyShare >= Math.max(5, congresoShare * autonomyRatio);
+    // Barcelona municipal support for the ICV/BComú space adds weight to the autonomy claim.
+    var leftLocalShare = localValid > 0 ? 100 * ((Q.icv_local_barcelona_support || 0) + (Q.bcomu_local_barcelona_support || 0)) / localValid : 0;
+    Q.cecp_autonomy_credible = allyShare + 0.2 * leftLocalShare >= Math.max(5, congresoShare * autonomyRatio);
     Q.cecp_asens_base_credible = bcomuShare >= Math.max(5, congresoShare * autonomyRatio);
     Q.cecp_podemos_sorpasso = (Q.podemos_congreso_s || 0) + (Q.up_congreso_s || 0) > (Q.psoe_congreso_s || 0);
     Q.cecp_oliveres_cost = Q.cecp_podemos_confederal && Q.podemos_ideology.includes('Left Social Democracy') ? 1 : 0;
