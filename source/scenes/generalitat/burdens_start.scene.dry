@@ -39,6 +39,8 @@ These goals, or burdens, for our governance can be achieved by taking at least [
 
 [? if cup_in_gob: · Making clear progress towards Catalan self-determination and independence. ?]
 
+[? if player_roadmap > 1 and independence_movement > 75: As long as the independence movement momentum is kept above <span class="q-band" data-scale="independence_movement" data-band="high">high</span>, steps towards Catalan sovereignty count double. ?]
+
 - @burdens_continue
 
 @burdens_continue

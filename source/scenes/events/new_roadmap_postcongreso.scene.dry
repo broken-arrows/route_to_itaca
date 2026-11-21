@@ -51,7 +51,7 @@ title: Switch to a Tactical Confrontation strategy
 subtitle: A strategy based on institutional confrontation while keeping doors open for, hoping to force the hand of the Gobierno and maybe the EU.
 on-arrival: {!
     Q.independence_trust += 5;
-    Q.independence_momentum += 3;
+    Q.independence_movement += 3;
     Q.erc_civic_dissent -= 3;
     Q.erc_roadmap = 2;
 !}
@@ -65,7 +65,7 @@ choose-if: erc_civic_strength >= 30 and erc_pragmatic_strength < 15
 unavailable-subtitle: [? if erc_pragmatic_strength >= 15: The Pragmatic's faction is too strong at the moment for this to be our chosen roadmap. ?][? if erc_civic_strength < 30: Pro-independence civil organizations close to the party are not strong enough at the moment. ?]
 on-arrival: {!
     Q.independence_trust += 8;
-    Q.independence_momentum += 5;
+    Q.independence_movement += 5;
     Q.erc_civic_strength += 5;
     Q.erc_civic_dissent -= 5;
     Q.erc_pragmatic_dissent += 10;

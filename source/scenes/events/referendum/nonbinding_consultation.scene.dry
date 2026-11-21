@@ -40,7 +40,7 @@ on-arrival: {!
             if (!Q.countdowns.includes("consultation_trial")) Q.countdowns.push("consultation_trial");
         }
         this.achieve("calcotada");
-        Q.burdens_done += 1;
+        Q.burdens_done += Q.player_roadmap > 1 && Q.independence_movement > 75 ? 2 : 1;
         Q.consultation_year = Q.year;
         Q.consultation_month = Q.month;
     }

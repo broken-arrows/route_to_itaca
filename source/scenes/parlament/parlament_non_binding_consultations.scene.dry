@@ -117,11 +117,11 @@ on-arrival: {!
                     Q.question_of_the_question_countdown = 3;
                 }
         }
+        Q.burdens_done += Q.player_roadmap > 1 && Q.independence_movement > 75 ? 2 : 1;
     } else {
         Q.parlament_non_binding_consultations = false;
     }
     Q.coming_from_parlament = false;
-    Q.burdens_done += 1;
 !}
 
 <div data-widget="chamber-vote" data-props='{"configFrom":"parlament_consultations_vote_result"}'></div>

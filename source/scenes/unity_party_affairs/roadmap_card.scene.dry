@@ -104,7 +104,7 @@ on-arrival: {!
     Q.roadmap_year = Q.next_election_year;
     Q.erc_civic_dissent -= 5;
     Q.independence_trust += 5;
-    Q.independence_momentum += 5;
+    Q.independence_movement += 5;
     // TODO: More benefits for actually setting up a roadmap
 !}
 
@@ -145,7 +145,7 @@ on-arrival: {!
         Q.roadmap_year -= 1;
     }
     Q.independence_trust += 5;
-    Q.independence_momentum += 5;
+    Q.independence_movement += 5;
     Q.erc_civic_strength += 3;
     Q.erc_civic_dissent -= 5;
     Q.erc_pragmatic_dissent += 3;
@@ -164,7 +164,7 @@ unavailable-subtitle: [? if roadmap_year >= 2020: Our target year is already qui
 on-arrival: {!
     Q.roadmap_year += 1;
     Q.independence_trust -= 7;
-    Q.independence_momentum -= 2;
+    Q.independence_movement -= 2;
     Q.erc_pragmatic_dissent -= 5;
     Q.erc_civic_dissent += 5;
     Q.erc_pragmatic_strength += 5;
