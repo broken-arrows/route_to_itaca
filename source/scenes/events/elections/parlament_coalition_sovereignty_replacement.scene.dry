@@ -83,9 +83,10 @@ on-arrival: {!
       if (candidate === 'Artur Mas') return false;
       return cupContinuityReasons().length === 0;
     }
-    var repeat = Math.min(15, n(Q.parlament_coalition_mas_veto_failures) * 5);
-    var margin = candidate === 'Artur Mas' ? 10 + (Q.president === 'Artur Mas' ? 5 : 0) : 20;
-    return Q.cup_faction === 'Poble Lliure' && n(Q.cup_poblelliure_strength) > n(Q.cup_endavant_strength) + margin + repeat &&
+    // NPC CUP: faction weight comes from the leadership assembly's points.
+    var repeat = Math.min(3, n(Q.parlament_coalition_mas_veto_failures));
+    var margin = candidate === 'Artur Mas' ? 2 + (Q.president === 'Artur Mas' ? 1 : 0) : 4;
+    return Q.cup_faction === 'Poble Lliure' && n(Q.cup_poble_lliure_points) - n(Q.cup_endavant_points) >= margin + repeat &&
       n(Q.cup_relations) >= (candidate === 'Artur Mas' ? 60 : 65) &&
       (candidate !== 'Artur Mas' || n(Q.parlament_coalition_sovereignty_mas_pressure) >= 2) &&
       (!result || (candidate === 'Artur Mas' ? result === 'approve' : result !== 'veto'));
@@ -98,8 +99,10 @@ on-arrival: {!
       ciu = n(Q[list + '_parlament_s']) * (1 - share);
     }
     var relations = n(Q[Q.parlament_current_ciu + '_relations']);
-    var pressureEnough = n(Q.parlament_coalition_sovereignty_ciu_pressure) >= (relations >= 60 ? 2 : 3);
-    var munteReasons = Q.player_party === 'erc' ? pressureEnough ? reasonList([]) : reasonList([G.text("{party} is.", { party: String(Q.parlament_current_ciu) })]) : cupContinuityReasons();
+    // The CUP assembly's veto counts as one unit of pressure on the partner.
+    var pressureEnough = n(Q.parlament_coalition_sovereignty_ciu_pressure) + (Q.parlament_coalition_sovereignty_assembly_result === 'veto' ? 1 : 0) >= Math.max(1,
+        (relations >= 55 ? 2 : 3) - (Q.parlament_coalition_sovereignty_assembly_result === 'tie' ? 2 : 0) - n(Q.parlament_coalition_mas_veto_failures));
+    var munteReasons = Q.player_party === 'erc' ? pressureEnough ? reasonList([]) : reasonList([G.text("{party} has other leadership preferences, given the circumstances.", { party: String(Q.parlament_current_ciu) })]) : cupContinuityReasons();
     G.setText(Q, "parlament_coalition_sovereignty_munte_reasons", G.joinText(munteReasons.text, ' '));
     Q.parlament_coalition_sovereignty_munte_available = munteReasons.length === 0;
     var romevaReasons = reasonList([]);
@@ -129,6 +132,16 @@ on-arrival: {!
     G.setText(Q, "parlament_coalition_sovereignty_candidate_reason", (function () {
         var name = Q.parlament_coalition_proposal_president_name;
         if (name === 'Artur Mas' && Q.parlament_coalition_sovereignty_withdrawal) return G.literalText("");
+        if (Q.player_party !== 'cup' && ['Carles Puigdemont', 'Raül Romeva'].indexOf(name) >= 0 && Q.parlament_coalition_mas_retired) {
+            // A replacement still needs a social programme, if a smaller one.
+            var replacementCount = policies.filter(function (p) {
+                return Q['parlament_coalition_policy_' + p];
+            }).length;
+            return replacementCount >= 1 ? G.literalText("") : G.text("The CUP expects higher level of social commitment before supporting {name}.", {
+                name: String(name),
+                parlament_coalition_proposal_president_gender: Q.parlament_coalition_proposal_president_gender
+            });
+        }
         if (['Artur Mas', 'Neus Munté'].indexOf(name) < 0) return G.literalText("");
         if (!candidateApproval(Q, name)) {
             var result = Q.parlament_coalition_sovereignty_assembly_result;
@@ -147,14 +160,14 @@ on-arrival: {!
                     pdcat: 'PDeCAT',
                     junts: 'Junts'
                 } [list === 'jxsi' || list === 'jxcat' ? list : Q.parlament_current_ciu] || Q.parlament_current_ciu;
-                var mandate = (result === 'veto' ? G.text("The CUP's National Assembly has voted against the investiture of Artur Mas. ") : (result === 'tie' ? G.text("The CUP's National Assembly tie can hardly be read as an endorsemet of Artur Mas, much less under these conditions. ") : G.text("Until the party membershipe votes on wether to authorize such an exceptional investiture, our veto to Artur Mas remains in place.")));
+                var mandate = (result === 'veto' ? G.text("The CUP's National Assembly has voted against the investiture of Artur Mas. ") : (result === 'tie' ? G.text("The CUP's National Assembly tie can hardly be read as an endorsement of Artur Mas, much less under these conditions. ") : G.text("Until the party membership votes on whether to authorize such an exceptional investiture, our veto to Artur Mas remains in place.")));
                 return G.text("{mandate}{partner} is unwilling to withdraw Artur Mas as the presidential candidate.", {
                     mandate: mandate,
                     partner: String(partner)
                 });
             }
             if (result === 'veto') return (continuity ? G.text('The CUP\'s assembly has rejected Artur Mas, and the party will not accept Neus Munté as an exchange token, citing she is just more of the same CDC.') : G.text('The CUP\'s assembly has voted against the investiture of Artur Mas.'));
-            if (result === 'tie') return (continuity ? G.text('Despite the exceptional tie in the CUP\'s assembly, the party seems unwilling to endorse Neus Munté as an exchange token, citing she is just more of the same CDC.') : G.text('The CUP\'s assembly ended in a tie, which hadrly seems to facilitate the investiture of Artur Mas.'));
+            if (result === 'tie') return (continuity ? G.text('Despite the exceptional tie in the CUP\'s assembly, the party seems unwilling to endorse Neus Munté as an exchange token, citing she is just more of the same CDC.') : G.text('The CUP\'s assembly ended in a tie, which hardly seems to facilitate the investiture of Artur Mas.'));
             if (Q.player_party === 'cup') return G.text('We have no assembly mandate to support Neus Munté as an alternative to Artur Mas.');
             return (continuity ? G.text('While some within the CUP may see Neus Munté as a viable alternative to Artur Mas, many still see her as more CDC.') : G.text('The CUP maintains its veto of Artur Mas and it does not look like an exception will be made despite the offered terms.'));
         }

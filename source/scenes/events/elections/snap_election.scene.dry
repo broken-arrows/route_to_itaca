@@ -44,58 +44,56 @@ on-arrival: {!
     Q.burdens_start_trigger = false;
     Q.countdowns = Q.countdowns.filter(function (id) { return id != "burdens_start"; });
 
-    // ── deadlock / refusal vote shift ──────────────────────────────────────
-    // A collapsed coalition negotiation (or a flat refusal) reshapes the re-run
-    // board: the party blamed for it (the player, as the active negotiator) sheds
-    // support. In a deadlock it flows to the other side of the talks (40%), the
-    // player's ideological neighbour (35%) and abstention (25%); in a flat refusal
-    // it flows to the largest *rival* pro-indy party (60%) and abstention (40%).
-    // Triggers set snap_blame/counterparty/severity before calling this scene;
-    // non-negotiation snaps leave them unset, so nothing shifts.
-    if (Q.snap_blame) {
-        var snapSev = Q.snap_severity || 0.12;
-        var snapNeighbour = ({ erc: "cup", cup: "erc", ciu: "erc" })[Q.snap_blame] || null;
-        var snapRival = Q.snap_counterparty;
-
-        if (!snapRival) {
-            // refusal: reward the largest rival pro-indy party (by seats, not the player)
-            var snapIndy = ["erc", "cup", Q.parlament_current_ciu];
-            var snapBest = 0;
-            for (var si = 0; si < snapIndy.length; si++) {
-                var sp = snapIndy[si];
-                if (!sp || sp === Q.snap_blame) continue;
-                if (sp === Q.parlament_current_ciu && !Q[sp + "_roadmap"]) continue;
-                var sps = Q[sp + "_parlament_s"] || 0;
-                if (sps > snapBest) { snapBest = sps; snapRival = sp; }
-            }
-        }
-
+    // ── repeat-election fatigue and blame ──────────────────────────────────
+    // Each failed formation round costs every list some turnout. The party
+    // blamed for the collapse loses more, mostly to abstention: in a deadlock
+    // the other side of the talks takes 30%, in a flat refusal the largest
+    // rival pro-indy list takes 30%. Shares move on the list each party
+    // actually runs on, so joint lists are charged as well.
+    // Non-negotiation snaps leave the blame unset and are not repeat rounds.
+    var snapList = function (party) {
+        if (!party) return null;
+        if (party == "ciu") party = Q.parlament_current_ciu || party;
+        var joint = ["jxsi", "jxcat", "junts"].filter(function (list) {
+            return list != party && Q[party + "_in_" + list] && !Q[list + "_dissolved"] && Q.parties.indexOf(list) >= 0;
+        });
+        return joint.length ? joint[0] : party;
+    };
+    var snapMove = function (from, share, recipients) {
+        if (!from) return;
         for (var sc of Q.parlament_constituencies) {
             for (var sd of Q.parlament_demographics) {
-                var sBlameKey = Q.snap_blame + "_parlament_" + sc + "_" + sd + "_support";
-                var sMoved = snapSev * (Q[sBlameKey] || 0);
-                if (sMoved <= 0) continue;
-                Q[sBlameKey] -= sMoved;
-                var sAbstainKey = "abstain_parlament_" + sc + "_" + sd + "_support";
-
-                if (Q.snap_counterparty) {
-                    // deadlock split: counterparty 40 / neighbour 35 / abstain 25
-                    Q[Q.snap_counterparty + "_parlament_" + sc + "_" + sd + "_support"] += 0.40 * sMoved;
-                    if (snapNeighbour) {
-                        Q[snapNeighbour + "_parlament_" + sc + "_" + sd + "_support"] += 0.35 * sMoved;
-                        Q[sAbstainKey] += 0.25 * sMoved;
-                    } else {
-                        Q[sAbstainKey] += 0.60 * sMoved;
-                    }
-                } else if (snapRival) {
-                    // refusal split: largest rival pro-indy party 60 / abstain 40
-                    Q[snapRival + "_parlament_" + sc + "_" + sd + "_support"] += 0.60 * sMoved;
-                    Q[sAbstainKey] += 0.40 * sMoved;
-                } else {
-                    Q[sAbstainKey] += sMoved;
-                }
+                var moved = share * (Q[from + "_parlament_" + sc + "_" + sd + "_support"] || 0);
+                if (!(moved > 0)) continue;
+                var to = {};
+                for (var party in recipients) to[party] = (to[party] || 0) + recipients[party] * moved;
+                G.parlamentShift(Q, { from: from, to: to, constituencies: [sc], demographics: [sd] });
             }
         }
+    };
+    if (Q.parlament_repeat_election) {
+        for (var fatigued of Q.parties) {
+            if (fatigued != "abstain") snapMove(fatigued, 0.025, { abstain: 1 });
+        }
+    }
+    if (Q.snap_blame) {
+        var snapSev = Q.snap_severity || 0.12;
+        var snapBlamed = snapList(Q.snap_blame);
+        var snapRival = snapList(Q.snap_counterparty);
+        if (!snapRival) {
+            // refusal: reward the largest rival pro-indy list (by seats)
+            var snapBest = 0;
+            for (var sp of ["erc", "cup", Q.parlament_current_ciu]) {
+                var spList = snapList(sp);
+                if (!spList || spList == snapBlamed) continue;
+                if (sp === Q.parlament_current_ciu && !Q[sp + "_roadmap"]) continue;
+                var sps = Q[spList + "_parlament_s"] || 0;
+                if (sps > snapBest) { snapBest = sps; snapRival = spList; }
+            }
+        }
+        var snapTo = { abstain: snapRival ? 0.7 : 1 };
+        if (snapRival) snapTo[snapRival] = (snapTo[snapRival] || 0) + 0.3;
+        snapMove(snapBlamed, snapSev, snapTo);
 
         Q.snap_blame = null;
         Q.snap_counterparty = null;

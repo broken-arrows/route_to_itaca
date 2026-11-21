@@ -5836,5 +5836,9 @@
   "Our independence promises to our partners have gone unfulfilled.": "Our independence promises to our partners have gone unfulfilled.",
   "The CUP expects at least one social commitment before supporting {name}.": "The CUP expects at least one social commitment before supporting {name}.",
   "The vote has comfortably passed with {parlament2012_yes} votes in favour, where {parlament_s_majority} were needed. {clause1}{clause2}": "The vote has comfortably passed with {parlament2012_yes} votes in favour, where {parlament_s_majority} were needed. {clause1}{clause2}",
-  "We've already proposed independence-related concessions. ": "We've already proposed independence-related concessions. "
+  "We've already proposed independence-related concessions. ": "We've already proposed independence-related concessions. ",
+  "· Rebalanced Parlament elections, independence trust in government, etc. Securing and pro-independence seat majority, and forming pro-independence coalitions should be easier now.": "· Rebalanced Parlament elections, independence trust in government, etc. Securing and pro-independence seat majority, and forming pro-independence coalitions should be easier now.",
+  "{party} has other leadership preferences, given the circumstances.": "{party} has other leadership preferences, given the circumstances.",
+  "The CUP expects higher level of social commitment before supporting {name}.": "The CUP expects higher level of social commitment before supporting {name}.",
+  "The vote has comfortably passed with {parlament2012_yes} votes in favour, out of the {parlament_s_majority} needed. {clause1}{clause2}": "The vote has comfortably passed with {parlament2012_yes} votes in favour, out of the {parlament_s_majority} needed. {clause1}{clause2}"
 }

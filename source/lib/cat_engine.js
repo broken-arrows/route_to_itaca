@@ -140,6 +140,13 @@
       var campaign = Number.isFinite(campaignMonths)
         ? clamp(1 - Math.max(0, campaignMonths) / 6, 0, 1)
         : 0;
+      // A unilateral, governing bloc pushes PSC voters to Cs; an agreement-only
+      // or out-of-office bloc lets them settle back. Neutral near threat 0.41.
+      var threat = Number.isFinite(context.threat)
+        ? clamp(context.threat, 0, 1)
+        : null;
+      var threatPull = threat === null ? 1 : 0.3 + 1.7 * threat;
+      var threatRelief = threat === null ? 1 : 1.4 - threat;
       if (cs > 0 || finite(Q.cs_parlament_s, 0) > 0) {
         var retention = (1 + 0.35 * recovery) / exposure;
         var outward =
@@ -147,7 +154,8 @@
             0.025 *
             movementPressure *
             movementPressure *
-            (0.75 + 0.25 * conflictPressure)) /
+            (0.75 + 0.25 * conflictPressure) *
+            threatPull) /
           retention /
           (1 + cs / Math.max(psc, 0.01));
         var inward =
@@ -155,7 +163,9 @@
           0.008 *
           (1 - movementPressure) *
           (1 - movementPressure) *
-          retention;
+          retention *
+          threatRelief;
+
         var switching =
           (outward - inward) * (0.5 + 0.5 * campaign) * Math.min(scale, 2);
         if (switching > 0)
@@ -167,13 +177,16 @@
       // A live Catalan organization or existing local voters makes Cs viable;
       // national launch amplifies competition, rather than creating votes.
       if (ppc > 0 && (cs > 0 || finite(Q.cs_parlament_s, 0) > 0)) {
-        var salience = movementPressure * (0.75 + 0.25 * conflictPressure);
+        var salience =
+          movementPressure * (0.75 + 0.25 * conflictPressure) * threatPull;
         var launch = Q.spa_cs_active === true ? 1 : 0;
         var viability = clamp(cs / pool / 0.15, 0.35, 1);
         // Persistent PP scandals increase Cs's share of the existing PPC/Cs pool.
         var corruption = clamp(finite(Q.corruption_pp, 0) / 100, 0, 1);
-        var targetCsShare =
-          0.32 + 0.2 * salience + 0.12 * launch + 0.16 * corruption;
+        var targetCsShare = Math.min(
+          0.85,
+          0.32 + 0.2 * salience + 0.12 * launch + 0.16 * corruption,
+        );
         var gap = Math.max(0, pool * targetCsShare - cs);
         var rate = clamp(
           0.075 * (1 + 0.5 * launch + 0.35 * campaign) * scale * viability,
@@ -299,7 +312,14 @@
             0,
             finite(context.support[context.carriers.abs], 0),
           );
-          var csPressure = movement * (0.82 + 0.18 * conflict);
+          var threatPull = Number.isFinite(context.threat)
+            ? 0.3 + 1.7 * clamp(context.threat, 0, 1)
+            : 1;
+          var csPressure = clamp(
+            movement * (0.82 + 0.18 * conflict) * threatPull,
+            0,
+            1,
+          );
           var csFlow =
             (abstention * 0.012 * csPressure * speed) /
               (1 + cs / Math.max(abstention, 0.01)) -
@@ -1041,6 +1061,7 @@
     traceWeight = 0,
     knownCarriers,
     recruitmentScale = 1,
+    independenceLossScale = 1,
   ) {
     const parties = [...new Set([...(Q.parties || []), "abstain"])];
     const key = (party) => `${party}_parlament_${prov}_${demo}_support`;
@@ -1153,6 +1174,8 @@
             Math.max(0, route.returningAmount || 0),
           );
           amount = returning + (amount - returning) * recruitmentScale;
+        } else if (isIndependenceRecruitment(destination, source)) {
+          amount *= independenceLossScale;
         }
         requests.push({
           from,
@@ -1590,6 +1613,8 @@
     const prev_welfare = Q.welfare_index;
     const prev_cat_spa = Q.cat_spa_relations;
     const prev_indy_mov = Q.independence_movement;
+    // Government changes reset trust before it is observed as a vote signal.
+    const trustRegime = advanceIndependenceTrustRegime(Q);
     const prev_indy_trust = Q.independence_trust;
     // Old saves have no prior observation. Start from their current signals,
     // then preserve subsequent event changes through normal save/restore.
@@ -1620,8 +1645,10 @@
     const gen_mod_gdp = Q.GEN_GDP_ABS[gen_key] || 0;
     const spa_adj = (Q.cat_spa_relations - 38.0) * 0.015;
     const indy_drag =
-      -Math.max(0, (Q.independence_movement - Q.independence_trust) / 100) *
-      1.2;
+      -Math.max(
+        0,
+        (Q.independence_movement - Q.independence_trust_perceived) / 100,
+      ) * 1.2;
 
     const qe_strip =
       !Q.ecb_qe && (Q.year > 2015 || (Q.year === 2015 && Q.month >= 3))
@@ -1771,7 +1798,11 @@
     const AMPLITUDE_TRUST_WEIGHT = 0.5;
 
     const mov_norm = clamp((Q.independence_movement - 25) / (95 - 25), 0, 1);
-    const trust_inv = clamp(1 - (Q.independence_trust - 15) / (60 - 15), 0, 1);
+    const trust_inv = clamp(
+      1 - (Q.independence_trust_perceived - 15) / (60 - 15),
+      0,
+      1,
+    );
 
     const seasonal_amplitude = clamp(
       1.0 +
@@ -1793,12 +1824,23 @@
     );
 
     const law_mod_trust = mod(Q, "independence_trust"); // <-- policy hook
-    const trust_drift = (gen_key === "ART155" ? -1.8 : 0.06) + law_mod_trust;
-    Q.independence_trust = clamp(
-      Q.independence_trust + trust_drift + gaussianRandom(Q, 0, 0.4),
-      15,
-      60,
-    );
+    if (trustRegime === "out") {
+      // No pro-independence government holds the trust being measured.
+      Q.independence_trust = 0;
+    } else {
+      const honeymoon = (Q.independence_trust_honeymoon || 0) > 0 ? 0.35 : 0;
+      if (honeymoon) Q.independence_trust_honeymoon -= 1;
+      const trust_drift = 0.06 + honeymoon + law_mod_trust;
+      Q.independence_trust = clamp(
+        Q.independence_trust + trust_drift + gaussianRandom(Q, 0, 0.4),
+        15,
+        60,
+      );
+    }
+    Q.independence_trust_perceived =
+      trustRegime === "out"
+        ? Q.independence_trust_reserve
+        : Q.independence_trust;
 
     // 7. SOCIAL DISSENT
     let unemp_contrib;
@@ -1890,8 +1932,18 @@
     }
 
     // One opening national snapshot prevents province order from changing damping.
-    const recruitmentScale = independenceRecruitmentScale(
-      cardNationalIndependenceShare(Q),
+    const independenceShare = cardNationalIndependenceShare(Q);
+    const recruitmentScale = independenceRecruitmentScale(independenceShare);
+    const floorPressure = independenceFloorPressure(independenceShare);
+    // Mirror of recruitment damping: departures from the bloc slow below 45%.
+    const independenceLossScale = 1 / (1 + 4 * floorPressure * floorPressure);
+    Q.parlament_unionist_threat = parlamentUnionistThreat(
+      Q,
+      independenceShare,
+      trustRegime,
+    );
+    const csInOffice = ["cat_coalition", "cat_coalition_support"].some(
+      (role) => Array.isArray(Q[role]) && Q[role].includes("cs"),
     );
     const disappointmentProfile = getParlamentDisappointmentProfile(Q);
     for (const prov of PROVINCES) {
@@ -1987,12 +2039,23 @@
             demographic: demo,
             carriers,
             support,
+            threat: Q.parlament_unionist_threat,
+          }),
+        );
+        transfers.push(
+          ...buildParlamentThreatTransfers(Q, {
+            carriers,
+            support,
+            threat: Q.parlament_unionist_threat,
+            floorPressure,
+            csInOffice,
           }),
         );
         transfers.push(
           ...parlamentCompetition.buildParlamentCompetitionTransfers(Q, {
             dCatSpa: d_cat_spa,
             scaleCatSpa: nl_d.cat_spa * nl_p.cat_spa,
+            threat: Q.parlament_unionist_threat,
             activeFederalLeft: carriers.fl,
             support: Object.fromEntries(
               ["ppc", "cs", "psc", "fl"].map((f) => [
@@ -2057,7 +2120,13 @@
           -assignedFlow * 0.7,
         );
 
-        const lowTrust = clamp((38 - Q.independence_trust) / 20, 0, 1);
+        const lowTrust = clamp(
+          (38 -
+            (Q.independence_trust_perceived ?? Q.independence_trust ?? 40)) /
+            20,
+          0,
+          1,
+        );
         const toCup = 0.15 + 0.35 * lowTrust;
         const toIl = 0.8 - toCup;
 
@@ -2074,19 +2143,20 @@
         // The remaining 20% of squeezedFlow stays with PSC/abstention.
 
         // ── TRUST DISENGAGEMENT ──────────────────────────────────────────
-        // Falling indytrust at high indymov → icr+il bleed into abs
+        // Falling indytrust at high indymov → icr+il bleed into abs.
+        // Signed: recovering trust re-engages them, so noise cannot ratchet.
         const TRUST_DISENGAGE_THRESHOLD = 60.0;
         const TRUST_DISENGAGE_COEFF = 0.08;
         if (
-          d_vars[1] < 0 &&
+          Math.abs(d_vars[1]) > 1e-9 &&
           Q.independence_movement > TRUST_DISENGAGE_THRESHOLD
         ) {
           const indy_factor =
             (Q.independence_movement - TRUST_DISENGAGE_THRESHOLD) /
             (100.0 - TRUST_DISENGAGE_THRESHOLD);
           const abs_gain =
-            TRUST_DISENGAGE_COEFF *
-            Math.abs(d_vars[1]) *
+            -TRUST_DISENGAGE_COEFF *
+            d_vars[1] *
             indy_factor *
             nl_d.cup_trust *
             nl_p.cup_trust;
@@ -2207,7 +2277,7 @@
           const fncPressure = dissentFactor * 0.35;
 
           if (fncPressure > 0) {
-            const rawInflow = 0.018 * fncPressure * nl_d.dissent * nl_p.dissent;
+            const rawInflow = 0.03 * fncPressure * nl_d.dissent * nl_p.dissent;
 
             // Low momentum: Catalanist far-right challenger to PP/Vox.
             // High momentum: nationalist-process breakaway, above all from ICR
@@ -2275,6 +2345,7 @@
           traceWeight,
           carriers,
           recruitmentScale,
+          independenceLossScale,
         );
       }
     }
@@ -2401,12 +2472,20 @@
       if (Q.year > 2015 && Q.independence_movement > 60) {
         const imSurplus = (Q.independence_movement - 60) * 0.1;
         if (BCN_ICR_PARTIES.has(party) || party === "erc") {
-          const trustFactor = clamp((Q.independence_trust - 25) / 20, 0, 1);
+          const trustFactor = clamp(
+            ((Q.independence_trust_perceived ?? Q.independence_trust ?? 40) -
+              25) /
+              20,
+            0,
+            1,
+          );
           const coeff = party === "erc" ? 0.35 : 0.22;
           delta += coeff * imSurplus * trustFactor;
         } else if (party === "cup" || party === "primaries") {
           const frustrationFactor = clamp(
-            (38 - Q.independence_trust) / 20,
+            (38 -
+              (Q.independence_trust_perceived ?? Q.independence_trust ?? 40)) /
+              20,
             0,
             1,
           );
@@ -3520,6 +3599,125 @@
     return (independenceVotes / validVotes) * 100;
   }
 
+  // Roadmap ambition, seat-weighted: none, agreement, open, unilateral.
+  const INDEPENDENCE_ROADMAP_PUSH = [0, 0.15, 0.5, 1];
+  const UNILATERAL_BY_DEFAULT = new Set(["fnc", "si", "primaries", "fr"]);
+  function independenceRoadmapPush(Q, parties) {
+    let seats = 0;
+    let push = 0;
+    for (const party of new Set(Array.isArray(parties) ? parties : [])) {
+      if (!CARD_INDEPENDENCE_PARTIES.has(party)) continue;
+      const partySeats = Math.max(0, Number(Q[party + "_parlament_s"]) || 0);
+      if (!partySeats) continue;
+      const raw = Number(Q[party + "_roadmap"]);
+      const level = Number.isFinite(raw)
+        ? clamp(Math.round(raw), 0, 3)
+        : UNILATERAL_BY_DEFAULT.has(party)
+          ? 3
+          : 1;
+      seats += partySeats;
+      push += partySeats * INDEPENDENCE_ROADMAP_PUSH[level];
+    }
+    return { seats, push: seats > 0 ? push / seats : 0 };
+  }
+
+  // "out": a non-pro-independence party leads (or ART155); "mixed": a
+  // pro-independence president governs with non-pro-independence partners.
+  function independenceGovernmentRegime(Q) {
+    const cabinet = Array.isArray(Q.cat_coalition) ? Q.cat_coalition : [];
+    if (!cabinet.length) return null;
+    const lead = cabinet.includes(Q.president_party)
+      ? Q.president_party
+      : cabinet[0];
+    if (!CARD_INDEPENDENCE_PARTIES.has(lead)) return "out";
+    return cabinet.some(
+      (party) => party !== "unio" && !CARD_INDEPENDENCE_PARTIES.has(party),
+    )
+      ? "mixed"
+      : "indy";
+  }
+
+  // Returning to office restores trust from the opposition-era reserve
+  function recoveredIndependenceTrust(Q) {
+    const reserve = Number.isFinite(Q.independence_trust_reserve)
+      ? Q.independence_trust_reserve
+      : 30;
+    const bloc = independenceRoadmapPush(Q, Q.parties || []);
+    const cabinet = independenceRoadmapPush(Q, Q.cat_coalition || []);
+    const majority = Number(Q.parlament_s_majority) || 68;
+    const trust =
+      30 +
+      0.35 * (reserve - 30) +
+      clamp(0.25 * ((Q.independence_movement ?? 52) - 52), -5, 6) +
+      clamp(0.5 * (bloc.seats - majority), -4, 6) +
+      6 * (cabinet.push - 0.4) -
+      (Q.broken_roadmap ? 8 : 0);
+    return clamp(trust, 22, 55);
+  }
+
+  function advanceIndependenceTrustRegime(Q) {
+    const previous = Q.independence_trust_regime;
+    const regime = independenceGovernmentRegime(Q) || previous || "indy";
+    let trust = Number.isFinite(Q.independence_trust)
+      ? Q.independence_trust
+      : 28;
+    let reserve = Number.isFinite(Q.independence_trust_reserve)
+      ? Q.independence_trust_reserve
+      : trust;
+    if (previous === "out") {
+      // Trust is pinned at 0 out of office; event changes since the last tick
+      // belong to the opposition-era reserve instead.
+      reserve = clamp(reserve + trust, 0, 60);
+      reserve += 0.03 * (30 - reserve);
+    }
+    let rebase = false;
+    if (regime === "out") {
+      if (previous && previous !== "out") reserve = clamp(trust, 0, 60);
+      trust = 0;
+      rebase = true;
+    } else if (previous === "out") {
+      Q.independence_trust_reserve = reserve;
+      trust = recoveredIndependenceTrust(Q);
+      if (regime === "mixed") trust = Math.max(15, 0.75 * trust);
+      Q.independence_trust_honeymoon = 6;
+      rebase = true;
+    } else if (regime === "mixed" && previous === "indy") {
+      trust = Math.max(15, 0.65 * trust);
+      rebase = true;
+    }
+    Q.independence_trust = trust;
+    Q.independence_trust_reserve = reserve;
+    Q.independence_trust_regime = regime;
+    Q.independence_trust_perceived = regime === "out" ? reserve : trust;
+    if (rebase && Q.parlament_signal_baseline)
+      Q.parlament_signal_baseline.independence_trust = trust;
+    return regime;
+  }
+
+  // Unionist mobilisation answers a credible threat: bloc strength, the
+  // ambition of its roadmaps (governing roadmaps weigh most) and office.
+  function parlamentUnionistThreat(Q, independenceShare, regime) {
+    const strength = clamp((independenceShare - 38) / 14, 0, 1);
+    const bloc = independenceRoadmapPush(Q, Q.parties || []).push;
+    const cabinet = independenceRoadmapPush(Q, Q.cat_coalition || []);
+    const push =
+      regime === "out" || !cabinet.seats
+        ? bloc
+        : 0.4 * bloc + 0.6 * cabinet.push;
+    const office = regime === "out" ? 0.35 : regime === "mixed" ? 0.7 : 1;
+    return clamp(
+      strength * strength * (3 - 2 * strength) * (0.25 + 0.75 * push) * office,
+      0,
+      1,
+    );
+  }
+
+  // Bloc support has trouble falling below 45% of valid votes, and real
+  // trouble near 35%: departures are damped, abstainers drift back.
+  function independenceFloorPressure(independenceShare) {
+    return clamp((45 - independenceShare) / 10, 0, 1);
+  }
+
   // Collective role weights: adding a partner divides responsibility rather
   // than increasing the size of the shock. Strongest formal role wins overlaps.
   function getParlamentResponsibility(Q) {
@@ -3563,6 +3761,70 @@
     fnc: { abs: 0.45, icr: 0.25, cup: 0.2, ppc: 0.1 },
   };
 
+  // Broken social commitments mostly demobilise pro-independence voters: the floor can bring abstainers back, while CUP is not fed further.
+  const BROKEN_BURDENS_ROUTES = {
+    icr: { abs: 0.75, cup: 0.08, psc: 0.07, il: 0.05, fl: 0.05 },
+    il: { abs: 0.75, cup: 0.1, fl: 0.1, psc: 0.05 },
+    cup: { abs: 0.8, il: 0.1, fl: 0.1 },
+    pdcat: { abs: 0.75, icr: 0.15, psc: 0.1 },
+    fnc: { abs: 0.8, cup: 0.1, ppc: 0.1 },
+  };
+
+  const INDEPENDENCE_FAMILIES = ["icr", "il", "cup", "pdcat", "fnc"];
+  const CS_DEFLATION_ROUTES = { psc: 0.45, abs: 0.35, ppc: 0.12, vox: 0.08 };
+
+  // Threat-side transfers: the bloc floor draws abstainers back in proportion to current bloc lists; Cs deflates without a threat and faster in office.
+  function buildParlamentThreatTransfers(Q, context) {
+    const { carriers, support } = context;
+    const requests = [];
+    const floor = clamp(context.floorPressure || 0, 0, 1);
+    const abstention = Math.max(0, support[carriers.abs] || 0);
+    if (floor > 0 && abstention > 0) {
+      const lists = new Map();
+      for (const family of INDEPENDENCE_FAMILIES) {
+        const carrier = carriers[family];
+        if (carrier && !lists.has(carrier)) lists.set(carrier, family);
+      }
+      const total = [...lists.keys()].reduce(
+        (n, carrier) => n + Math.max(0, support[carrier] || 0),
+        0,
+      );
+      const pool = abstention * 0.01 * floor * floor * (3 - 2 * floor);
+      if (total > 0)
+        for (const [carrier, family] of lists) {
+          const amount = (pool * Math.max(0, support[carrier] || 0)) / total;
+          if (amount > 0)
+            requests.push({
+              mechanism: "nonlinear.independence_floor",
+              from: "abs",
+              to: family,
+              amount,
+              returningAmount: amount,
+            });
+        }
+    }
+    const cs = Math.max(0, support[carriers.cs] || 0);
+    const threat = Number.isFinite(context.threat)
+      ? clamp(context.threat, 0, 1)
+      : 0.45;
+    const calm = clamp((0.45 - threat) / 0.45, 0, 1);
+    const rate = 0.012 * calm + (context.csInOffice ? 0.025 : 0);
+    if (cs > 0 && rate > 0) {
+      const routes = Object.entries(CS_DEFLATION_ROUTES).filter(
+        ([to]) => carriers[to] && carriers[to] !== carriers.cs,
+      );
+      const total = routes.reduce((n, [, share]) => n + share, 0);
+      for (const [to, share] of routes)
+        requests.push({
+          mechanism: "nonlinear.cs_deflation",
+          from: "cs",
+          to,
+          amount: (cs * rate * share) / total,
+        });
+    }
+    return requests;
+  }
+
   // Broken social commitments cost existing support, not just campaign appeal.
   // At full responsibility the base loss is 0.6% of current support per tick.
   // Sovereignty credibility can at most double it; each ingredient adds 0.5.
@@ -3582,7 +3844,12 @@
     for (const [from, weight] of Object.entries(responsibility)) {
       if (!carriers[from]) continue;
       const sovereignty = ["icr", "il", "cup", "pdcat", "fnc"].includes(from);
-      const distrust = clamp((40 - (Q.independence_trust ?? 40)) / 25, 0, 1);
+      const distrust = clamp(
+        (40 - (Q.independence_trust_perceived ?? Q.independence_trust ?? 40)) /
+          25,
+        0,
+        1,
+      );
       const amplification = sovereignty
         ? 1 + (Q.broken_roadmap ? 0.5 : 0) + 0.5 * distrust
         : 1;
@@ -3592,7 +3859,8 @@
         weight *
         amplification;
       const alternatives = Object.entries(
-        PARLAMENT_ACCOUNTABILITY_ROUTES[from] || { abs: 1 },
+        BROKEN_BURDENS_ROUTES[from] ||
+          PARLAMENT_ACCOUNTABILITY_ROUTES[from] || { abs: 1 },
       ).filter(([to]) => carriers[to] && !responsible.has(carriers[to]));
       const total = alternatives.reduce((sum, [, share]) => sum + share, 0);
       for (const [to, share] of alternatives)
@@ -4569,7 +4837,12 @@
       Q.parlament_disappointment = { version: 1, frustration: 0, cells: {} };
     const state = Q.parlament_disappointment;
     const movement = clamp(((Q.independence_movement ?? 45) - 45) / 40, 0, 1);
-    const distrust = clamp((40 - (Q.independence_trust ?? 40)) / 25, 0, 1);
+    const distrust = clamp(
+      (40 - (Q.independence_trust_perceived ?? Q.independence_trust ?? 40)) /
+        25,
+      0,
+      1,
+    );
     const pressure = movement * distrust;
     const rate = pressure > state.frustration ? 0.08 : 0.12;
     state.frustration += (pressure - state.frustration) * rate;

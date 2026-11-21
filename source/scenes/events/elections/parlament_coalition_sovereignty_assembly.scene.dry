@@ -52,20 +52,37 @@ on-arrival: {!
     var en = Math.max(0, n(Q.cup_endavant_strength));
     var third = Math.max(0, n(Q.cup_thirdsector_strength));
     var total = Math.max(1, pl + en + third);
+    var share;
+    var leadershipPoints = Number.isFinite(Number(Q.cup_poble_lliure_points)) && Number.isFinite(Number(Q.cup_endavant_points)) &&
+        Q.cup_poble_lliure_points !== undefined && Q.cup_endavant_points !== undefined;
+    if (Q.player_party === 'cup' || !leadershipPoints) {
+        // Player factions hold real strengths; an NPC CUP before any
+        // leadership assembly keeps the authored starting balance.
+        share = (pl * 0.85 + en * 0.1 + third * 0.4) / total;
+    } else {
+        // NPC CUP: faction points recomputed for the current context (the ERC
+        // side calls cup_leadership.points first), plus the sitting leadership,
+        // which still carries weight after the internal balance has shifted.
+        share = 0.5 + 0.02 * (n(Q.cup_poble_lliure_points) - n(Q.cup_endavant_points));
+        if (Q.cup_faction === 'Poble Lliure') share += 0.04;
+        if (Q.cup_faction === 'Endavant') share -= 0.04;
+    }
     // The offered programme matters to members in either player perspective.
-    var share = (pl * 0.85 + en * 0.1 + third * 0.4) / total;
     var terms = Q.parlament_coalition_sovereignty_last_terms || [];
     share += Math.min(3, terms.length) * 0.015;
     if (Q.parlament_coalition_concessions_indy) share += 0.015;
-    if (Q.player_party === 'erc') share += clamp((n(Q.cup_relations) - 60) / 500, -0.04, 0.04);
+    if (Q.player_party === 'erc') {
+        share += clamp((n(Q.cup_relations) - 60) / 400, -0.05, 0.05);
+        if (Q.speaker_party === 'cup') share += 0.015;
+    }
     if (Q.player_party === 'cup') {
       share += n(Q.parlament_coalition_sovereignty_assembly_campaign) * 0.025;
       share += clamp((n(Q.erc_relations) + n(Q[Q.parlament_current_ciu + '_relations']) - 120) / 1000, -0.04, 0.04);
       share += (en * n(Q.cup_endavant_dissent) * 0.003 - pl * n(Q.cup_poblelliure_dissent) * 0.003) / total;
     }
-    share = clamp(share + (draw() - 0.5) * 0.08, 0, 1);
+    share = clamp(share + (draw() - 0.5) * 0.12, 0, 1);
     // A narrowly divided assembly can produce a real 1515-1515 tie.
-    var yes = Math.abs(share - 0.5) <= 0.01 ? 1515 : Math.round(3030 * share);
+    var yes = Math.abs(share - 0.5) <= 0.015 ? 1515 : Math.round(3030 * share);
     Q.parlament_coalition_sovereignty_assembly_yes = yes;
     Q.parlament_coalition_sovereignty_assembly_yes_pc = Math.round(Q.parlament_coalition_sovereignty_assembly_yes * 1000 / 3030) / 10;
     Q.parlament_coalition_sovereignty_assembly_result = yes === 1515 ? 'tie' : yes > 1515 ? 'approve' : 'veto';
@@ -110,7 +127,11 @@ on-arrival: {!
     // Called after the ballot, then once after the final recess has elapsed.
     function n(value) { return Number(value) || 0; }
     var result = Q.parlament_coalition_sovereignty_assembly_result;
-    var pressureEnough = n(Q.parlament_coalition_sovereignty_ciu_pressure) >= (n(Q[Q.parlament_current_ciu + '_relations']) >= 60 ? 2 : 3);
+    // A tied assembly leaves the candidate exposed (two fewer pushes needed), and
+    // each investiture already lost over Mas one fewer. The assembly's public
+    // veto is itself one unit of pressure on the partner.
+    var pressureEnough = n(Q.parlament_coalition_sovereignty_ciu_pressure) + (result === 'veto' ? 1 : 0) >= Math.max(1,
+        (n(Q[Q.parlament_current_ciu + '_relations']) >= 55 ? 2 : 3) - (result === 'tie' ? 2 : 0) - n(Q.parlament_coalition_mas_veto_failures));
     var mandateVeto = Q.player_party === 'cup' && ['veto', 'tie'].indexOf(result) >= 0;
     Q.parlament_coalition_sovereignty_replacement_needed = !Q.rubicon && Q.parlament_coalition_sovereignty_phase === 3 &&
         Q.parlament_coalition_proposal_president_name === 'Artur Mas' && !!result && result !== 'approve' && (pressureEnough || mandateVeto);

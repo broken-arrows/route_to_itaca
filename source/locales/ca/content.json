@@ -5860,5 +5860,9 @@
   "Our independence promises to our partners have gone unfulfilled.": null,
   "The CUP expects at least one social commitment before supporting {name}.": null,
   "The vote has comfortably passed with {parlament2012_yes} votes in favour, where {parlament_s_majority} were needed. {clause1}{clause2}": null,
-  "We've already proposed independence-related concessions. ": null
+  "We've already proposed independence-related concessions. ": null,
+  "· Rebalanced Parlament elections, independence trust in government, etc. Securing and pro-independence seat majority, and forming pro-independence coalitions should be easier now.": "· Canvis per a millorar el balanç per les eleccions al Parlament, així com pel funcionament de la confiança del moviment independentista en el govern. Ara, aconseguir una majoria independentista en escons i formar govern hauria de ser més fàcil.",
+  "{party} has other leadership preferences, given the circumstances.": null,
+  "The CUP expects higher level of social commitment before supporting {name}.": null,
+  "The vote has comfortably passed with {parlament2012_yes} votes in favour, out of the {parlament_s_majority} needed. {clause1}{clause2}": null
 }

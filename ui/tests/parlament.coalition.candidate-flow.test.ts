@@ -35,6 +35,8 @@ function qbase(overrides: Record<string, any> = {}): Record<string, any> {
     erc_relations: 75, cup_relations: 75, cup_faction: 'Poble Lliure',
     cup_poblelliure_strength: 50, cup_endavant_strength: 30, cup_thirdsector_strength: 20,
     cup_poblelliure_dissent: 15, cup_endavant_dissent: 15, cup_thirdsector_dissent: 15,
+    // An NPC CUP leans by its last leadership assembly's faction points.
+    cup_poble_lliure_points: 5, cup_endavant_points: 0,
     erc_parlament_s: 0, cdc_parlament_s: 0, cup_parlament_s: 10,
     jxsi_parlament_s: 62, jxsi_formation_num: 50,
     parlament_coalition_proposal_president: 'jxsi',
@@ -253,9 +255,10 @@ describe('presidential pressure, assembly and nomination', () => {
     }
   });
 
-  it.each([['veto', 20, 60, 0.5], ['approve', 70, 10, 0.5], ['tie', 50, 30, 0.0625]])
-    ('NPC ballot produces %s from faction strength and one saved draw', (result, pl, en, roll) => {
-      const q = qbase({ cup_poblelliure_strength: pl, cup_endavant_strength: en, cup_relations: 60, parlament_coalition_concessions_indy: 0 });
+  // 0.5 + 0.02 × (PL − Endavant points) ± 0.03 leadership + (roll − 0.5) × 0.12; ties within ±0.015.
+  it.each([['veto', 0, 4, 'Endavant', 0.5], ['approve', 4, 0, 'Poble Lliure', 0.5], ['tie', 1, 1, 'Third Sector', 0.6]])
+    ('NPC ballot produces %s from leadership points and one saved draw', (result, pl, en, faction, roll) => {
+      const q = qbase({ cup_poble_lliure_points: pl, cup_endavant_points: en, cup_faction: faction, cup_relations: 60, parlament_coalition_concessions_indy: 0 });
       const draw = vi.fn(() => Number(roll));
       action('parlament_coalition_sovereignty_assembly', 'vote', q, draw);
       expect(q[P + 'assembly_result']).toBe(result);
@@ -266,6 +269,25 @@ describe('presidential pressure, assembly and nomination', () => {
       expect(draw).toHaveBeenCalledTimes(1);
       expect(saved[P + 'assembly_yes']).toBe(q[P + 'assembly_yes']);
     });
+
+  it('NPC ballot counts the CUP Speaker and CUP relations', () => {
+    // Shares stay well below the tie band: 0.40 plain, +0.015 Speaker, +0.05 relations cap.
+    const base = { cup_poble_lliure_points: 0, cup_endavant_points: 2, cup_faction: 'Third Sector', parlament_coalition_concessions_indy: 0 };
+    const plain = qbase({ ...base, cup_relations: 60 });
+    const speaker = qbase({ ...base, cup_relations: 60, speaker_party: 'cup' });
+    const friendly = qbase({ ...base, cup_relations: 100 });
+    for (const q of [plain, speaker, friendly]) action('parlament_coalition_sovereignty_assembly', 'vote', q, vi.fn(() => 0));
+    expect(Math.abs(speaker[P + 'assembly_yes'] - plain[P + 'assembly_yes'] - 3030 * 0.015)).toBeLessThanOrEqual(1);
+    expect(Math.abs(friendly[P + 'assembly_yes'] - plain[P + 'assembly_yes'] - 3030 * 0.05)).toBeLessThanOrEqual(1);
+    expect([plain, speaker, friendly].map(q => q[P + 'assembly_result'])).toEqual(['veto', 'veto', 'veto']);
+  });
+
+  it('NPC ballot weighs the sitting CUP leadership on top of the faction points', () => {
+    const base = { cup_poble_lliure_points: 0, cup_endavant_points: 3, cup_relations: 60, parlament_coalition_concessions_indy: 0 };
+    const [pl, en] = ['Poble Lliure', 'Endavant'].map(cup_faction => qbase({ ...base, cup_faction }));
+    for (const q of [pl, en]) action('parlament_coalition_sovereignty_assembly', 'vote', q, vi.fn(() => 0.2));
+    expect(Math.abs(pl[P + 'assembly_yes'] - en[P + 'assembly_yes'] - 3030 * 0.08)).toBeLessThanOrEqual(1);
+  });
 
   it('NPC ballot ignores hidden faction dissent', () => {
     const a = qbase(), b = qbase({ cup_poblelliure_dissent: 100, cup_endavant_dissent: 100, cup_thirdsector_dissent: 100 });
@@ -364,19 +386,20 @@ describe('presidential pressure, assembly and nomination', () => {
     expect(q[P + 'reject_reasons']).not.toContain('voted against');
   });
 
+  // Munté needs Poble Lliure points ahead of Endavant by 4 (Endavant 0 here).
   it.each([
-    ['Artur Mas', 45, 60, 2, true],
-    ['Artur Mas', 46, 60, 2, true],
-    ['Artur Mas', 46, 59, 2, true],
-    ['Artur Mas', 46, 60, 1, false],
-    ['Neus Munté', 50, 65, 3, false],
-    ['Neus Munté', 51, 65, 3, true],
-    ['Neus Munté', 51, 64, 3, false],
-    ['Neus Munté', 51, 65, 2, false],
-  ])('checks deterministic NPC acceptance for %s (PL %s, relations %s, policies %s)', (name, strength, relations, policies, accepted) => {
+    ['Artur Mas', 2, 60, 2, true],
+    ['Artur Mas', 3, 60, 2, true],
+    ['Artur Mas', 3, 59, 2, true],
+    ['Artur Mas', 3, 60, 1, false],
+    ['Neus Munté', 3, 65, 3, false],
+    ['Neus Munté', 4, 65, 3, true],
+    ['Neus Munté', 4, 64, 3, false],
+    ['Neus Munté', 4, 65, 2, false],
+  ])('checks deterministic NPC acceptance for %s (PL points %s, relations %s, policies %s)', (name, points, relations, policies, accepted) => {
     const q = qbase({
       parlament_coalition_proposal_president_name: name,
-      cup_poblelliure_strength: strength, cup_relations: relations,
+      cup_poble_lliure_points: points, cup_endavant_points: 0, cup_relations: relations,
       cup_poblelliure_dissent: 100, cup_thirdsector_dissent: 100,
       parlament_coalition_policy_education: Number(policies) >= 2,
       parlament_coalition_policy_tax: Number(policies) >= 3,
@@ -434,18 +457,40 @@ describe('presidential pressure, assembly and nomination', () => {
     expect(q[P + 'replacement_needed']).toBe(false);
   });
 
-  it.each(['tie', 'veto'].flatMap(result => [
-    ['erc', result, 60, 1, false], ['erc', result, 60, 2, true],
-    ['erc', result, 59, 2, false], ['erc', result, 59, 3, true],
-    ['cup', result, 60, 0, true], ['cup', result, 59, 0, true],
-  ]))('preserves the replacement decision for %s, %s, CiU relations %s and pressure %s', (player, result, relations, pressure, expected) => {
+  // Bar on the CiU-family partner: 2 at relations >= 55, else 3; a tie takes two
+  // off and each Mas investiture already lost one, never below 1. A veto adds
+  // one unit of pressure of its own.
+  it.each([
+    ['erc', 'veto', 55, 0, 0, false], ['erc', 'veto', 55, 1, 0, true],
+    ['erc', 'veto', 54, 1, 0, false], ['erc', 'veto', 54, 2, 0, true],
+    ['erc', 'tie', 55, 0, 0, false], ['erc', 'tie', 55, 1, 0, true],
+    ['erc', 'tie', 54, 0, 0, false], ['erc', 'tie', 54, 1, 0, true],
+    ['erc', 'veto', 54, 1, 1, true], ['erc', 'veto', 54, 0, 1, false],
+    ['erc', 'veto', 54, 0, 2, true], ['erc', 'tie', 54, 0, 3, false],
+    ...['tie', 'veto'].flatMap(result => [['cup', result, 55, 0, 0, true], ['cup', result, 54, 0, 0, true]]),
+  ])('preserves the replacement decision for %s, %s, CiU relations %s, pressure %s and %s lost Mas investitures', (player, result, relations, pressure, failures, expected) => {
     const q = qbase({
       player_party: player, [P + 'assembly_result']: result,
       cdc_relations: relations, [P + 'ciu_pressure']: pressure,
+      parlament_coalition_mas_veto_failures: failures,
     });
     action('parlament_coalition_sovereignty_assembly', 'withdrawal', q);
     action('parlament_coalition_sovereignty_replacement', 'check', q);
     expect(q[P + 'replacement_needed']).toBe(expected);
+  });
+
+  it.each(['Carles Puigdemont', 'Raül Romeva'])('requires one social commitment from replacement %s', name => {
+    const q = qbase({ [P + 'assembly_result']: 'veto', [P + 'nominee']: name });
+    nominate(q);
+    expect(q.parlament_coalition_proposal_president_name).toBe(name);
+    Object.assign(q, { parlament_coalition_policy_education: false, parlament_coalition_policy_health: false,
+      parlament_coalition_proposal_accept: true, [P + 'reject_reasons']: '' });
+    evaluate(q);
+    expect(q[P + 'candidate_reason']).toContain('at least one social commitment');
+    expect(q.parlament_coalition_proposal_accept).toBe(false);
+    Object.assign(q, { parlament_coalition_policy_health: true, parlament_coalition_proposal_accept: true, [P + 'reject_reasons']: '' });
+    evaluate(q);
+    expect(q[P + 'candidate_reason']).toBe('');
   });
 
   it('charges Romeva once and uses constituent influence inside a joint list', () => {
@@ -559,7 +604,10 @@ describe('presidential pressure, assembly and nomination', () => {
       // Keep the unrelated roadmap and ERC leadership events out of this fixture.
       roadmap_year: 2015, oriol_junqueras_advisor: 1,
       next_election_time: 100, next_spanish_election_time: 100,
-      cup_leader: 'David Fernàndez', cup_poblelliure_strength: 20, cup_endavant_strength: 60,
+      // The assembly recomputes faction points: low trust and cool CUP relations
+      // keep the share below the tie band (0.42 ± 0.06) for a deterministic veto.
+      cup_leader: 'David Fernàndez', cup_faction: 'Endavant',
+      independence_trust_regime: 'indy', independence_trust: 15, cup_relations: 45,
       [P + 'dispute_round']: 2, [P + 'mediation_round']: 3,
       parlament_coalition_leader: 'jxsi', parlament_coalition_follower: 'cup',
     }));

@@ -149,7 +149,7 @@ describe('Parlament political signal observation', () => {
     tick(dormant);
     const dissent = Math.min(1, Math.max(0, (q.social_dissent - 40) / 32));
     const route = q.parlament_vote_trace.mechanisms['requested.nonlinear.fnc_feeding'];
-    expect(route.fnc).toBeCloseTo(.018 * .35 * dissent * .8 * 1.1, 10);
+    expect(route.fnc).toBeCloseTo(.03 * .35 * dissent * .8 * 1.1, 10);
     expect(q.parlament_vote_trace.mechanisms['requested.nonlinear.fnc_accumulated_disappointment'].fnc).toBeGreaterThan(0);
     expect(Object.values(route).reduce((sum: number, value) => sum + Number(value), 0)).toBeCloseTo(0, 10);
     expect(dormant.parlament_vote_trace.mechanisms['requested.nonlinear.fnc_feeding']).toBeUndefined();
