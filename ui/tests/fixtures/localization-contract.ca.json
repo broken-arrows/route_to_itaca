@@ -2,7 +2,7 @@
   "New Parlament elections called!": "Es convoquen noves eleccions al Parlament!",
   "President": "El president",
   "Presidenta": "La presidenta",
-  "{clause1}{clause2} {president} seems to have run out of options, and the current {cat_coalition_disp_old} will be no more. {clause3}{clause4} The Parlament has now been dissolved, and the next elections will be held in two months time, on {next_election_month}, {next_election_year}.": "{clause1}{clause2} {president} es queda sense opcions; {cat_coalition_disp_old}. {clause3}{clause4} El Parlament ha estat dissolt. Eleccions: {next_election_month}, {next_election_year}.",
+  "{clause1}{clause2} {president} seems to have run out of options, and the current {cat_coalition_disp_old} will be no more. {clause3}{clause4}{clause5} The Parlament has now been dissolved, and the next elections will be held in two months time, on {next_election_month}, {next_election_year}.": "{clause1}{clause2} {president} es queda sense opcions; {cat_coalition_disp_old}. {clause3}{clause4}{clause5} El Parlament ha estat dissolt. Eleccions: {next_election_month}, {next_election_year}.",
   "Repeated failures to pass the Generalitat's budget, componded by trust erosion in the other members of the coalition, seem to have been the main reason motivating this decision. ": "Pressupostos fallits i pèrdua de confiança. ",
   "Repeated failures to pass the Generalitat's budget seem to have been the main reason motivating this decision. ": "Pressupostos fallits. ",
   "February": "febrer",

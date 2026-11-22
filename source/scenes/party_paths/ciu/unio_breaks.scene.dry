@@ -8,6 +8,10 @@ tags: event
 on-arrival: {!
     Q.unio_split = true;
     Q.parlament_current_ciu = "cdc";
+    if (Q.ciu_in_jxsi) {
+        Q.ciu_in_jxsi = false;
+        Q.cdc_in_jxsi = true;
+    }
 
     Q.cdc_roadmap = Q.ciu_roadmap;
     Q.unio_roadmap = 0;

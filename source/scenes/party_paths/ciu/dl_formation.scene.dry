@@ -6,6 +6,10 @@ max-visits: 1
 tags: event
 on-arrival: {!
     Q.parlament_current_ciu = "dl";
+    if (Q.cdc_in_jxsi) {
+        Q.cdc_in_jxsi = false;
+        Q.dl_in_jxsi = true;
+    }
 
     Q.dl_formed = true;
 

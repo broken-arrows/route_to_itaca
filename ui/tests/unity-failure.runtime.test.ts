@@ -347,3 +347,146 @@ describe('forced unity-list rupture', () => {
     expect(f.q.cdc_relations).toBeGreaterThan(30);
   });
 });
+
+describe('unity-list snap elections', () => {
+  it.each(['jxsi', 'jxcat'])('announces a snap one month after a governing %s breaks up', list => {
+    const f = setup(list, 'erc', { broken_roadmap: true, cdc_relations: 65 });
+    f.adapter.engine.game.tagLookup.event.snap_election = true;
+    f.adapter.engine.game.tagLookup.election.parlament_election = true;
+    post(f);
+    open(f);
+    pick(f, rupture + '.leave');
+
+    expect(f.q.parlament_snap_election).toBe(list + '_dissolution');
+    expect(f.q.parlament_snap_election_countdown).toBe(1);
+    expect(f.q.next_election_time).toBe(80);
+    if (list === 'jxcat') {
+      expect(f.q.parlament_current_ciu).toBe('jxcat');
+      expect(f.q.cdc_in_jxcat).toBe(false);
+      expect(f.q.erc_in_jxcat).toBe(false);
+      expect(f.q.jxcat_parlament_s).toBeGreaterThan(0);
+    }
+    pick(f, list === 'jxsi' ? 'jxsi_dissolution.separate' : 'post_event');
+    expect(f.q.parlament_snap_election_countdown).toBe(1);
+
+    f.q.month_actions = 1;
+    f.adapter.goToScene('post_event');
+    expect(f.q.time).toBe(41);
+    pick(f, 'snap_election');
+    expect(f.q.parlament_snap_election).toBe(list + '_dissolution');
+    expect(f.q.cat_caretaker_gov).toBe(true);
+    expect(f.q.next_election_time).toBe(43);
+    expect(f.q.next_election_month).toBe(6);
+    pick(f, 'post_event');
+    expect(f.q.parlament_snap_election).toBe(0);
+    expect(f.q.parlament_snap_election_trigger).toBe(false);
+
+    for (let month = 0; month < 2; month++) {
+      f.q.month_actions = 1;
+      f.adapter.goToScene('post_event');
+    }
+    expect(f.q.time).toBe(43);
+    expect(f.adapter.engine.choiceCache.some(choice => choice.id === 'parlament_election' && choice.canChoose)).toBe(true);
+  });
+
+  it.each([
+    ['an ERC president', { president_affiliation: 'erc' }],
+    ['an election in two months', { next_election_time: 42 }],
+    ['an election on the same date', { next_election_time: 43 }],
+    ['an existing countdown', { parlament_snap_election_countdown: 1 }],
+    ['a caretaker government', { cat_caretaker_gov: true }],
+  ] as const)('keeps the existing JxCat election calendar with %s', (_reason, state) => {
+    const f = setup('jxcat');
+    Object.assign(f.q, state);
+    const date = f.q.next_election_time;
+    const countdown = f.q.parlament_snap_election_countdown;
+
+    f.adapter.goToScene('jxcat_dissolution');
+
+    expect(f.q.parlament_snap_election).toBeFalsy();
+    expect(f.q.next_election_time).toBe(date);
+    expect(f.q.parlament_snap_election_countdown).toBe(countdown);
+  });
+});
+
+describe('unity-list relations', () => {
+  const advisors = ['raul_romeva', 'marta_rovira', 'carme_forcadell', 'carles_mundo'];
+
+  it.each(['jxsi', 'jxcat'].flatMap(list => advisors.map(advisor => [list, advisor] as const)))(
+    'routes %s advisor %s to the current constituent', (list, advisor) => {
+      const f = setup(list, 'erc', {
+        parlament_current_ciu: 'pdcat', pdcat_formed: true, erc_dissent: 0,
+        pdcat_relations: 60, advisor_action_timer: 0, erc_inter_party_timer: 3,
+        [`${advisor}_advisor`]: true,
+      });
+      f.q[`cdc_in_${list}`] = false;
+      f.q[`pdcat_in_${list}`] = true;
+
+      f.adapter.goToScene(advisor);
+      const frame = pick(f, `${advisor}.open_inter_party`);
+
+      expect(frame.sceneId).toBe(`erc_inter_party.${list}_relations`);
+      expect(f.q.pdcat_relations).toBe(68);
+      expect(f.q.cdc_relations).toBe(85);
+      expect(f.q.party_resources).toBe(10);
+      expect(f.q.advisor_action_timer).toBe(6);
+      expect(f.q.erc_inter_party_timer).toBe(3);
+    },
+  );
+
+  it('offers one external JxCat action after refusing renewal', () => {
+    const f = setup('jxsi', 'erc', {
+      parlament_current_ciu: 'pdcat', pdcat_formed: true, cat_caretaker_gov: true,
+      jxcat_failure_available: true,
+    });
+    f.q.cdc_in_jxsi = false;
+    f.q.pdcat_in_jxsi = true;
+    f.adapter.goToScene('jxcat_formation.refuse');
+    pick(f, 'jxsi_dissolution.cdc_alone');
+
+    expect(f.q.parlament_current_ciu).toBe('jxcat');
+    expect(f.q.pdcat_in_jxcat).toBeFalsy();
+    const menu = f.adapter.goToScene('erc_inter_party');
+    expect(menu.choices.filter(choice => /jxcat.*relations/.test(choice.id)).map(choice => choice.id))
+      .toEqual(['erc_inter_party.jxcat_noerc_relations']);
+    expect(menu.choices.some(choice => choice.id === 'erc_inter_party.pdcat_nosplit_relations')).toBe(false);
+  });
+
+  it.each(['dl', 'pdcat'])('offers JxCat relations after breakup without a retired %s option', party => {
+    const f = setup('jxcat', 'erc', {
+      parlament_current_ciu: party, dl_formed: true, pdcat_formed: party === 'pdcat',
+      advisor_action_timer: 0, raul_romeva_advisor: true,
+    });
+    f.q.cdc_in_jxcat = false;
+    f.q[`${party}_in_jxcat`] = true;
+    f.q[`${party}_relations`] = 60;
+    f.adapter.goToScene('jxcat_dissolution');
+
+    const menu = f.adapter.goToScene('erc_inter_party');
+    const retired = party === 'dl' ? 'dl_relations' : 'pdcat_nosplit_relations';
+    expect(menu.choices.some(choice => choice.id === `erc_inter_party.${retired}`)).toBe(false);
+    expect(menu.choices.some(choice => choice.id === 'erc_inter_party.jxcat_relations')).toBe(false);
+    f.adapter.goToScene('raul_romeva');
+    expect(pick(f, 'raul_romeva.open_inter_party').sceneId).toBe('erc_inter_party.jxcat_noerc_relations');
+    expect(f.q.jxcat_relations).toBeGreaterThan(60);
+  });
+
+  it.each(['jxsi', 'jxcat', 'cdc'])('charges the live %s ballot for CDC corruption', ballot => {
+    const f = setup('jxsi', 'erc', { year: 2015, month: 1, cat_caretaker_gov: true });
+    if (ballot === 'jxcat') {
+      Object.assign(f.q, {
+        jxcat_selected_leader: 'cdc', jxcat_cdc_available: true, jxcat_proposed_leader: f.q.cdc_leader,
+      });
+      f.adapter.goToScene('jxcat_formation.formed');
+    } else if (ballot === 'cdc') {
+      f.adapter.goToScene('jxsi_dissolution');
+    }
+    const stock = `${ballot}_parlament_barcelona_young_support`;
+    const before = f.q[stock];
+    expect(before).toBeGreaterThan(0);
+
+    f.adapter.goToScene('cdc_corruption_wave');
+
+    expect(f.q[stock]).toBeLessThan(before);
+  });
+});

@@ -48,7 +48,7 @@ on-arrival: {!
             "_local_interior",
         ];
         function listShares(Q, list, province, demographic, arena) {
-            const core = list === "jxcat" ? "jxcat" : Q.parlament_current_ciu;
+            const core = Q.parlament_current_ciu;
             const cup = Q["cup_in_" + list]
                 ? clamp(num(Q[list + "_cup_formation_num"]), 10, 100) / 100 : 0;
             const erc = clamp(num(Q[list + "_formation_num"] || 50) / 100, 0, 1) * (1 - cup);
@@ -160,7 +160,7 @@ on-arrival: {!
                 const core = Q.parlament_current_ciu;
                 const oldLeader = Q.jxsi_formation_num > 50 ? "erc" : core;
                 const replacements = { jxsi: members };
-                const defaultParty = oldLeader;
+                const heldPresidency = Q.president_party === "jxsi" && (Q.cat_coalition || []).includes("jxsi");
                 const expand = (p) => replacements[p] || [p];
                 for (const role of [
                     "cat_coalition",
@@ -178,7 +178,14 @@ on-arrival: {!
                     const affiliation = Q[office + "_affiliation"] == "cdc" ? core : Q[office + "_affiliation"];
                     Q[office + "_party"] = members.includes(affiliation) ? affiliation :
                         members.find((p) => Q[p + "_leader"] === Q[office]) ||
-                            (members.includes(defaultParty) ? defaultParty : members[0]);
+                            (members.includes(oldLeader) ? oldLeader : members[0]);
+                }
+                if (heldPresidency && Q.president_party !== Q.player_party && !Q.rubicon &&
+                    Q.next_election_time - Q.time > 3 && !Q.parlament_snap_election &&
+                    !(Q.parlament_snap_election_countdown > 0) && !Q.parlament_snap_election_trigger) {
+                    Q.parlament_snap_election = "jxsi_dissolution";
+                    Q.parlament_snap_election_countdown = 1;
+                    if (!Q.countdowns.includes("parlament_snap_election")) Q.countdowns.push("parlament_snap_election");
                 }
                 for (const p of [...CDC, "erc", "cup", "jxsi", "jxcat"]) {
                     const list = Q[p + "_in_jxcat"]
@@ -203,9 +210,13 @@ on-arrival: {!
                         pdcat: "PDeCAT",
                         junts: "Junts",
                     };
-                    const label = Q.cat_coalition
-                        .map((p) => names[p] || p.toUpperCase())
-                        .join(" + ");
+                    const sovereignty = Q.cat_coalition.length === 2 && Q.cat_coalition.includes("erc") &&
+                        Q.cat_coalition.includes(core) && [...CDC, "jxcat"].includes(core);
+                    const label = sovereignty
+                        ? (Q.president_party === "erc"
+                            ? G.text("<span style='color: var(--erc); font-style: italic;'>Sovereignty</span> <span style='color: var(--{party}); font-style: italic;'>Government</span>", { party: String(core) })
+                            : G.text("<span style='color: var(--{party}); font-style: italic;'>Sovereignty</span> <span style='color: var(--erc); font-style: italic;'>Government</span>", { party: String(core) }))
+                        : G.literalText(Q.cat_coalition.map((p) => names[p] || p.toUpperCase()).join(" + "));
                     G.setText(Q, "cat_coalition_disp", G.governmentTooltipText("generalitat", Q.cat_coalition,
                         (seats >= majority ? G.text("Majority government - {seats}/{majority}", {
                             seats: String(seats),
@@ -213,7 +224,7 @@ on-arrival: {!
                         }) : G.text("Minority government - {seats}/{majority}", {
                             seats: String(seats),
                             majority: String(majority)
-                        })), G.literalText(label)));
+                        })), label));
                 }
             }
         }

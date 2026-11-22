@@ -7,12 +7,13 @@ face-image: img/events/trespercent.webp
 max-visits: 1
 on-arrival: {!
     // Conserving shifts out of the CiU-family list, per demographic.
-    var cupInList = false;
-    var donor = Q.parlament_current_ciu;
+    var ciu = Q.parlament_current_ciu;
+    var inJxsi = Q.jxsi_formed && !Q.jxsi_dissolved && Q[ciu + "_in_jxsi"];
+    var inJxcat = Q.jxcat_formed && !Q.jxcat_dissolved && Q[ciu + "_in_jxcat"];
+    var donor = inJxsi ? "jxsi" : inJxcat ? "jxcat" : ciu;
     var shifts;
-    if (Q.jxsi_formed || (Q.jxcat_formed && Q.erc_in_jxcat)) {
-        donor = Q.jxsi_formed ? "jxsi" : "jxcat";
-        cupInList = Q.jxsi_formed ? Q.cup_in_jxsi : Q.cup_in_jxcat;
+    if (inJxsi || inJxcat) {
+        var cupInList = Q["cup_in_" + donor];
         shifts = cupInList ? {
             unemployed: {abstain: 0.75},
             young: {abstain: 0.5},

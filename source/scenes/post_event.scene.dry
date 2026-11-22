@@ -55,6 +55,12 @@ if (supportRepairs.length) console.warn("post_event repaired support stocks", su
 if (Q.coalition_phase_timer === undefined) Q.coalition_phase_timer = 0;
 
 function updatePendingEvents(engine) {
+    if (["jxsi_dissolution", "jxcat_dissolution"].includes(Q.parlament_snap_election) &&
+        (Q.cat_caretaker_gov || Q.rubicon || Q.next_election_time - Q.time <= 2)) {
+        Q.parlament_snap_election = 0;
+        Q.parlament_snap_election_countdown = -1;
+        Q.parlament_snap_election_trigger = false;
+    }
     if (Q.cat_caretaker_gov) {
         Q.coalition_rupture_trigger = false;
         Q.coalition_rupture_target = "";

@@ -731,7 +731,6 @@ on-arrival: {!
             Q.erc_in_jxcat = false;
             Q.cup_in_jxcat = false;
             Q.player_in_jxcat = false;
-            Q[cdc + "_in_jxcat"] = true;
             Q.jxcat_in_congreso = false;
             Q.jxcat_in_local = false;
             Q.parlament_current_ciu = "jxcat";

@@ -51,7 +51,7 @@ SI are already quite aligned with us, and already eager to work together. Let's 
 @jxsi_relations
 subtitle: [? if not erc_advisor_action: \[-1 resources\] ?]
 choose-if: (erc_advisor_action or party_resources >= 1)
-view-if: jxsi_formed and not jxsi_dissolved
+view-if: erc_in_jxsi
 unavailable-subtitle: Not enough resources
 on-arrival: {!
     if (!Q.erc_advisor_action) Q.party_resources -= 1;
@@ -80,7 +80,7 @@ The JxSí coalition is a naturally unstable one, but in the name of National Uni
 @jxcat_relations
 subtitle: [? if not erc_advisor_action: \[-1 resources\] ?]
 choose-if: (erc_advisor_action or party_resources >= 1)
-view-if: jxcat_formed and not jxcat_dissolved and not erc_in_jxcat
+view-if: erc_in_jxcat
 unavailable-subtitle: Not enough resources
 on-arrival: {!
     if (!Q.erc_advisor_action) Q.party_resources -= 1;
@@ -109,7 +109,7 @@ Just as with JxSí, the JxCat coalition is not the epitome of stability. But now
 @ciu_relations
 subtitle: [? if not erc_advisor_action: \[-1 resources\] ?]
 choose-if: (erc_advisor_action or party_resources >= 1) 
-view-if: not unio_split
+view-if: not erc_in_jxsi and not erc_in_jxcat and parlament_current_ciu = "ciu" and not unio_split
 unavailable-subtitle: Not enough resources
 on-arrival: {!
     if (!Q.erc_advisor_action) Q.party_resources -= 1;
@@ -144,7 +144,7 @@ on-arrival: {!
 @pdcat_nosplit_relations
 subtitle: [? if not erc_advisor_action: \[-1 resources\] ?]
 choose-if: (erc_advisor_action or party_resources >= 1) 
-view-if: pdcat_formed and not pdcat_split and not pdcat_in_jxcat and not pdcat_in_jxsi
+view-if: not erc_in_jxsi and not erc_in_jxcat and parlament_current_ciu = "pdcat" and pdcat_formed and not pdcat_split
 unavailable-subtitle: Not enough resources
 on-arrival: {!
     if (!Q.erc_advisor_action) Q.party_resources -= 1;
@@ -179,7 +179,7 @@ on-arrival: {!
 @cdc_relations
 subtitle: [? if not erc_advisor_action: \[-1 resources\] ?]
 choose-if: (erc_advisor_action or party_resources >= 1) 
-view-if: unio_split and not cdc_in_jxsi and not cdc_in_jxcat and parlament_current_ciu = "cdc"
+view-if: not erc_in_jxsi and not erc_in_jxcat and parlament_current_ciu = "cdc" and unio_split
 unavailable-subtitle: Not enough resources
 on-arrival: {!
     if (!Q.erc_advisor_action) Q.party_resources -= 1;
@@ -214,7 +214,7 @@ on-arrival: {!
 @dl_relations
 subtitle: [? if not erc_advisor_action: \[-1 resources\] ?]
 choose-if: (erc_advisor_action or party_resources >= 1) 
-view-if: dl_formed and not pdcat_formed and not dl_in_jxcat and not dl_in_jxsi
+view-if: not erc_in_jxsi and not erc_in_jxcat and parlament_current_ciu = "dl" and dl_formed and not pdcat_formed
 unavailable-subtitle: Not enough resources
 on-arrival: {!
     if (!Q.erc_advisor_action) Q.party_resources -= 1;
@@ -249,7 +249,7 @@ on-arrival: {!
 @jxcat_noerc_relations
 subtitle: [? if not erc_advisor_action: \[-1 resources\] ?]
 choose-if: (erc_advisor_action or party_resources >= 1) 
-view-if: jxcat_formed and not erc_in_jxcat
+view-if: not erc_in_jxsi and not erc_in_jxcat and parlament_current_ciu = "jxcat" and jxcat_formed
 unavailable-subtitle: Not enough resources
 on-arrival: {!
     if (!Q.erc_advisor_action) Q.party_resources -= 1;
@@ -284,7 +284,7 @@ on-arrival: {!
 @junts_relations
 subtitle: [? if not erc_advisor_action: \[-1 resources\] ?]
 choose-if: (erc_advisor_action or party_resources >= 1) 
-view-if: junts_formed
+view-if: not erc_in_jxsi and not erc_in_jxcat and parlament_current_ciu = "junts" and junts_formed
 unavailable-subtitle: Not enough resources
 on-arrival: {!
     if (!Q.erc_advisor_action) Q.party_resources -= 1;
@@ -877,3 +877,6 @@ The Catalan far-right of FNC is not only very marginal, but it is also very much
 Whether it is because we *cannot* or *will not*, we will not be reinforcing any ties with other parties at this moment.
 
 - @root: Continue...
+
+@advisor_national_unity
+go-to: jxsi_relations if erc_in_jxsi; jxcat_relations if not erc_in_jxsi and erc_in_jxcat; ciu_relations if not erc_in_jxsi and not erc_in_jxcat and parlament_current_ciu = "ciu" and not unio_split; cdc_relations if not erc_in_jxsi and not erc_in_jxcat and parlament_current_ciu = "cdc" and unio_split; dl_relations if not erc_in_jxsi and not erc_in_jxcat and parlament_current_ciu = "dl" and dl_formed and not pdcat_formed; pdcat_nosplit_relations if not erc_in_jxsi and not erc_in_jxcat and parlament_current_ciu = "pdcat" and pdcat_formed and not pdcat_split; jxcat_noerc_relations if not erc_in_jxsi and not erc_in_jxcat and parlament_current_ciu = "jxcat" and jxcat_formed; junts_relations if not erc_in_jxsi and not erc_in_jxcat and parlament_current_ciu = "junts" and junts_formed

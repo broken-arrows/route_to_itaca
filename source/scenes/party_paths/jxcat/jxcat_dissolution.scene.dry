@@ -113,6 +113,8 @@ on-arrival: {!
             });
         }
         if (Q.jxcat_formed && !Q.jxcat_dissolved) {
+            const heldPresidency = Q.erc_in_jxcat && !Q.cat_caretaker_gov &&
+                Q.president_party === "jxcat" && (Q.cat_coalition || []).includes("jxcat");
             const baseline = listShares(Q, "jxcat");
             const members = Object.keys(baseline);
             // Preserve historical vote results and representatives. Their party
@@ -179,6 +181,13 @@ on-arrival: {!
                 Q[office + "_party"] = members.includes(affiliation) ? affiliation :
                     members.find((p) => Q[p + "_leader"] === Q[office]) ||
                         (members.includes(defaultParty) ? defaultParty : members[0]);
+            }
+            if (heldPresidency && Q.president_party !== Q.player_party && !Q.rubicon &&
+                Q.next_election_time - Q.time > 3 && !Q.parlament_snap_election &&
+                !(Q.parlament_snap_election_countdown > 0) && !Q.parlament_snap_election_trigger) {
+                Q.parlament_snap_election = "jxcat_dissolution";
+                Q.parlament_snap_election_countdown = 1;
+                if (!Q.countdowns.includes("parlament_snap_election")) Q.countdowns.push("parlament_snap_election");
             }
             for (const p of [...CDC, "erc", "cup", "jxsi", "jxcat"]) {
                 const list = Q[p + "_in_jxcat"]

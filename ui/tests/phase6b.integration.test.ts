@@ -25,8 +25,8 @@ new-page: true
 on-arrival: {!
 Object.assign(Q, {
   president: "Artur Mas", president_gender: "m", president_party: "ciu", player_party: "erc", erc_in_gob: true,
-  month: 12, year: 2012, time: 0, week: 0, parlament_snap_election: 1,
-  countdown_parlament_snap_election_trigger: true, cat_coalition: ["ciu", "erc"],
+  month: 12, year: 2012, time: 0, week: 0,
+  parlament_snap_election_trigger: true, cat_coalition: ["ciu", "erc"],
   ciu_parlament_s: 50, erc_parlament_s: 21, parlament_s_majority: 68,
   coalition_policy_commitments: [], countdowns: ["burdens_start"], snap_budget_distrust: true,
   budget_failed_times: 2, arrivals: 0
@@ -144,7 +144,8 @@ describe('Phase 6B real content and Desk integration', () => {
     const adapter = DendryAdapter.fromJSONText(await compile());
     adapter.beginGame([11,22,33,44,55]);
     Object.assign(adapter.qualities, {president:'Neus Munté',president_gender:'f'});
-    const english = adapter.goToScene('snap_election');
+    const english = adapter.choose(0);
+    expect(english.sceneId).toBe('snap_election');
     const q = JSON.stringify(adapter.qualities);
     const rng = adapter.engine.random.getState();
     const actions = vi.spyOn(adapter.engine, '_runActions');

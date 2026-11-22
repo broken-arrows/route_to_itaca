@@ -7,6 +7,10 @@ max-visits: 1
 tags: event
 on-arrival: {!
     Q.parlament_current_ciu = "pdcat";
+    if (Q.dl_in_jxsi) {
+        Q.dl_in_jxsi = false;
+        Q.pdcat_in_jxsi = true;
+    }
     Q.pdcat_formed = true;
 
     Q.pdcat_roadmap = Q.dl_roadmap

@@ -3,10 +3,12 @@ subtitle: [? if president_gender != "f": President?][? if president_gender = "f"
 face-image: img/events/snapelection.jpg
 new-page: true
 tags: event
-view-if: parlament_snap_election = 1 or countdown_parlament_snap_election_trigger
+view-if: parlament_snap_election = 1 or parlament_snap_election_trigger
 on-arrival: {!
-    Q.countdown_parlament_snap_election_trigger = false;
-    Q.parlament_snap_election = 0;
+    if (!(["jxsi_dissolution", "jxcat_dissolution"].includes(Q.parlament_snap_election) && Q.parlament_snap_election_trigger &&
+        this.state.sceneId === "snap_election" && !Q.snap_consultation_trial)) Q.parlament_snap_election = 0;
+    Q.parlament_snap_election_trigger = false;
+    Q.parlament_snap_election_countdown = -1;
     Q.next_election_week = Q.week;
     Q.next_election_month = Q.month + 2;
     if (Q.next_election_month >= 13) {
@@ -104,13 +106,16 @@ on-arrival: {!
 !}
 role: event
 on-departure: {!
+    Q.parlament_snap_election = 0;
     Q.snap_budget_distrust = false;
     Q.snap_consultation_trial = false;
 !}
 
 = New Parlament elections called!
 
-[? if snap_consultation_trial: The ruling on the 9N consultation has forced [? if consultation_trial_outgoing_president: [+ consultation_trial_outgoing_president +]?][? if not consultation_trial_outgoing_president: the sitting president?] from office, leaving the Generalitat in a truly bizzar position, where [+ president +] is set to lead it following succession rules. In a predictable, yet truly unprecedented move, snap elections have been called to properly resolve the situation, where voters will have to choose how to proceed from now on in [+ next_election_month : month +], [+ next_election_year +].?][? if not snap_consultation_trial: [? if president_gender = "m": President?][? if president_gender = "f": Presidenta?] [+ president +] seems to have run out of options, and the current [+ cat_coalition_disp_old +] will be no more. [? if snap_budget_distrust: Repeated failures to pass the Generalitat's budget, componded by trust erosion in the other members of the coalition, seem to have been the main reason motivating this decision. ?][? if not snap_budget_distrust and budget_failed_times > 0: Repeated failures to pass the Generalitat's budget seem to have been the main reason motivating this decision. ?] The Parlament has now been dissolved, and the next elections will be held in two months time, on [+ next_election_month : month +], [+ next_election_year +].?]
+[? if snap_consultation_trial: The ruling on the 9N consultation has forced [? if consultation_trial_outgoing_president: [+ consultation_trial_outgoing_president +]?][? if not consultation_trial_outgoing_president: the sitting president?] from office, leaving the Generalitat in a truly bizzar position, where [+ president +] is set to lead it following succession rules. In a predictable, yet truly unprecedented move, snap elections have been called to properly resolve the situation, where voters will have to choose how to proceed from now on in [+ next_election_month : month +], [+ next_election_year +].?]
+
+[? if not snap_consultation_trial: [? if president_gender = "m": President?][? if president_gender = "f": Presidenta?] [+ president +] seems to have run out of options, and the current [+ cat_coalition_disp_old +] will be no more. [? if parlament_snap_election = "jxsi_dissolution" or parlament_snap_election = "jxcat_dissolution":: The recent dissolution of [? if parlament_snap_election = "jxsi_dissolution": JxSí?][?if parlament_snap_election = "jxcat_dissolution": JxCat ?] , amidst crossed accusations between parties of not doing enough for National Unity, seems to have brought the current government to a breaking point. ?][? if snap_budget_distrust: Repeated failures to pass the Generalitat's budget, componded by trust erosion in the other members of the coalition, seem to have been the main reason motivating this decision. ?][? if not snap_budget_distrust and budget_failed_times > 0: Repeated failures to pass the Generalitat's budget seem to have been the main reason motivating this decision. ?] The Parlament has now been dissolved, and the next elections will be held in two months time, on [+ next_election_month : month +], [+ next_election_year +].?]
 
 Until then, the functions of the Generalitat will be limited, and handled by a [+ cat_coalition_disp +].
 
