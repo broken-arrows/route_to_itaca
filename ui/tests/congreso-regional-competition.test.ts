@@ -2,6 +2,8 @@ import { it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 
 const source=readFileSync('../source/lib/cat_engine.js','utf8');
+// Direct calls skip monthPasses step 7b, so the Spanish offsets did not move.
+const UNCHANGED_OFFSETS={gdp:0,unemp:0,welfare:0,dissent:0};
 function run(region:string, support:Record<string,number>, channeling=1, flags:object={}) {
   let before:any, after:any;
   let code=source.replace('engineTick: monthPasses,','engineTick: monthPasses, testCongreso: monthPassesCongreso,');
@@ -15,7 +17,7 @@ function run(region:string, support:Record<string,number>, channeling=1, flags:o
     gdp_growth:0,unemployment:20,welfare_index:50,social_dissent:50,cat_spa_relations:50,
     game_random_state:123,podemos_channeling:channeling,spa_ehbildu_active:true,upn_in_pp:true,...flags};
   for(const [p,n]of Object.entries(support))q[p+'_congreso_'+region+'_support']=n;
-  module.exports.testCongreso(q);
+  module.exports.testCongreso(q,UNCHANGED_OFFSETS);
   const changes=Object.fromEntries(Object.keys(after).map(p=>[p,after[p]-before[p]]));
   expect(Object.values(changes).reduce((a,b)=>a+b,0)).toBeCloseTo(0,12);
   return changes;

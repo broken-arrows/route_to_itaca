@@ -39,8 +39,9 @@ on-arrival: {!
     }));
 
     // supporters shed votes
-    G.spaSupportInject(Q, Q.congreso_left_carrier, 'all', 0.5, 'psoe');
-    G.spaSupportInject(Q, 'cs', 'all', 0.5, 'psoe');
+    G.spaSupportInject(Q, 'abstain', 'all', 0.7, 'psoe');
+    G.spaSupportInject(Q, Q.congreso_left_carrier, 'all', 0.2, 'psoe');
+    G.spaSupportInject(Q, 'cs', 'all', 0.1, 'psoe');
     G.spaSupportInject(Q, 'abstain', 'all', 1.0, 'pp');
     G.spaSupportInject(Q, 'cs', 'all', 1.0, 'pp');
     G.spaSupportInject(Q, 'vox', 'all', 0.5, 'pp');
@@ -79,9 +80,9 @@ on-arrival: {!
     }));
 
     // supporters shed votes
-    G.spaSupportInject(Q, Q.congreso_left_carrier, 'all', 0.5, 'psoe');
-    G.spaSupportInject(Q, 'abstain', 'all', 1.0, 'psoe');
-    G.spaSupportInject(Q, 'cs', 'all', 0.5, 'psoe');
+    G.spaSupportInject(Q, 'abstain', 'all', 1.4, 'psoe');
+    G.spaSupportInject(Q, Q.congreso_left_carrier, 'all', 0.4, 'psoe');
+    G.spaSupportInject(Q, 'cs', 'all', 0.2, 'psoe');
     G.spaSupportInject(Q, 'vox', 'all', 0.5, 'pp');
 !}
 
@@ -115,8 +116,9 @@ on-arrival: {!
     }));
 
     // supporters shed votes
-    G.spaSupportInject(Q, Q.congreso_left_carrier, 'all', 0.5, 'psoe');
-    G.spaSupportInject(Q, 'abstain', 'all', 1.0, 'psoe');
+    G.spaSupportInject(Q, 'abstain', 'all', 1.05, 'psoe');
+    G.spaSupportInject(Q, Q.congreso_left_carrier, 'all', 0.3, 'psoe');
+    G.spaSupportInject(Q, 'cs', 'all', 0.15, 'psoe');
     G.spaSupportInject(Q, 'pp', 'all', 1.0, 'cs');
     G.spaSupportInject(Q, 'vox', 'all', 0.5, 'pp');
     G.spaSupportInject(Q, 'abstain', 'all', 0.5, 'cs');

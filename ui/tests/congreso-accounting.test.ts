@@ -5,6 +5,8 @@ import { resolve } from 'node:path';
 const root = resolve(__dirname, '../..');
 const read = (p: string) => readFileSync(resolve(root, p), 'utf8');
 const source = read('source/lib/cat_engine.js');
+// Direct calls skip monthPasses step 7b, so the Spanish offsets did not move.
+const UNCHANGED_OFFSETS={gdp:0,unemp:0,welfare:0,dissent:0};
 
 // Exercise the real monthly function; expose it only in this in-memory test copy.
 // Observe raw deltas before normalization can hide a missing debit or credit.
@@ -26,35 +28,41 @@ function phase(region: string, support: Record<string, number>, flags: object = 
     corruption_pp_decay:1, corruption_psoe_decay:1, game_random_state:123,
     upn_in_pp:true, ...flags};
   for (const [p,v] of Object.entries(support)) q[p+'_congreso_'+region+'_support']=v;
-  module.exports.testCongreso(q);
+  module.exports.testCongreso(q,UNCHANGED_OFFSETS);
   const diff = (a: string, b: string) => Object.fromEntries([...new Set([...Object.keys(captures[a]),...Object.keys(captures[b])])]
     .map(p => [p,(captures[b][p]||0)-(captures[a][p]||0)]));
   return {pp:diff('4b.','4c.'),psoe:diff('4c.','4d.'),territory:diff('4d.','4e.'),upyd:diff('4h.','4i.')};
 }
 const conserved = (values: Record<string,number>) => expect(Object.values(values).reduce((a,b)=>a+b,0)).toBeCloseTo(0,12);
 
+// At corruption 100 the PSOE takes 40% of PP's bleed (.725 here); Cs and
+// abstention share the remaining 60%.
 it('retains corruption losses intended for parties that have not emerged', () => {
   const r=phase('valencia',{pp:40,psoe:30,abstain:30});
-  expect(r.pp.pp).toBeCloseTo(-.65,12);
+  expect(r.pp.psoe).toBeCloseTo(.725*.4,12);
+  expect(r.pp.pp).toBeCloseTo(-.725*.4-.65*.6,12);
   expect(r.psoe.psoe).toBeCloseTo(-.031,12);
   conserved(r.pp); conserved(r.psoe);
 });
 it('retains the abstention portion when abstention is unavailable', () => {
   const r=phase('valencia',{pp:30,psoe:30,podemos:20,cs:20});
-  expect(r.pp.pp).toBeCloseTo(-.075,12);
+  expect(r.pp.pp).toBeCloseTo(-.725*.4-.075*.6,12);
   expect(r.psoe.psoe).toBeCloseTo(-.07,12);
   conserved(r.pp); conserved(r.psoe);
 });
 it('preserves full corruption transfers when every recipient exists', () => {
   const r=phase('valencia',{pp:30,psoe:25,podemos:15,cs:10,abstain:20});
-  expect(r.pp).toMatchObject({pp:-.725,cs:.075,abstain:.65});
+  expect(r.pp.pp).toBeCloseTo(-.725,12);
+  expect(r.pp.psoe).toBeCloseTo(.725*.4,12);
+  expect(r.pp.cs).toBeCloseTo(.075*.6,12);
+  expect(r.pp.abstain).toBeCloseTo(.65*.6,12);
   expect(r.psoe.psoe).toBeCloseTo(-.101,12);
   conserved(r.pp); conserved(r.psoe);
 });
 it.each([false,true])('preserves UPN corruption routing with Cs present=%s', cs => {
   const r=phase('navarra',{pp:30,upn:20,psoe:20,abstain:cs?20:30,...(cs?{cs:10}:{})},{upn_in_pp:false});
-  expect(r.pp.upn).toBeCloseTo(.041*(cs?.7:1),12);
-  expect(r.pp.cs||0).toBeCloseTo(cs?.041*.3:0,12);
+  expect(r.pp.upn).toBeCloseTo(.041*.6*(cs?.7:1),12);
+  expect(r.pp.cs||0).toBeCloseTo(cs?.041*.6*.3:0,12);
   conserved(r.pp);
 });
 it.each([{pp:40,abstain:60},{psoe:40,abstain:60},{podemos:40,abstain:60},{cs:40,abstain:60}])(

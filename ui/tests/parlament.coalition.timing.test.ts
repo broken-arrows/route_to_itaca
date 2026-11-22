@@ -33,6 +33,8 @@ function january(overrides: Record<string, unknown> = {}) {
     ciu_erc_coalition_phase: 1,
     parlament_current_ciu: 'ciu', parlament_current_ciu_s: 50,
     erc_parlament_s: 21, speaker_party: 'ciu', parlament_coalition_push: 0,
+    // Pinned so the monthly corruption scandal roll is reproducible.
+    game_random_seed: 1, game_random_state: 1,
     ...overrides,
   });
   return adapter;
@@ -91,7 +93,7 @@ describe('coalition time advances after the current newspaper editions', () => {
     expect(adapter.qualities.month_actions).toBe(0);
     expect(adapter.qualities.coalition_phase_timer).toBe(0);
     expect(adapter.qualities.ciu_erc_coalition_phase).toBe(2);
-    expect(adapter.qualities.corruption_pp).toBeCloseTo(34.93);
+    expect(adapter.qualities.corruption_pp).toBeCloseTo(35 * 0.995);
     expect(choices(adapter)).toEqual(['parlament_coalition_ciu_erc_phase']);
     expect(visited.mock.calls.some(([id]) => id === 'main' || id.startsWith('main.'))).toBe(false);
   });

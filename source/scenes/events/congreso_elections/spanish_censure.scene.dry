@@ -217,6 +217,10 @@ on-arrival: {!
             if (!Q.countdowns.includes('censure_podemos')) Q.countdowns.push('censure_podemos');
             Q.spanish_coalition = motion.kind === 'psoe' ? ['psoe'] : [motion.left, 'psoe'];
             Q.spa_caretaker_gov = false;
+            if (Q.censure_player_vote === "yes" && motion.playerSeats > 0) {
+                var catGovernment = (Q.player_party == "erc" && Q.erc_in_gob) || (Q.player_in_jxsi && Q.jxsi_in_gob) || (Q.player_in_jxcat && Q.jxcat_in_gob) || (Q.player_party == "cup" && Q.cup_in_gob) || Q[Q.player_party + "_supporting"];
+                Q.cat_spa_relations = Math.min(100, Q.cat_spa_relations + (catGovernment ? 8 : 5));
+            }
             var seats = Q.spanish_coalition.reduce(function (sum, party) { return sum + (Number(Q[party + '_congreso_s']) || 0); }, 0);
             var label = motion.kind === 'psoe'
                 ? (seats >= motion.majority

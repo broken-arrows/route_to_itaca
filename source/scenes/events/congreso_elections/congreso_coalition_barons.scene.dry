@@ -5,8 +5,14 @@ face-image: img/events/barones_revolt.jpg
 on-arrival: {!
     if (!Q.psoe_barons_revolted) {
         Q.psoe_barons_revolted = true; // the revolt happens even if Sánchez holds on
-        G.spaSupportInject(Q, Q.congreso_left_carrier, 'all', 1.5, 'psoe');
-        G.spaSupportInject(Q, 'abstain', 'all', 1.0, 'psoe');
+        for (var c of Q.congreso_constituencies) {
+            var lineup = Q['congreso_parties_' + c] || [];
+            var loss = 0.14 * ((Number(Q['psoe_congreso_' + c + '_support']) || 0) + (Number(Q['psc_congreso_' + c + '_support']) || 0));
+            if (loss <= 0) continue;
+            if (lineup.indexOf('up') >= 0 || lineup.indexOf('podemos') >= 0) G.spaSupportInject(Q, 'podemos', c, 0.2 * loss, 'psoe');
+            G.spaSupportInject(Q, 'abstain', c, 0.7 * loss, 'psoe');
+            if (lineup.indexOf('cs') >= 0) G.spaSupportInject(Q, 'cs', c, 0.1 * loss, 'psoe');
+        }
     }
     Q.psoe_holdout_possible = Q.player_party == 'erc' && !Q.psc_split
         && Q.psoe_leader == 'Pedro Sánchez' && !Q.congreso_coalition_sorpasso

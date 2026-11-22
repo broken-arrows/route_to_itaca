@@ -81,6 +81,7 @@ on-arrival: {!
     Q.negotiated_cash_countdown = -1;
     Q.countdowns = Q.countdowns.filter(function (name) { return !["negotiated_cash"].includes(name); });
     if (Q.congreso_delivery_psoe) this.achieve("psoed");
+    Q.cat_spa_relations = Math.max(0, Q.cat_spa_relations - 4);
 !}
 go-to: broken_result
 

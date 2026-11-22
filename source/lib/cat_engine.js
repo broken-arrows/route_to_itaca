@@ -1674,6 +1674,48 @@
     return regime;
   }
 
+  // Macro responses shared by the Catalan series and the derived Spanish one
+  // (step 7b), so both stay on the same formulas.
+  // Monthly unemployment change caused by growth:
+  function unemploymentFromGrowth(gdp_m, recover) {
+    return gdp_m < 0 ? -gdp_m * 0.3 : -gdp_m * recover;
+  }
+  // Social dissent equilibrium caused by unemployment and welfare:
+  function dissentPressure(unemployment, welfare) {
+    const unemp_contrib =
+      unemployment > 20
+        ? 30 + (unemployment - 20) * 2.5
+        : Math.max(0, (unemployment - 10) * 3.0);
+    return unemp_contrib + (100 - welfare) * 0.35;
+  }
+
+  // Spain's structural unemployment gap over Catalonia, the value root.start
+  // gives spa_unemp_offset; the rest of that offset is derived (step 7b).
+  const SPA_UNEMP_STRUCTURAL_OFFSET = 5.0;
+  // Madrid's monthly welfare policy in the Spanish series, by gob_key;
+  // PP_abs applies while the PP Gobierno holds an absolute majority.
+  const SPA_WELFARE_BY_GOB = {
+    PP_abs: -0.45,
+    PP_min: -0.1,
+    PSOE_min: 0.15,
+    Podemos: 0.3,
+    Cs: -0.05,
+  };
+  // Podemos channeling relaxes toward a target set by Spanish dissent: a
+  // logistic step from `floor` (calm Spain: Podemos keeps a core it channels)
+  // to 1, halfway at the midpoint and ~90% of the way one width (x2.2) above.
+  const PODEMOS_CHANNELING_DISSENT = { floor: 0.3, midpoint: 44.5, width: 4 };
+  const PODEMOS_CHANNELING_RATE = 0.1;
+
+  const PSOE_SOFT_LEADERS = ["Eduardo Madina", "Susana Díaz", "???"];
+  const PSOE_SOFT_WINBACK = 0.8;
+
+  const PSOE_INTERIM_WINBACK = 0.5;
+  const PSOE_GOVERNMENT_WINBACK = 0.8;
+
+  const CENTRE_PSOE_PULL = { soft_leader: 1.25, cs_collapse: 3 };
+  const PP_CORRUPTION_TO_PSOE = { from: 52, span: 10, max: 0.4 };
+
   function monthPasses(Q) {
     // Advance policy-modifier lifecycle BEFORE any formula reads mod(Q, ...).
     advanceMods(Q);
@@ -1757,8 +1799,7 @@
     const policy_recovery_scale = clamp(0.2 + Q.unemployment * 0.08, 0.2, 1);
     const law_unemp_effect =
       law_mod_unemp > 0 ? law_mod_unemp * policy_recovery_scale : law_mod_unemp;
-    const u_delta =
-      (gdp_m < 0 ? -gdp_m * 0.3 : -gdp_m * recover) - law_unemp_effect;
+    const u_delta = unemploymentFromGrowth(gdp_m, recover) - law_unemp_effect;
     Q.unemployment = clamp(Q.unemployment + u_delta, 0, 36);
     Q.unemployment_change = getArrowBadUp(prev_unemployment, Q.unemployment);
     updateParlamentDemographicPopulations(Q, prev_unemployment, Q.unemployment);
@@ -1916,22 +1957,13 @@
         : Q.independence_trust;
 
     // 7. SOCIAL DISSENT
-    let unemp_contrib;
-    if (Q.unemployment > 20) {
-      unemp_contrib = 30 + (Q.unemployment - 20) * 2.5;
-    } else {
-      unemp_contrib = Math.max(0, (Q.unemployment - 10) * 3.0);
-    }
-
-    const welfare_contrib = (100 - Q.welfare_index) * 0.35;
     const gob_mod_diss = Q.GOB_DISSENT_MOD[gob_key] || 0;
     const gen_mod_diss = Q.GEN_DISSENT_MOD[gen_key] || 0;
     const channeling_discount = (Q.podemos_channeling || 0) * 12.0;
     const law_mod_dissent_eq = mod(Q, "social_dissent_eq"); // <-- policy hook
 
     let eq =
-      unemp_contrib +
-      welfare_contrib +
+      dissentPressure(Q.unemployment, Q.welfare_index) +
       gob_mod_diss +
       gen_mod_diss -
       channeling_discount +
@@ -1939,25 +1971,79 @@
     eq = clamp(eq, 15, 92);
 
     const gap = eq - Q.social_dissent;
+    const dissent_rate = 0.04;
     Q.social_dissent = clamp(
-      Q.social_dissent + 0.04 * gap + gaussianRandom(Q, 0, 0.8),
+      Q.social_dissent + dissent_rate * gap + gaussianRandom(Q, 0, 0.8),
       0,
       100,
     );
 
+    // 7b. SPANISH MACRO = Catalan value + spa_*_offset. The offsets keep only
+    // 20% of the Generalitat's own terms (GEN_* modifiers, Catalan laws,
+    // Generalitat spending) and add Madrid's welfare policy; the conflict
+    // terms (independence drag, cat_spa) reach Spain in full. GDP and dissent
+    // offsets relax toward their target like their series; unemployment and
+    // welfare offsets accumulate the monthly difference.
+    const spa_before = {
+      gdp: Q.spa_gdp_offset || 0,
+      unemp: Q.spa_unemp_offset || 0,
+      welfare: Q.spa_welfare_offset || 0,
+      dissent: Q.spa_dissent_offset || 0,
+    };
+    Q.spa_gdp_offset =
+      spa_before.gdp +
+      (1 - ar) * (-0.8 * (gen_mod_gdp + law_mod_gdp) - spa_before.gdp);
+    const gen_unemp_mod = Q.GEN_UNEMP_MOD[gen_key] || 1.0;
+    const spa_recover =
+      (recover / gen_unemp_mod) * (1 + 0.2 * (gen_unemp_mod - 1));
+    const spa_u_delta =
+      unemploymentFromGrowth(
+        (Q.gdp_growth + Q.spa_gdp_offset) / 12,
+        spa_recover,
+      ) -
+      0.2 * law_unemp_effect;
+    Q.spa_unemp_offset =
+      clamp(Q.unemployment + spa_before.unemp + spa_u_delta - u_delta, 0, 36) -
+      Q.unemployment;
+    const madrid_welfare =
+      gob_key === "PP_min" && Q.pp_congreso_s >= Q.congreso_s_majority
+        ? SPA_WELFARE_BY_GOB.PP_abs
+        : SPA_WELFARE_BY_GOB[gob_key] || 0;
+    Q.spa_welfare_offset =
+      clamp(
+        Q.welfare_index +
+          spa_before.welfare -
+          0.8 *
+            (spending_pressure + law_mod_welfare_growth + law_mod_welfare_abs) +
+          madrid_welfare,
+        20,
+        100,
+      ) - Q.welfare_index;
+    // Spain's structural unemployment gap stays out of the dissent target.
+    const spa_dissent_target =
+      -0.8 * (gen_mod_diss + law_mod_dissent_eq) +
+      dissentPressure(
+        Q.unemployment + Q.spa_unemp_offset - SPA_UNEMP_STRUCTURAL_OFFSET,
+        Q.welfare_index + Q.spa_welfare_offset,
+      ) -
+      dissentPressure(Q.unemployment, Q.welfare_index);
+    Q.spa_dissent_offset =
+      spa_before.dissent +
+      dissent_rate * (spa_dissent_target - spa_before.dissent);
+
+    // Podemos channels Spain-wide discontent: channeling relaxes toward a
+    // target set by the level of Spanish dissent.
     if (Q.podemos_surged) {
-      const dissent_falling = Q.social_dissent < prev_dissent - 0.5;
-      if (dissent_falling) {
-        Q.podemos_channeling = Math.min(
-          1.0,
-          (Q.podemos_channeling || 0) + 0.01,
-        );
-      } else {
-        Q.podemos_channeling = Math.max(
-          0.0,
-          (Q.podemos_channeling || 0) - 0.03,
-        );
-      }
+      const { floor, midpoint, width } = PODEMOS_CHANNELING_DISSENT;
+      const dissent = Q.social_dissent + Q.spa_dissent_offset;
+      const target =
+        floor + (1 - floor) / (1 + Math.exp((midpoint - dissent) / width));
+      const channeling = Q.podemos_channeling || 0;
+      Q.podemos_channeling = clamp(
+        channeling + PODEMOS_CHANNELING_RATE * (target - channeling),
+        0,
+        1,
+      );
     }
 
     // --- VOTE ALLOCATION ---
@@ -2436,8 +2522,8 @@
       prev_unemployment,
     );
 
-    // Spanish Congreso evolves off the same freshly-updated Catalan macro.
-    monthPassesCongreso(Q);
+    // Spanish Congreso evolves off the same freshly-updated macro (step 7b).
+    monthPassesCongreso(Q, spa_before);
     for (const { entry, strength } of politicalEffects) {
       applyEffectTransfers(Q, entry.def.transfers, strength);
       if (entry.age >= entry.def.duration)
@@ -2719,11 +2805,17 @@
     psoe_competition: [0.03, 0.02],
     indy_competition: [0.019, 0.024],
     ciu_attrition: 0.01,
+    // Catalan dissent at which channeling keeps its Spain-wide strength.
+    channeling_dissent: 55,
+    // Borrowed votes: the Congreso independence share relaxes toward this
+    // fraction of the Parlament one, closing this share of the gap monthly.
+    borrowed_votes: [0.7, 0.03],
   };
 
   const REGIONAL_RATES = {
     valencia: {
       ...P,
+      centre_competition: [0.045, 0.06],
       corr_pp_abs: 0.0065,
       cat_spa_pp_psoe: 0.02,
       cat_spa_cs_pod: 0.02,
@@ -2735,6 +2827,7 @@
     },
     balears: {
       ...P,
+      centre_competition: [0.048, 0.06],
       corr_pp_abs: 0.004,
       cat_spa_pp_psoe: 0.02,
       cat_spa_cs_pod: 0.02,
@@ -2746,6 +2839,7 @@
     },
     galicia: {
       ...P,
+      centre_competition: [0.024, 0.06],
       corr_pp_abs: 0.0022,
       corr_pp_cs_base: 0.00025,
       cat_spa_cs_pod: 0.012,
@@ -2758,6 +2852,7 @@
     },
     rest: {
       ...P,
+      centre_competition: [0.036, 0.06], // equilibrium Cs/PSOE 0.6
       corr_pp_abs: 0.0028,
       corr_pp_cs_base: 0.0015,
       cat_spa_pp_psoe: 0.02,
@@ -2778,7 +2873,6 @@
         ["pnv", 0.025, 0.02],
       ],
       psoe_competition: [0.028, 0.016],
-      united_channel_floor: 0.5,
       united_competition: [
         ["bildu", 0.14, 0.05],
         ["pnv", 0.1, 0.06],
@@ -2791,7 +2885,6 @@
         ["gbai", 0.05, 0.015],
       ],
       psoe_competition: [0.026, 0.017],
-      regional_channel_floor: 0.3,
       conservative_competition: [0.01, 0.004],
       united_competition: [
         ["bildu", 0.09, 0.026],
@@ -2909,17 +3002,19 @@
 
   // --- MAIN MONTHLY TICK ---
 
-  function monthPassesCongreso(Q) {
+  function monthPassesCongreso(Q, spa_before) {
     const constituencies = Q.congreso_constituencies;
     if (!constituencies) return;
 
     // 0. Make the ballot match the gate flags before anything else moves.
     reconcileCongresoLineup(Q);
 
-    // 1. Effective Spanish macro variables (Catalan values + scenario offsets).
+    // 1. Spanish macro variables (Catalan values + offsets, see step 7b of
+    // monthPasses) and their deltas since the last tick.
     const spa_gdp = Q.gdp_growth + (Q.spa_gdp_offset || 0);
     const spa_unemp = Q.unemployment + (Q.spa_unemp_offset || 0);
     const spa_welfare = Q.welfare_index + (Q.spa_welfare_offset || 0);
+    const spa_dissent = Q.social_dissent + (Q.spa_dissent_offset || 0);
 
     const prev_gdp = Q._prev_spa_gdp == null ? spa_gdp : Q._prev_spa_gdp;
     const prev_unemp =
@@ -2927,20 +3022,30 @@
     const prev_welfare =
       Q._prev_spa_welfare == null ? spa_welfare : Q._prev_spa_welfare;
     const prev_dissent =
-      Q._prev_spa_dissent == null ? Q.social_dissent : Q._prev_spa_dissent;
+      Q._prev_spa_dissent == null ? spa_dissent : Q._prev_spa_dissent;
     const prev_cat_spa =
       Q._prev_spa_cat_spa == null ? Q.cat_spa_relations : Q._prev_spa_cat_spa;
 
-    const d_gdp = spa_gdp - prev_gdp;
-    const d_unemp = spa_unemp - prev_unemp;
-    const d_welfare = spa_welfare - prev_welfare;
-    const d_dissent = Q.social_dissent - prev_dissent;
+    const spanishDeltas = {
+      g: spa_gdp - prev_gdp,
+      u: spa_unemp - prev_unemp,
+      w: spa_welfare - prev_welfare,
+      d: spa_dissent - prev_dissent,
+    };
+    // The Catalunya constituency reads the Catalan deltas: the same changes
+    // without this month's offset moves.
+    const catalanDeltas = {
+      g: spanishDeltas.g - (Q.spa_gdp_offset || 0) + spa_before.gdp,
+      u: spanishDeltas.u - (Q.spa_unemp_offset || 0) + spa_before.unemp,
+      w: spanishDeltas.w - (Q.spa_welfare_offset || 0) + spa_before.welfare,
+      d: spanishDeltas.d - (Q.spa_dissent_offset || 0) + spa_before.dissent,
+    };
     const d_cat_spa = Q.cat_spa_relations - prev_cat_spa;
 
     Q._prev_spa_gdp = spa_gdp;
     Q._prev_spa_unemp = spa_unemp;
     Q._prev_spa_welfare = spa_welfare;
-    Q._prev_spa_dissent = Q.social_dissent;
+    Q._prev_spa_dissent = spa_dissent;
     Q._prev_spa_cat_spa = Q.cat_spa_relations;
 
     const channeling = Q.podemos_channeling || 0;
@@ -2996,6 +3101,7 @@
       const ppF = ppKey(Q, c);
       const podF = podKey(Q, c);
       const psoeF = psoeKey(Q, c);
+      const macro = c === "catalunya" ? catalanDeltas : spanishDeltas;
 
       // 4a. Base economic response + incumbent GDP boost.
       for (const p of fams) {
@@ -3005,12 +3111,12 @@
           ECON[coeffKey(p)];
         if (!coeff) continue;
         let d =
-          coeff.g * d_gdp +
-          coeff.u * d_unemp +
-          coeff.w * d_welfare +
-          coeff.d * d_dissent;
-        if (d_gdp > 0 && isIncumbent(coeffKey(p), Q)) {
-          d += rates.gov_gdp_boost * d_gdp;
+          coeff.g * macro.g +
+          coeff.u * macro.u +
+          coeff.w * macro.w +
+          coeff.d * macro.d;
+        if (macro.g > 0 && isIncumbent(coeffKey(p), Q)) {
+          d += rates.gov_gdp_boost * macro.g;
         }
         deltas[p] += d;
       }
@@ -3023,10 +3129,10 @@
         );
         const response = rates.government_response;
         const signal =
-          response.g * d_gdp +
-          response.u * d_unemp +
-          response.w * d_welfare +
-          response.d * d_dissent;
+          response.g * macro.g +
+          response.u * macro.u +
+          response.w * macro.w +
+          response.d * macro.d;
         if (government.length) {
           const total =
             signal > 0 ? Math.min(signal, sup(Q, ABSTAIN, c) * 0.05) : signal;
@@ -3042,11 +3148,19 @@
         }
       }
 
-      // 4b. PP corruption bleed → CS + abstain (UPN takes it when run as rival).
+      // 4b. PP corruption bleed → CS + abstain (UPN takes it when run as rival),
+      // and part to the PSOE once corruption passes PP_CORRUPTION_TO_PSOE.from.
       if (corr_pp > 0 && has(ppF)) {
-        const to_cs =
+        const { from, span, max } = PP_CORRUPTION_TO_PSOE;
+        const psoeShare = has(psoeF)
+          ? max * clamp((corr_pp - from) / span, 0, 1)
+          : 0;
+        const bleed_cs =
           corr_pp * (urban ? rates.corr_pp_cs_urban : rates.corr_pp_cs_base);
-        const to_abs = corr_pp * rates.corr_pp_abs;
+        const bleed_abs = corr_pp * rates.corr_pp_abs;
+        transfer(ppF, psoeF, (bleed_cs + bleed_abs) * psoeShare);
+        const to_cs = bleed_cs * (1 - psoeShare);
+        const to_abs = bleed_abs * (1 - psoeShare);
         const upnRival = has("upn") && !Q.upn_in_pp;
         if (upnRival && has("cs")) {
           transfer(ppF, "upn", to_cs * 0.7);
@@ -3067,10 +3181,17 @@
         transfer(psoeF, ABSTAIN, to_abs);
       }
 
-      // 4d. cat_spa relations effects.
-      if (d_cat_spa < 0) {
+      // 4d. cat_spa relations effects. Worsening relations move voters from
+      // donor to recipient; improving relations move them back through the
+      // same channels, so monthly noise cannot ratchet them.
+      if (d_cat_spa !== 0) {
         const mag = Math.abs(d_cat_spa);
+        const flow = (donor, recipient, amount) =>
+          d_cat_spa < 0
+            ? transfer(donor, recipient, amount)
+            : transfer(recipient, donor, amount);
         if (c === "catalunya") {
+          // Bloc damping applies both ways, so a round trip is reversible.
           const indy_gain =
             mag *
             P.cat_spa_indy *
@@ -3088,15 +3209,15 @@
             [ppF, 0.4],
             [psoeF, 0.6],
           ]) {
-            transfer(donor, ercF, indy_gain * 0.65 * share * ercResponse);
-            transfer(donor, convF, indy_gain * 0.35 * share);
-            transfer(donor, "cs", cs_gain * share);
+            flow(donor, ercF, indy_gain * 0.65 * share * ercResponse);
+            flow(donor, convF, indy_gain * 0.35 * share);
+            flow(donor, "cs", cs_gain * share);
           }
         } else if (c !== "navarra") {
           const pp_gain = mag * rates.cat_spa_pp_psoe;
           const cs_gain = mag * rates.cat_spa_cs_pod;
-          transfer(psoeF, ppF, pp_gain);
-          transfer(podF, "cs", cs_gain);
+          flow(psoeF, ppF, pp_gain);
+          flow(podF, "cs", cs_gain);
         }
       }
 
@@ -3114,7 +3235,7 @@
         const { g, u, w } = ECON_CATALUNYA.psc;
         const rivals = [psoeF, podF].filter(has);
         const response =
-          (g * d_gdp + u * d_unemp + w * d_welfare) * leadership.economy;
+          (g * macro.g + u * macro.u + w * macro.w) * leadership.economy;
         const recruitment =
           response > 0
             ? independenceRecruitmentScale(
@@ -3152,11 +3273,23 @@
 
       // 4f. Podemos channeling — organic PSOE⇄Podemos flow (cat_engine driven).
       if (has(podF) && has(psoeF)) {
+        // In Catalunya, Catalan discontent strengthens En Comú Podem and a
+        // well-performing Generalitat weakens it.
+        const channel = rates.channeling_dissent
+          ? (channeling * Q.social_dissent) / rates.channeling_dissent
+          : channeling;
         // A larger Podemos/UP stock gives PSOE more voters to recruit back,
         // even while Podemos remains good at channeling discontent.
+        const winBack =
+          (Q.psoe_leader === "???"
+            ? PSOE_INTERIM_WINBACK
+            : PSOE_SOFT_LEADERS.includes(Q.psoe_leader)
+              ? PSOE_SOFT_WINBACK
+              : 1) *
+          (Q.spanish_pm_party === "psoe" ? PSOE_GOVERNMENT_WINBACK : 1);
         const amount =
-          channeling * rates.psoe_competition[0] * sup(Q, psoeF, c) -
-          rates.psoe_competition[1] * sup(Q, podF, c);
+          channel * rates.psoe_competition[0] * sup(Q, psoeF, c) -
+          rates.psoe_competition[1] * winBack * sup(Q, podF, c);
         let actual =
           amount > 0
             ? Math.min(amount, sup(Q, psoeF, c) * 0.05)
@@ -3170,11 +3303,6 @@
       // regional parties more voters to recruit back.
       const regionalCompetition =
         (Q.iu_in_up && rates.united_competition) || rates.competition;
-      const channelFloor =
-        (Q.iu_in_up && rates.united_channel_floor) ||
-        rates.regional_channel_floor ||
-        0;
-      const regionalChannel = channelFloor + (1 - channelFloor) * channeling;
       if (regionalCompetition && has(podF)) {
         for (const [
           family,
@@ -3190,8 +3318,7 @@
               : family;
           if (!has(donor)) continue;
           const amount =
-            regionalChannel * recruit * sup(Q, donor, c) -
-            recover * sup(Q, podF, c);
+            channeling * recruit * sup(Q, donor, c) - recover * sup(Q, podF, c);
           if (amount > 0)
             transfer(donor, podF, Math.min(amount, sup(Q, donor, c) * cap));
           else transfer(podF, donor, Math.min(-amount, sup(Q, podF, c) * cap));
@@ -3217,6 +3344,23 @@
               Math.min(-amount, sup(Q, conservative, c) * 0.05),
             );
         }
+      }
+      // Centre competition: Cs and the PSOE trade voters both ways. Cs pulls
+      // harder while relations with Catalonia are bad (as Vox pressure reads it).
+      if (rates.centre_competition && has("cs") && has(psoeF)) {
+        const [recruit, recover] = rates.centre_competition;
+        const conflict = clamp((50 - Q.cat_spa_relations) / 45, 0, 1);
+        const psoePull =
+          (PSOE_SOFT_LEADERS.includes(Q.psoe_leader)
+            ? CENTRE_PSOE_PULL.soft_leader
+            : 1) *
+          (Q.hidden_right_consolidation ? CENTRE_PSOE_PULL.cs_collapse : 1);
+        const amount =
+          (0.5 + 0.5 * conflict) * recruit * sup(Q, psoeF, c) -
+          psoePull * recover * sup(Q, "cs", c);
+        if (amount > 0)
+          transfer(psoeF, "cs", Math.min(amount, sup(Q, psoeF, c) * 0.05));
+        else transfer("cs", psoeF, Math.min(-amount, sup(Q, "cs", c) * 0.05));
       }
       // Catalan competition and accountability use live, separate ballots.
       if (rates.indy_competition) {
@@ -3336,6 +3480,31 @@
               : 1);
           deltas[source] -= amount;
           deltas[destination] += amount;
+        }
+
+        // Borrowed votes: Congreso independence voters trade with PSC, the
+        // Podemos carrier and abstention, pro rata, toward the Parlament share.
+        const [ratio, rate] = rates.borrowed_votes;
+        const indy = fams.filter((p) => CARD_INDEPENDENCE_PARTIES.has(p));
+        const others = [psoeF, podF, ABSTAIN].filter(has);
+        const total = (list) => list.reduce((sum, p) => sum + sup(Q, p, c), 0);
+        const indyTotal = total(indy);
+        const otherTotal = total(others);
+        const valid = total(fams) - sup(Q, ABSTAIN, c);
+        // Probes of the Congreso alone have no Parlament electorate to follow.
+        if (Q.parlament_constituencies && indyTotal > 0 && otherTotal > 0) {
+          const target =
+            (ratio * cardNationalIndependenceShare(Q) * valid) / 100;
+          const move = rate * (target - indyTotal);
+          for (const other of others) {
+            for (const party of indy) {
+              const amount =
+                (move * sup(Q, other, c) * sup(Q, party, c)) /
+                (otherTotal * indyTotal);
+              if (amount > 0) transfer(other, party, amount);
+              else transfer(party, other, -amount);
+            }
+          }
         }
       }
 
@@ -4656,13 +4825,13 @@
       // is step 4f's own PSOE⇄Podemos dial, and ECON already gives compromis
       // (+0.05) and mes (+0.04) positive dissent coefficients against PSOE's
       // negative one (-0.03).
+      // Spanish dissent outside Catalunya (step 7b).
+      const dissent =
+        (Q.social_dissent || 0) +
+        (c === "catalunya" ? 0 : Q.spa_dissent_offset || 0);
       const t =
-        clamp(
-          0.6 * (Q.podemos_channeling || 0) +
-            0.4 * ((Q.social_dissent || 0) / 100),
-          0,
-          1,
-        ) * DONOR_SHIFT_MAX;
+        clamp(0.6 * (Q.podemos_channeling || 0) + 0.4 * (dissent / 100), 0, 1) *
+        DONOR_SHIFT_MAX;
       base = [
         ["podemos", 0.7 + t],
         ["psoe", 0.3 - t],

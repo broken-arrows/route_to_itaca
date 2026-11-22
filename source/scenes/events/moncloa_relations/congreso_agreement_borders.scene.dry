@@ -91,6 +91,7 @@ on-arrival: {!
     Q.negotiated_borders_psoe_countdown = -1;
     Q.countdowns = Q.countdowns.filter(function (name) { return !["negotiated_borders","negotiated_borders_psoe"].includes(name); });
     if (Q.congreso_delivery_psoe) this.achieve("psoed");
+    Q.cat_spa_relations = Math.max(0, Q.cat_spa_relations - 4);
 !}
 go-to: broken_result
 
@@ -151,6 +152,7 @@ go-to: failed if not congreso_delivery_vote_passed; enact if congreso_delivery_v
 <div data-widget="chamber-vote" data-props='{"configFrom":"congreso_delivery_vote_result"}'></div>
 
 @failed
+on-arrival: {! Q.cat_spa_relations = Math.max(0, Q.cat_spa_relations - 2); !}
 go-to: broken_result
 
 @enact

@@ -144,6 +144,8 @@ export function runHistoricalBalance(game: string, seed: number, strategy: Strat
           'parlament_energy_poverty.energy_disconnection_ban', 'parlament_energy_poverty.energy_poverty_vote',
           'parlament_housing.housing_compulsory_relief', 'parlament_housing.housing_vote',
           'question_of_the_question.double', 'jxsi_formation.erc_40', 'government_does_things.accept',
+          // The investiture/censure demand menu is a hub; close it without demands.
+          'congreso_coalition_negotiation.resolve',
           'post_event', 'root'];
         const selected = preferences.map(id => choices.find(c => c.id === id)).find(Boolean) || choices[0];
         if (!selected) throw new Error(`No choices at ${frame.sceneId}`);

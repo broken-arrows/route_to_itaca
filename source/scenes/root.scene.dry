@@ -1309,8 +1309,8 @@ on-arrival: {!
   Q.spa_welfare_offset = 0;
   Q.corruption_pp = 0;
   Q.corruption_psoe = 0;
-  Q.corruption_pp_decay = 0.998;
-  Q.corruption_psoe_decay = 0.998;
+  Q.corruption_pp_decay = 0.995;
+  Q.corruption_psoe_decay = 0.995;
   Q.psoe_leadership_mult = 0;
   Q.pp_leadership_mult = 0;
 

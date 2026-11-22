@@ -5,6 +5,8 @@ import {DendryAdapter} from '../src/engine/adapter';
 import {bindSceneRuntime} from './helpers/scene-runtime';
 const G=gameLib as any;
 const source=readFileSync('../source/lib/cat_engine.js','utf8');
+// Direct calls skip monthPasses step 7b, so the Spanish offsets did not move.
+const UNCHANGED_OFFSETS={gdp:0,unemp:0,welfare:0,dissent:0};
 const game=readFileSync('../out/game.json','utf8');
 const pactActions=JSON.parse(game).scenes['congreso_coalition_psoe_cs.wtf'].onArrival
  .map((action:{$code:string})=>new Function('state','Q','G',action.$code));
@@ -94,7 +96,7 @@ it('the channeling loss weakens subsequent monthly recruitment',()=>{
  const q=fixture();G.callCongresoRepeatElection(q);
  Object.assign(q,{gdp_growth:0,unemployment:20,welfare_index:50,social_dissent:50,cat_spa_relations:50,game_random_state:123});
  const control=structuredClone(q);control.podemos_channeling=.9;
- module.exports.testCongreso(q);module.exports.testCongreso(control);
+ module.exports.testCongreso(q,UNCHANGED_OFFSETS);module.exports.testCongreso(control,UNCHANGED_OFFSETS);
  expect(stock(q,'podemos')).toBeLessThan(stock(control,'podemos'));
 });
 it.each(['congreso_coalition_psoe_cs.wtf','congreso_coalition.new_congreso_elections'])('applies repeat fatigue through the authored %s route',id=>{

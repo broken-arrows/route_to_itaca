@@ -302,6 +302,10 @@ on-arrival: {!
         Q.negotiated_amnesty_countdown = 12;
     }
     Q.congreso_agreement_lead_party = Q.congreso_coalition_lead_party;
+    if (!Q.censure_negotiating) {
+        var catGovernment = (Q.player_party == "erc" && Q.erc_in_gob) || (Q.player_in_jxsi && Q.jxsi_in_gob) || (Q.player_in_jxcat && Q.jxcat_in_gob) || (Q.player_party == "cup" && Q.cup_in_gob) || Q[Q.player_party + "_supporting"];
+        Q.cat_spa_relations = Math.min(100, Q.cat_spa_relations + (catGovernment ? 8 : 5));
+    }
     // TODO: Amnesty needs its own delivery and failure event.
 !}
 go-to: jumpScene

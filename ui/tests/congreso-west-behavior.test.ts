@@ -3,6 +3,8 @@ import {readFileSync} from 'node:fs';
 import {DendryAdapter} from '../src/engine/adapter';
 
 const source=readFileSync('../source/lib/cat_engine.js','utf8');
+// Direct calls skip monthPasses step 7b, so the Spanish offsets did not move.
+const UNCHANGED_OFFSETS={gdp:0,unemp:0,welfare:0,dissent:0};
 const game=readFileSync('../out/game.json','utf8');
 function probe(region:string, overrides:any={}, support:any={pp:25,psoe:25,podemos:20,bng:5,abstain:25}){
  const snapshots:any={};
@@ -16,7 +18,7 @@ function probe(region:string, overrides:any={}, support:any={pp:25,psoe:25,podem
   gdp_growth:1,_prev_spa_gdp:0,unemployment:20,welfare_index:50,social_dissent:50,cat_spa_relations:50,
   game_random_state:123,podemos_channeling:1,spa_bng_active:true,upn_in_pp:true,spanish_coalition:['pp'],...overrides};
  for(const[p,v]of Object.entries(support))q[p+'_congreso_'+region+'_support']=v;
- module.exports.testCongreso(q);
+ module.exports.testCongreso(q,UNCHANGED_OFFSETS);
  const delta=(a:string,b:string)=>Object.fromEntries(Object.keys(snapshots[b]).map(p=>[p,snapshots[b][p]-snapshots[a][p]]));
  return {government:delta('government','corruption'),psoe:delta('psoe','regional'),regional:delta('regional','end')};
 }

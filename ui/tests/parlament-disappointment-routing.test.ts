@@ -211,41 +211,73 @@ describe('authored roadmap failure routing', () => {
 });
 
 describe('losing the Generalitat', () => {
-  const advance = gameLib.advanceIndependenceTrustRegime;
-  const unionist = { cat_coalition:['psc','cs'], president_party:'psc' };
-  const total = (q: Record<string, any>) => [...q.parties,'abstain'].reduce((s: number,p: string)=>s+q[key(p)],0);
+  // The regime step is internal to the month tick, so these drive the public engineTick.
+  const game = readFileSync('../out/game.json','utf8');
+  const cellKey = (p: string, c: string, d: string) => `${p}_parlament_${c}_${d}_support`;
+  const cells = (q: Record<string, any>): string[][] =>
+    q.parlament_constituencies.flatMap((c: string) => q.parlament_demographics.map((d: string) => [c, d]));
+  function opening(extra: Record<string, any> = {}, shares: Record<string, number> = { ciu:20, erc:15, fnc:1, psc:14, abstain:50 }) {
+    const a = DendryAdapter.fromJSONText(game);
+    a.beginGame([1,2,3,4]); a.goToScene('root.start');
+    const q = JSON.parse(JSON.stringify(a.qualities)) as Record<string, any>;
+    Object.assign(q, { fnc_formed:true, pxc_dissolved:true, parlament_current_ciu:'ciu',
+      cat_coalition:['psc','cs'], president_party:'psc' }, extra);
+    for (const [c, d] of cells(q)) {
+      for (const p of [...q.parties, 'abstain']) q[cellKey(p, c, d)] = 0;
+      for (const [p, n] of Object.entries(shares)) q[cellKey(p, c, d)] = n;
+    }
+    return q;
+  }
+  const tick = (q: Record<string, any>) => { gameLib.engineTick(q); return q; };
+  // The control was already out, with a reserve that erodes to the same 35: the pair differs only by the one-off shock.
+  const lost = { independence_trust_regime:'indy', independence_trust:35 };
+  const stayedOut = { independence_trust_regime:'out', independence_trust:0, independence_trust_reserve:(35 - .03*25)/.97 };
+  // One opening (one RNG stream) ticked both ways.
+  function pair(extra: Record<string, any> = {}, shares?: Record<string, number>) {
+    const base = opening(extra, shares);
+    const clone = (regime: Record<string, any>) => Object.assign(JSON.parse(JSON.stringify(base)), regime);
+    return { q: tick(clone(lost)), control: tick(clone(stayedOut)) };
+  }
+  const shock = (a: Record<string, any>, b: Record<string, any>, p: string, c: string, d: string) =>
+    a[cellKey(p, c, d)] - b[cellKey(p, c, d)];
+
   it.each([[50,49.25],[30,29.85],[20,20]])('erodes an opposition reserve of %s without ever rebuilding it', (reserve, expected) => {
-    const q = { ...state(), ...unionist, independence_trust_regime:'out', independence_trust:0, independence_trust_reserve:reserve };
-    expect(advance(q)).toBe('out');
+    const q = tick(opening({ independence_trust_regime:'out', independence_trust:0, independence_trust_reserve:reserve }));
+    expect(q.independence_trust_regime).toBe('out');
+    expect(q.independence_trust).toBe(0);
     expect(q.independence_trust_reserve).toBeCloseTo(expected);
     expect(q.independence_trust_perceived).toBeCloseTo(expected);
   });
-  it('moves 1.5% of the CiU family and 0.5% of abstainers to FNC once, conserving voters', () => {
-    const q = { ...state(), ...unionist, independence_trust_regime:'indy', independence_trust:35 };
-    const before = total(q);
-    advance(q);
-    expect(q[key('fnc')]).toBeCloseTo(1 + 20*.015 + 50*.005);
-    expect(q[key('ciu')]).toBeCloseTo(20*.985);
-    expect(q[key('abstain')]).toBeCloseTo(50*.995);
-    expect(q[key('erc')]).toBe(15);
-    expect(total(q)).toBeCloseTo(before);
-    expect(q.independence_trust_reserve).toBe(35);
-    const fnc = q[key('fnc')];
-    advance(q);
-    expect(q[key('fnc')]).toBe(fnc);
+  it('moves 1.5% of the CiU family and 0.5% of abstainers to FNC once, scaled by cell reach', () => {
+    const { q, control } = pair();
+    expect(q.independence_trust_reserve).toBeCloseTo(35, 10);
+    for (const [c, d] of cells(q)) {
+      const reach = gameLib.fncReach(q, c, d);
+      expect(shock(q, control, 'fnc', c, d)).toBeCloseTo((20*.015 + 50*.005) * reach);
+      expect(shock(q, control, 'ciu', c, d)).toBeCloseTo(-20*.015 * reach);
+      expect(shock(q, control, 'abstain', c, d)).toBeCloseTo(-50*.005 * reach);
+      expect(shock(q, control, 'erc', c, d)).toBeCloseTo(0);
+      expect([...q.parties, 'abstain'].reduce((s: number, p: string) => s + q[cellKey(p, c, d)], 0)).toBeCloseTo(100);
+    }
+    const first = shock(q, control, 'fnc', 'girona', 'rural');
+    tick(q); tick(control);
+    expect(shock(q, control, 'fnc', 'girona', 'rural')).toBeCloseTo(first);
   });
   it('charges a joint ERC list only for its CiU half', () => {
-    const q = { ...state(), ...unionist, independence_trust_regime:'mixed', independence_trust:35,
-      parties:['ciu','erc','jxsi','cup','fnc','ppc','vox'], erc_in_jxsi:true, [key('ciu')]:0, [key('erc')]:0, [key('jxsi')]:40 };
-    advance(q);
-    expect(q[key('fnc')]).toBeCloseTo(1 + 40*.015/2 + 50*.005);
-    expect(q[key('jxsi')]).toBeCloseTo(40 - 40*.015/2);
+    const shares = { jxsi:40, fnc:1, psc:9, abstain:50 };
+    const { q, control } = pair({ erc_in_jxsi:true, ciu_in_jxsi:true, jxsi_formed:true }, shares);
+    for (const [c, d] of cells(q)) {
+      const reach = gameLib.fncReach(q, c, d);
+      expect(shock(q, control, 'fnc', c, d)).toBeCloseTo((40*.015/2 + 50*.005) * reach);
+      expect(shock(q, control, 'jxsi', c, d)).toBeCloseTo(-40*.015/2 * reach);
+    }
   });
   it('needs a live FNC', () => {
-    const q = { ...state(), ...unionist, independence_trust_regime:'indy', independence_trust:35, fnc_formed:false };
-    advance(q);
-    expect(q[key('fnc')]).toBe(1);
-    expect(q[key('ciu')]).toBe(20);
+    const { q, control } = pair({ fnc_formed:false });
+    for (const [c, d] of cells(q)) {
+      expect(shock(q, control, 'fnc', c, d)).toBeCloseTo(0);
+      expect(shock(q, control, 'ciu', c, d)).toBeCloseTo(0);
+    }
   });
 });
 
@@ -264,18 +296,6 @@ describe('FNC reach', () => {
     const weighted = cells(q).reduce((s: number, [c, d]: string[]) => s + pop(c, d) * gameLib.fncReach(q, c, d), 0);
     expect(weighted / total).toBeCloseTo(1, 10);
     expect(gameLib.fncReach(q, 'girona', 'rural') / gameLib.fncReach(q, 'barcelona', 'middle')).toBeCloseTo((2 * 1.8) / (.85 * .5), 10);
-  });
-  it('scales the Generalitat-loss shock by cell', () => {
-    const q = fullState();
-    Object.assign(q, { fnc_formed:true, pxc_dissolved:true, parlament_current_ciu:'ciu', cat_coalition:['psc','cs'],
-      president_party:'psc', independence_trust_regime:'indy', independence_trust:35 });
-    for (const [c, d] of cells(q)) {
-      for (const p of q.parties) q[`${p}_parlament_${c}_${d}_support`] = 0;
-      for (const [p, n] of Object.entries({ ciu:20, erc:15, fnc:1, psc:14, abstain:50 })) q[`${p}_parlament_${c}_${d}_support`] = n;
-    }
-    gameLib.advanceIndependenceTrustRegime(q);
-    for (const [c, d] of [['girona','rural'], ['barcelona','middle']])
-      expect(q[`fnc_parlament_${c}_${d}_support`]).toBeCloseTo(1 + (20 * .015 + 50 * .005) * gameLib.fncReach(q, c, d), 10);
   });
 });
 
