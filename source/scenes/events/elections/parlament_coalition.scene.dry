@@ -715,7 +715,9 @@ on-arrival: {!
     function sovereigntyTrustReasons(partners) {
         var members = [];
         for (var partner of partners) {
-            var constituents = partner == "jxsi" || partner == "jxcat"
+            var jointList = partner == "jxsi" || partner == "jxcat";
+            if (jointList && Q["player_in_" + partner]) continue;
+            var constituents = jointList
                 ? Q.parties.filter(function (p) { return p != partner && Q[p + "_in_" + partner]; }) : [];
             members = members.concat(constituents.length ? constituents : [partner]);
         }

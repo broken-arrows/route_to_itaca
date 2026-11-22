@@ -7,7 +7,6 @@ tags: event
 view-if: congreso_decidir_trigger and question_of_the_question_trigger and (not consultation_happened) and (president_party == "ciu" or president_party == "cdc" or president_party == "erc" or president_party == "cup" or president_party == "dl" or president_party == "pdcat")
 max-visits: 1
 on-arrival: {!
-
     Q.consultation_pending = true;
     if (!Q.countdowns.includes("consultation_day")) Q.countdowns.push("consultation_day");
     Q.consultation_day_countdown = 3;
@@ -25,8 +24,8 @@ role: event
 @short
 title: A single, short, and unequivocal question on Independences
 subtitle: [? if president_party != player_party: This will take some convincing \[-1 resources\] ?][? if president_party == player_party: Independence, yes or no. Why is this even a debate? ?]
-choose-if: (party_resources >= 1 or president_party == player_party) and ((player_party == "erc" and (erc_in_gob or erc_supporting)) or (player_party == "cup" and (cup_in_gob or cup_supporting)))
-unavailable-subtitle: [? if (player_party == "erc" and not (erc_in_gob or erc_supporting)) or (player_party == "cup" and not (cup_in_gob or cup_supporting)): We are in no position to push [? if president_gender == "m": President?][? if president_gender == "f": Presidenta?] [+ president +]. ?][? if party_resources < 1:  Not enough resources. ?]
+choose-if: (party_resources >= 1 or president_party == player_party) and ((player_party == "erc" and (erc_in_gob or erc_supporting)) or (player_party == "cup" and (cup_in_gob or cup_supporting))) and (president_party == player_party or president_party == "cup" or parlament_coalition_concessions_indy)
+unavailable-subtitle: [? if (player_party == "erc" and not (erc_in_gob or erc_supporting)) or (player_party == "cup" and not (cup_in_gob or cup_supporting)): We are in no position to push [? if president_gender == "m": President?][? if president_gender == "f": Presidenta?] [+ president +]. ?][? if president_party != player_party and president_party != "cup" and not parlament_coalition_concessions_indy: [? if president_gender == "m": President?][? if president_gender == "f": Presidenta?] [+ president +] does not see the necessity to push things this far. ?][? if party_resources < 1:  Not enough resources. ?]
 on-arrival: {!
     if (Q.player_party != Q.president_party) {
         Q.party_resources -= 1;

@@ -287,4 +287,44 @@ describe('Parlament coalition availability regressions', () => {
     expect(deadlock.adapter.qualities.parlament_coalition_no_possible_majority).toBe(true);
     expect(selectableIds(deadlock.frame)).toContain('parlament_coalition.parlament_no_majority');
   });
+
+  describe.each(['jxsi', 'jxcat'])('%s + CUP trust gate', (list) => {
+    const available = `parlament_coalition_sovereignty_${list}_available`;
+    const membershipReset = Object.fromEntries(['jxsi', 'jxcat'].flatMap(name =>
+      ['ciu', 'cdc', 'dl', 'pdcat', 'junts', 'erc', 'cup'].map(member => [`${member}_in_${name}`, false]),
+    ));
+    const base = {
+      ...membershipReset,
+      parlament_current_ciu: 'cdc', [`cdc_in_${list}`]: true, [`erc_in_${list}`]: true,
+      [`${list}_parlament_s`]: 62, cup_parlament_s: 10,
+      player_in_jxsi: false, player_in_jxcat: false,
+      cdc_relations: 20, erc_relations: 60, cup_relations: 60,
+    };
+
+    it('ignores our own list constituents when the player runs inside it', () => {
+      const { adapter } = enterCoalitionMenu({ ...base, player_party: 'erc', [`player_in_${list}`]: true });
+      expect(adapter.qualities[available]).toBe(true);
+    });
+
+    it('still gates the CUP for a player inside the list', () => {
+      const { adapter } = enterCoalitionMenu({
+        ...base, player_party: 'erc', [`player_in_${list}`]: true, cdc_relations: 60, cup_relations: 20,
+      });
+      expect(adapter.qualities[available]).toBe(false);
+    });
+
+    it.each([['cdc', 20, 60], ['erc', 60, 20]])(
+      'still gates constituent %s for a CUP player outside the list', (_party, cdc, erc) => {
+        const { adapter } = enterCoalitionMenu({
+          ...base, player_party: 'cup', cdc_relations: cdc, erc_relations: erc,
+        });
+        expect(adapter.qualities[available]).toBe(false);
+      },
+    );
+
+    it('lets a CUP player outside the list form with trusting constituents', () => {
+      const { adapter } = enterCoalitionMenu({ ...base, player_party: 'cup', cdc_relations: 60 });
+      expect(adapter.qualities[available]).toBe(true);
+    });
+  });
 });

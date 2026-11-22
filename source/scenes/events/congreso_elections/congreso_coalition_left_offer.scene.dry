@@ -16,7 +16,7 @@ Investiture negotiations are running around the clock in Madrid. While [? if iu_
 title: Maybe we could offer our vote without demanding a referendum?
 view-if: player_party = "erc"
 choose-if: congreso_left_gamble_can_attempt
-subtitle: Rather understandably, many of our voters will see it as a betrayal, and it will only hold if the numbers add up and the PSC and [+ parlament_current_icv +] are truly on board. \[-[+ congreso_left_gamble_cost +] resources\]
+subtitle: Rather understandably, many of our voters will see it as a betrayal. \[-[+ congreso_left_gamble_cost +] resources\]
 unavailable-subtitle: [? if erc_congreso_s <= 0: We have no seats in the Congreso. ?][? if (erc_in_jxsi and jxsi_in_congreso) or (erc_in_jxcat and jxcat_in_congreso): We are part of a joint Congreso list explicitly working towards independence. ?][? if erc_roadmap > congreso_left_gamble_max_roadmap: Our current roadmap goes too far beyond a vote on agreement. ?][? if party_resources < congreso_left_gamble_cost: Not enough resources. ?]
 on-arrival: {!
     // The gamble is tried once per game and costs its resources either way;
