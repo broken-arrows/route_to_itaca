@@ -310,11 +310,11 @@ describe('authored coalition tooltip metadata', () => {
     }, 'jxcat erc', 'Minority government - 66/68'],
     ['Congreso 2016', 'election_simulation.post_election_sim_congreso', {
       dl_congreso_showviz: 0, pdcat_congreso_showviz: 1, jxcat_congreso_showviz: 0,
-      pp_congreso_s: 137, congreso_s_majority: 176,
+      pp_congreso_s: 137, congreso_s_majority: 176, election_simulation_date: [2016, 6],
     }, 'pp', 'Minority government - 137/176'],
     ['Congreso 2019', 'election_simulation.post_election_sim_congreso', {
       dl_congreso_showviz: 0, pdcat_congreso_showviz: 0, jxcat_congreso_showviz: 1,
-      fr_congreso_showviz: 0, psoe_congreso_s: 120, up_congreso_s: 35,
+      fr_congreso_showviz: 0, psoe_congreso_s: 120, up_congreso_s: 35, election_simulation_date: [2019, 11],
       congreso_s_majority: 176,
     }, 'psoe up', 'Minority government - 155/176'],
   ])('renders the %s simulation tooltip as valid resolved markup', (_label, sceneId, q, parties, summary) => {

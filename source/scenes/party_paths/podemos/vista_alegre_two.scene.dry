@@ -36,7 +36,7 @@ on-arrival: {!
 
 = State-wide ​Podemos party congress
 
-The first electoral cycle for the "new" left, which resulted in the current [+ spanish_coalition_disp +], has tested the promises made at Podemos's founding congress. [? if podemos_in_government: It's achievements to push the PP out of office clearly speaks in favour of the agreed strategy, but internal cohesion within the party remains .?][? if not podemos_in_government: Having failed to reach the government, the party now questions its decisions so far. ?]
+The first electoral cycle for the "new" left, which resulted in the current [+ spanish_coalition_disp +], has tested the promises made at Podemos's founding congress. [? if podemos_in_government: It's achievements to push the PP out of office clearly speaks in favour of the agreed strategy, even if internal cohesion within the party remains an issue not completelty resolved.?][? if not podemos_in_government: Having failed to reach the government, the party now questions its decisions so far. ?]
 
 [? if not podemos_in_government and podemos_confederal: While the unexpected confederal party structure gave local organizations room to grow, there may be some true to the critics' comments about lack of coordination and focus. ?][? if not podemos_in_government and not podemos_confederal: After the failure to implement the idea of the "circles", some territorial organizations are either protesting against the lack of autonomy, or have broken away from the alliance. Meanwhile, Íñigo Errejón has presented an alternative strategy that has failed to secure the leadership's backing. Needless to say, all of this does not do any favours to the party's internal cohesion. ?]
 

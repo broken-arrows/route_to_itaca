@@ -10,8 +10,8 @@ const cases = [
   ['ciu', 'parlament', { ciu_parlament_showviz: 1, ciu_parlament_s: 50 }, 'ciu', '50/68', "<span style='color: var(--ciu); font-style: italic;'>minority government</span>"],
   ['jxsi', 'parlament', { jxsi_parlament_showviz: 1, jxsi_parlament_s: 62 }, 'jxsi', '62/68', "<span style='color: var(--jxsi); font-style: italic;'>Sovereignty government</span>"],
   ['jxcat', 'parlament', { jxcat_parlament_showviz: 1, jxcat_parlament_s: 34, erc_parlament_s: 31 }, 'jxcat erc', '65/68', "<span style='color: var(--jxcat); font-style: italic;'>sovereignty</span> <span style='color: var(--erc); font-style: italic;'>government</span>"],
-  ['pp', 'congreso', { pdcat_congreso_showviz: 1, pp_congreso_s: 137 }, 'pp', '137/176', "<span style='color: #1d84ce;'>minority government</span>"],
-  ['psoe_up', 'congreso', { jxcat_congreso_showviz: 1, psoe_congreso_s: 120, up_congreso_s: 35 }, 'psoe up', '155/176', "<span style='color: #da291c; font-weight: bold;'>progressist</span> <span style='color: #5a205a; font-weight: bold;'>government</span>"],
+  ['pp', 'congreso', { pdcat_congreso_showviz: 1, pp_congreso_s: 137, election_simulation_date: [2016, 6] }, 'pp', '137/176', "<span style='color: #1d84ce;'>minority government</span>"],
+  ['psoe_up', 'congreso', { jxcat_congreso_showviz: 1, psoe_congreso_s: 120, up_congreso_s: 35, election_simulation_date: [2019, 11] }, 'psoe up', '155/176', "<span style='color: #da291c; font-weight: bold;'>progressist</span> <span style='color: #5a205a; font-weight: bold;'>government</span>"],
 ] as const;
 
 describe('simulator structured coalition tooltips', () => {

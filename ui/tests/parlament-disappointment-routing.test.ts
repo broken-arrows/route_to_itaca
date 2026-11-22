@@ -182,7 +182,7 @@ describe('authored roadmap failure routing', () => {
     a.goToScene('broken_roadmap');
     const ercLoss = 15*.12, ciuLoss = 20*.09;
     const cupGain = (ercLoss+ciuLoss)*.15*.675;
-    const fncGain = (ercLoss+ciuLoss)*.05 + .15*(1-.675)*(ercLoss*.15+ciuLoss*.75);
+    const fncGain = ercLoss*.10 + ciuLoss*.25 + .15*(1-.675)*(ercLoss*.15+ciuLoss*.75);
     expect(q[key('cup')]-opening[key('cup')]).toBeCloseTo(cupGain);
     expect(q[key('fnc')]-opening[key('fnc')]).toBeCloseTo(fncGain);
     expect([...q.parties,'abstain'].reduce((s,p)=>s+q[key(p)],0)).toBeCloseTo(100);
@@ -207,5 +207,100 @@ describe('authored roadmap failure routing', () => {
       expect(q.broken_roadmap_trigger).toBe(false);
       expect(errors.mock.calls.filter(c=>String(c[0]).includes('Scene action error'))).toEqual([]);
     } finally { errors.mockRestore(); }
+  });
+});
+
+describe('losing the Generalitat', () => {
+  const advance = gameLib.advanceIndependenceTrustRegime;
+  const unionist = { cat_coalition:['psc','cs'], president_party:'psc' };
+  const total = (q: Record<string, any>) => [...q.parties,'abstain'].reduce((s: number,p: string)=>s+q[key(p)],0);
+  it.each([[50,49.25],[30,29.85],[20,20]])('erodes an opposition reserve of %s without ever rebuilding it', (reserve, expected) => {
+    const q = { ...state(), ...unionist, independence_trust_regime:'out', independence_trust:0, independence_trust_reserve:reserve };
+    expect(advance(q)).toBe('out');
+    expect(q.independence_trust_reserve).toBeCloseTo(expected);
+    expect(q.independence_trust_perceived).toBeCloseTo(expected);
+  });
+  it('moves 1.5% of the CiU family and 0.5% of abstainers to FNC once, conserving voters', () => {
+    const q = { ...state(), ...unionist, independence_trust_regime:'indy', independence_trust:35 };
+    const before = total(q);
+    advance(q);
+    expect(q[key('fnc')]).toBeCloseTo(1 + 20*.015 + 50*.005);
+    expect(q[key('ciu')]).toBeCloseTo(20*.985);
+    expect(q[key('abstain')]).toBeCloseTo(50*.995);
+    expect(q[key('erc')]).toBe(15);
+    expect(total(q)).toBeCloseTo(before);
+    expect(q.independence_trust_reserve).toBe(35);
+    const fnc = q[key('fnc')];
+    advance(q);
+    expect(q[key('fnc')]).toBe(fnc);
+  });
+  it('charges a joint ERC list only for its CiU half', () => {
+    const q = { ...state(), ...unionist, independence_trust_regime:'mixed', independence_trust:35,
+      parties:['ciu','erc','jxsi','cup','fnc','ppc','vox'], erc_in_jxsi:true, [key('ciu')]:0, [key('erc')]:0, [key('jxsi')]:40 };
+    advance(q);
+    expect(q[key('fnc')]).toBeCloseTo(1 + 40*.015/2 + 50*.005);
+    expect(q[key('jxsi')]).toBeCloseTo(40 - 40*.015/2);
+  });
+  it('needs a live FNC', () => {
+    const q = { ...state(), ...unionist, independence_trust_regime:'indy', independence_trust:35, fnc_formed:false };
+    advance(q);
+    expect(q[key('fnc')]).toBe(1);
+    expect(q[key('ciu')]).toBe(20);
+  });
+});
+
+describe('FNC reach', () => {
+  const game = readFileSync('../out/game.json','utf8');
+  function fullState() {
+    const a = DendryAdapter.fromJSONText(game);
+    a.beginGame([1,2,3,4]); a.goToScene('root.start');
+    return a.qualities as Record<string, any>;
+  }
+  const cells = (q: Record<string, any>) => q.parlament_constituencies.flatMap((c: string) => q.parlament_demographics.map((d: string) => [c, d]));
+  it('reshapes FNC recruitment without changing its population-weighted size', () => {
+    const q = fullState();
+    const pop = (c: string, d: string) => q[`parlament_${c}_${d}_pop`];
+    const total = cells(q).reduce((s: number, [c, d]: string[]) => s + pop(c, d), 0);
+    const weighted = cells(q).reduce((s: number, [c, d]: string[]) => s + pop(c, d) * gameLib.fncReach(q, c, d), 0);
+    expect(weighted / total).toBeCloseTo(1, 10);
+    expect(gameLib.fncReach(q, 'girona', 'rural') / gameLib.fncReach(q, 'barcelona', 'middle')).toBeCloseTo((2 * 1.8) / (.85 * .5), 10);
+  });
+  it('scales the Generalitat-loss shock by cell', () => {
+    const q = fullState();
+    Object.assign(q, { fnc_formed:true, pxc_dissolved:true, parlament_current_ciu:'ciu', cat_coalition:['psc','cs'],
+      president_party:'psc', independence_trust_regime:'indy', independence_trust:35 });
+    for (const [c, d] of cells(q)) {
+      for (const p of q.parties) q[`${p}_parlament_${c}_${d}_support`] = 0;
+      for (const [p, n] of Object.entries({ ciu:20, erc:15, fnc:1, psc:14, abstain:50 })) q[`${p}_parlament_${c}_${d}_support`] = n;
+    }
+    gameLib.advanceIndependenceTrustRegime(q);
+    for (const [c, d] of [['girona','rural'], ['barcelona','middle']])
+      expect(q[`fnc_parlament_${c}_${d}_support`]).toBeCloseTo(1 + (20 * .015 + 50 * .005) * gameLib.fncReach(q, c, d), 10);
+  });
+});
+
+describe('ERC far-right rally', () => {
+  const game = readFileSync('../out/game.json','utf8');
+  function rally(extra: Record<string, any>) {
+    const a = DendryAdapter.fromJSONText(game);
+    a.beginGame([1,2,3,4]); a.goToScene('root.start');
+    const q = a.qualities as Record<string,any>;
+    expect(q.parties).toContain('fnc');
+    for (const c of q.parlament_constituencies) for (const d of q.parlament_demographics) q[`fnc_parlament_${c}_${d}_support`] = 1;
+    Object.assign(q, { player_party:'erc', fnc_formed:true, pxc_dissolved:true, erc_dissent:0, vox_congreso_s:0 }, extra);
+    const opening = JSON.parse(JSON.stringify(q));
+    const errors = vi.spyOn(console,'error').mockImplementation(()=>{});
+    try { a.goToScene('erc_rally.far_right'); expect(errors).not.toHaveBeenCalled(); } finally { errors.mockRestore(); }
+    return { q, opening };
+  }
+  it('sends 12% of a live FNC to abstention, scaled by party unity', () => {
+    const { q, opening } = rally({});
+    expect(q[key('fnc')]).toBeCloseTo(opening[key('fnc')] * .88);
+    const { q: divided } = rally({ erc_dissent: 50 });
+    expect(divided[key('fnc')]).toBeCloseTo(opening[key('fnc')] * .94);
+  });
+  it('leaves FNC voters alone before FNC exists', () => {
+    const { q, opening } = rally({ fnc_formed:false });
+    expect(q[key('fnc')]).toBe(opening[key('fnc')]);
   });
 });

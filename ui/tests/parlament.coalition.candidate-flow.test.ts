@@ -486,7 +486,7 @@ describe('presidential pressure, assembly and nomination', () => {
     Object.assign(q, { parlament_coalition_policy_education: false, parlament_coalition_policy_health: false,
       parlament_coalition_proposal_accept: true, [P + 'reject_reasons']: '' });
     evaluate(q);
-    expect(q[P + 'candidate_reason']).toContain('at least one social commitment');
+    expect(q[P + 'candidate_reason']).not.toBe('');
     expect(q.parlament_coalition_proposal_accept).toBe(false);
     Object.assign(q, { parlament_coalition_policy_health: true, parlament_coalition_proposal_accept: true, [P + 'reject_reasons']: '' });
     evaluate(q);

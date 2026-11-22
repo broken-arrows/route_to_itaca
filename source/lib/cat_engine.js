@@ -1601,6 +1601,79 @@
     }
   }
 
+  function advanceIndependenceTrustRegime(Q) {
+    const previous = Q.independence_trust_regime;
+    const regime = independenceGovernmentRegime(Q) || previous || "indy";
+    let trust = Number.isFinite(Q.independence_trust)
+      ? Q.independence_trust
+      : 28;
+    let reserve = Number.isFinite(Q.independence_trust_reserve)
+      ? Q.independence_trust_reserve
+      : trust;
+    if (previous === "out") {
+      // Trust is pinned at 0 out of office; event changes since the last tick
+      // belong to the opposition-era reserve instead.
+      reserve = clamp(reserve + trust, 0, 60);
+      // Opposition never rebuilds trust by itself: it only erodes toward the
+      // low opposition level (25) while a non-independence Generalitat governs.
+      if (reserve > 25) reserve += 0.03 * (25 - reserve);
+    }
+    let rebase = false;
+    if (regime === "out") {
+      if (previous && previous !== "out") {
+        reserve = clamp(trust, 0, 60);
+        // Losing the Generalitat is a one-off betrayal moment: 1.5% of the CiU-family electorate and 0.5% of abstainers break for FNC (scaled by FNC reach).
+        // A joint ERC list is charged only for its CiU half.
+        if (Q.fnc_formed === true && Q.pxc_dissolved === true) {
+          const provinces = Q.parlament_constituencies || [];
+          const demographics = Q.parlament_demographics || [];
+          const active = parlamentActiveParties(Q, provinces, demographics);
+          for (const c of provinces)
+            for (const d of demographics) {
+              const carriers = parlamentFamilyCarriers(Q, c, d, active);
+              if (carriers.fnc !== "fnc") continue;
+              const cell = { constituencies: [c], demographics: [d] };
+              const support = (p) =>
+                Math.max(0, Number(Q[`${p}_parlament_${c}_${d}_support`]) || 0);
+              const reach = fncReach(Q, c, d);
+              const icr = carriers.icr;
+              if (icr && icr !== "fnc") {
+                const owners = carriers.il === icr ? 2 : 1;
+                parlamentShift(Q, {
+                  ...cell,
+                  from: icr,
+                  to: { fnc: (0.015 * reach * support(icr)) / owners },
+                });
+              }
+              parlamentShift(Q, {
+                ...cell,
+                from: "abstain",
+                to: { fnc: 0.005 * reach * support("abstain") },
+              });
+            }
+        }
+      }
+      trust = 0;
+      rebase = true;
+    } else if (previous === "out") {
+      Q.independence_trust_reserve = reserve;
+      trust = recoveredIndependenceTrust(Q);
+      if (regime === "mixed") trust = Math.max(15, 0.75 * trust);
+      Q.independence_trust_honeymoon = 6;
+      rebase = true;
+    } else if (regime === "mixed" && previous === "indy") {
+      trust = Math.max(15, 0.65 * trust);
+      rebase = true;
+    }
+    Q.independence_trust = trust;
+    Q.independence_trust_reserve = reserve;
+    Q.independence_trust_regime = regime;
+    Q.independence_trust_perceived = regime === "out" ? reserve : trust;
+    if (rebase && Q.parlament_signal_baseline)
+      Q.parlament_signal_baseline.independence_trust = trust;
+    return regime;
+  }
+
   function monthPasses(Q) {
     // Advance policy-modifier lifecycle BEFORE any formula reads mod(Q, ...).
     advanceMods(Q);
@@ -2208,6 +2281,7 @@
                 from,
                 extra_cup * share,
                 disappointmentProfile,
+                fncReach(Q, prov, demo),
               );
               for (const to of ["cup", "fnc"]) {
                 if (split[to] > 0)
@@ -2277,7 +2351,7 @@
           const fncPressure = dissentFactor * 0.35;
 
           if (fncPressure > 0) {
-            const rawInflow = 0.03 * fncPressure * nl_d.dissent * nl_p.dissent;
+            const rawInflow = 0.03 * fncPressure * fncReach(Q, prov, demo);
 
             // Low momentum: Catalanist far-right challenger to PP/Vox.
             // High momentum: nationalist-process breakaway, above all from ICR
@@ -3655,45 +3729,6 @@
     return clamp(trust, 22, 55);
   }
 
-  function advanceIndependenceTrustRegime(Q) {
-    const previous = Q.independence_trust_regime;
-    const regime = independenceGovernmentRegime(Q) || previous || "indy";
-    let trust = Number.isFinite(Q.independence_trust)
-      ? Q.independence_trust
-      : 28;
-    let reserve = Number.isFinite(Q.independence_trust_reserve)
-      ? Q.independence_trust_reserve
-      : trust;
-    if (previous === "out") {
-      // Trust is pinned at 0 out of office; event changes since the last tick
-      // belong to the opposition-era reserve instead.
-      reserve = clamp(reserve + trust, 0, 60);
-      reserve += 0.03 * (30 - reserve);
-    }
-    let rebase = false;
-    if (regime === "out") {
-      if (previous && previous !== "out") reserve = clamp(trust, 0, 60);
-      trust = 0;
-      rebase = true;
-    } else if (previous === "out") {
-      Q.independence_trust_reserve = reserve;
-      trust = recoveredIndependenceTrust(Q);
-      if (regime === "mixed") trust = Math.max(15, 0.75 * trust);
-      Q.independence_trust_honeymoon = 6;
-      rebase = true;
-    } else if (regime === "mixed" && previous === "indy") {
-      trust = Math.max(15, 0.65 * trust);
-      rebase = true;
-    }
-    Q.independence_trust = trust;
-    Q.independence_trust_reserve = reserve;
-    Q.independence_trust_regime = regime;
-    Q.independence_trust_perceived = regime === "out" ? reserve : trust;
-    if (rebase && Q.parlament_signal_baseline)
-      Q.parlament_signal_baseline.independence_trust = trust;
-    return regime;
-  }
-
   // Unionist mobilisation answers a credible threat: bloc strength, the
   // ambition of its roadmaps (governing roadmaps weigh most) and office.
   function parlamentUnionistThreat(Q, independenceShare, regime) {
@@ -4815,17 +4850,61 @@
     };
   }
 
+  // FNC's electorate: small-town interior and the self-employed, strongest
+  // around Girona, weakest among educated and young voters. Normalized over
+  // the Parlament population, so it reshapes where FNC recruits, not how much.
+  const FNC_REACH_PROVINCE = {
+    barcelona: 0.85,
+    girona: 2,
+    lleida: 1.4,
+    tarragona: 1,
+  };
+  const FNC_REACH_DEMOGRAPHIC = {
+    rural: 1.8,
+    buss: 1.4,
+    ind: 1.1,
+    unemployed: 1,
+    retired: 0.8,
+    young: 0.7,
+    middle: 0.5,
+  };
+  function fncReach(Q, province, demographic) {
+    const raw = (c, d) =>
+      (FNC_REACH_PROVINCE[c] ?? 1) * (FNC_REACH_DEMOGRAPHIC[d] ?? 1);
+    let population = 0;
+    let weighted = 0;
+    for (const c of Q.parlament_constituencies || [])
+      for (const d of Q.parlament_demographics || []) {
+        const pop = Math.max(0, Number(Q[`parlament_${c}_${d}_pop`]) || 0);
+        population += pop;
+        weighted += pop * raw(c, d);
+      }
+    return weighted > 0
+      ? (raw(province, demographic) * population) / weighted
+      : 1;
+  }
+
   // Only a portion of blocked CUP recruitment finds FNC. The monthly remainder
   // stays with its donor; a fixed event loss can assign it to abstention instead.
-  function splitParlamentDisappointmentGain(Q, from, amount, profile) {
+  function splitParlamentDisappointmentGain(
+    Q,
+    from,
+    amount,
+    profile,
+    reach = 1,
+  ) {
     profile = profile || getParlamentDisappointmentProfile(Q);
     const cup = amount * profile.cupFactor;
     const affinity = from === "icr" ? 0.5 : from === "il" ? 0.1 : 0;
     const fnc = profile.fncAvailable
-      ? (amount - cup) *
-        affinity *
-        profile.frustrationSquared *
-        profile.breachMultiplier
+      ? Math.min(
+          amount - cup,
+          (amount - cup) *
+            affinity *
+            profile.frustrationSquared *
+            profile.breachMultiplier *
+            reach,
+        )
       : 0;
     return { cup, fnc, retained: amount - cup - fnc };
   }
@@ -4892,11 +4971,13 @@
       };
       // CUP also responds to current low trust, but its event response remains
       // the faster channel. FNC needs both accumulated and current frustration.
+      const reach = fncReach(Q, context.province, context.demographic);
       const split = splitParlamentDisappointmentGain(
         Q,
         family,
         0.02 * state.pressure,
         profile,
+        reach,
       );
       request("cup", split.cup, "nonlinear.cup_sustained_disappointment");
       request("fnc", split.fnc, "nonlinear.fnc_disappointment_diversion");
@@ -4907,7 +4988,7 @@
       ) {
         request(
           "fnc",
-          0.08 * state.frustration * state.frustration * state.pressure,
+          0.08 * state.frustration * state.frustration * state.pressure * reach,
           "nonlinear.fnc_accumulated_disappointment",
         );
       }
@@ -5243,6 +5324,7 @@
     advanceParlamentDisappointment,
     getParlamentDisappointmentProfile,
     splitParlamentDisappointmentGain,
+    fncReach,
     buildParlamentDisappointmentTransfers,
     buildParlamentCompetitionTransfers:
       parlamentCompetition.buildParlamentCompetitionTransfers,

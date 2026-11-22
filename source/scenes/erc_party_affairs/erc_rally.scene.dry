@@ -165,6 +165,15 @@ on-arrival: {!
     G.cardSupportTransfer(Q, {contest:"barcelona", to:"erc", from:"psc", amount:0.4*scale*effectiveness, maxDonorFraction:0.5});
     G.cardSupportTransfer(Q, {contest:"barcelona", to:"erc", from:"federal_left", amount:0.3*scale*effectiveness, maxDonorFraction:0.5});
     Q.erc_redbelt_mod = Q.erc_redbelt_mod + 0.3*scale*effectiveness;
+    // A live FNC loses part of its softer vote back to abstention, wherever it is strong.
+    if (Q.fnc_formed && Q.pxc_dissolved) {
+        for (var c of Q.parlament_constituencies) {
+            for (var d of Q.parlament_demographics) {
+                var fnc = Number(Q["fnc_parlament_" + c + "_" + d + "_support"]) || 0;
+                if (fnc > 0) G.cardSupportTransfer(Q, {contest:"parlament", to:"abstain", from:"fnc", amount:0.12*fnc*effectiveness, maxDonorFraction:0.5, constituencies:[c], demographics:[d]});
+            }
+        }
+    }
 !}
 
 [? if vox_congreso_s < 10 and (not pxc_parlament_s and not fnc_parlament_s): The far-right is hardly seen as a threat now, but it's always good to remain vigilant, even if voters don't really follow along that much. ?][? if vox_congreso_s > 0: With VOX having seats in the Congreso now, some are starting to worry about a new rise of the far-right, and like our positioning. ?][? if pxc_parlament_s > 0 or fnc_parlament_s > 0: With [? if pxc_parlament_s > 0 : PxC ?][? if fnc_parlament_s > 0 : the FNC ?] now having entered the Parlament, this positioning is seen as quite necessary by many! ?]

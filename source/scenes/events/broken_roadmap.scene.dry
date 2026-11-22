@@ -49,8 +49,11 @@ on-arrival: {!
                 ? [["il", amount / 2], ["icr", amount / 2]]
                 : [["il", ercLoss], ["icr", ciuLoss]];
             for (var loss of losses) {
-                var split = G.splitParlamentDisappointmentGain(Q, loss[0], 0.15 * loss[1], disappointmentProfile);
-                var toFnc = split.fnc + (disappointmentProfile.fncAvailable ? 0.05 * loss[1] : 0);
+                var reach = G.fncReach(Q, c, d);
+                var split = G.splitParlamentDisappointmentGain(Q, loss[0], 0.15 * loss[1], disappointmentProfile, reach);
+                // Betrayed CiU-family voters are FNC's natural pool; ERC's far less so.
+                var fncShare = loss[0] == "icr" ? 0.25 : 0.10;
+                var toFnc = Math.min(loss[1] - split.cup, split.fnc + (disappointmentProfile.fncAvailable ? fncShare * reach * loss[1] : 0));
                 Q["cup_parlament_" + c + "_" + d + "_support"] += split.cup;
                 Q["fnc_parlament_" + c + "_" + d + "_support"] += toFnc;
                 Q["abstain_parlament_" + c + "_" + d + "_support"] += loss[1] - split.cup - toFnc;

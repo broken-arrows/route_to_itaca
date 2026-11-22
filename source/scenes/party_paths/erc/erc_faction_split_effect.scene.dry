@@ -49,8 +49,9 @@ on-arrival: {!
             // Only a sovereignty retreat opens a small radical-nationalist outlet.
             // Missing mainstream outlets increase demobilization, never the FNC fraction.
             if ((faction == 'core' || faction == 'civic') && Q.erc_roadmap <= 2 && live('fnc')) {
-                routes[2][1] -= 0.05;
-                routes.push(['fnc',0.05]);
+                var fncRoute = contest == 'parlament' ? 0.05 * G.fncReach(Q, c, d) : 0.05;
+                routes[2][1] -= fncRoute;
+                routes.push(['fnc',fncRoute]);
             }
             var fallback = contest != 'barcelona' ? 'abstain' : (federal || (live('psc') ? 'psc' : null));
             var opening = Number(Q[key(from)]) || 0;
