@@ -115,7 +115,7 @@ describe('monthly corruption scandals', () => {
     let fires = 0;
     for (let i = 0; i < 1200; i++) {
       // One action spent and reset: post_event advances one week.
-      Object.assign(q, { year: 2014, time: 19, corruption_pp: 0, corruption_psoe: 0, month_actions: 0, month_actions_last: 1 });
+      Object.assign(q, { year: 2014, time: 19, corruption_pp: 0, corruption_psoe: 0, month_actions: 1, month_actions_last: 0 });
       if (q.month > 11) q.month = 3;
       const month = q.month;
       a.goToScene('post_event');

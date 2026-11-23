@@ -93,7 +93,7 @@ updatePendingEvents(this);
 var has_time_passed = false;
 var calendarMonthBefore = Q.year * 12 + Q.month;
 if (Q.rubicon && !Q.has_event && !Q.has_election) {
-    if (Q.month_actions_last > Q.month_actions) {
+    if (Q.month_actions > Q.month_actions_last) {
         has_time_passed = true;
         Q.week += 1;
     }
@@ -138,7 +138,7 @@ if (has_time_passed) {
     console.info("Time has passed. Current date: ", Q.year, Q.month, Q.week);
     G.engineTick(Q);
     // 2.1. Timers
-    if (Q.rubcion) {
+    if (Q.rubicon) {
         for (timer of Q.rubicon_timers) {
             if (Q[timer+'_timer'] && Q[timer+'_timer'] > 0) {
                 Q[timer+'_timer'] -= 1;

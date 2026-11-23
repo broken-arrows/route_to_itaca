@@ -180,15 +180,15 @@ describe('consultation verdict', () => {
     hold(adapter, q);
     Object.assign(q, { rubicon: true, year: 2016, month: 12, week: 1, consultation_trial_countdown: 4 });
     for (let week = 2; week <= 4; week++) {
-      q.month_actions_last = 2;
-      q.month_actions = 1;
+      q.month_actions_last = 1;
+      q.month_actions = 2;
       const frame = enter(adapter, 'post_event');
       expect(q.week).toBe(week);
       expect(q.consultation_trial_countdown).toBe(5 - week);
       expect(frame.choices.some(c => c.id === 'consultation_trial')).toBe(false);
     }
-    q.month_actions_last = 2;
-    q.month_actions = 1;
+    q.month_actions_last = 1;
+    q.month_actions = 2;
     const frame = enter(adapter, 'post_event');
     expect([q.year, q.month, q.week]).toEqual([2017, 1, 1]);
     expect(q.consultation_trial_countdown).toBe(-1);

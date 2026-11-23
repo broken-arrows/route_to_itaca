@@ -858,6 +858,7 @@ on-arrival: {!
   Q.started = 1;
   Q.time = 1; // time elapsed (in months)
   Q.month_actions = 0;
+  Q.month_actions_last = 0;
 
   // 0 = normal difficulty, 1 = hard mode, 2 = hard mode no saves
   Q.difficulty = 0;
@@ -1421,8 +1422,8 @@ on-arrival: {!
     'unity_disunity'
   ];
   Q.rubicon_timers = [
-    "advisor_action",
-    'parlament',
+    // "advisor_action",
+    // 'parlament',
     //erc_party
     'erc_campaigning',
     //unity_party

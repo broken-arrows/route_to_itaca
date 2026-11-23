@@ -505,7 +505,7 @@ it('records weekly and monthly sampling metadata through the real post-event act
   }
   expect(game.frame!.effectiveRole).toBe('desk');
   const q = game.adapter!.qualities;
-  Object.assign(q, { rubicon: true, week: 2, month_actions: 1, month_actions_last: 2, historical_mode: false });
+  Object.assign(q, { rubicon: true, week: 2, month_actions: 2, month_actions_last: 1, historical_mode: false });
   game.goToScene('post_event');
   expect(q.week).toBe(3);
   for (const key of ['party_support_records', 'party_spa_support_records', 'economic_records', 'social_records']) {

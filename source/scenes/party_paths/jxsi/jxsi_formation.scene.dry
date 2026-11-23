@@ -494,11 +494,9 @@ on-arrival: {!
     Q.cup_thirdsector_dissent += 5;
 
     // Clear the hand to avoid previous party cards from appearing randomly
-    if (Q.difficulty >= 0) {
     this.state.currentHands['main'] = [];
-    } else {
-        this.state.currentHands['main.main_easy'] = [];
-    }
+    this.state.currentHands['main.main_easy'] = [];
+    this.state.currentHands['main.main_hard'] = [];
 !}
 
 This is highly unexpected and has angered many on the left of the party, specially those in Endavant already skeptical of institutional participation. Be it as it may, a decision has now been taken.
