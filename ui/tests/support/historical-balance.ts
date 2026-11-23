@@ -10,7 +10,7 @@ export const HISTORICAL_BALANCE_ASSUMPTIONS = [
   'Normal difficulty, normal August 2012 electorate; no historical result fixture or forced vote totals.',
   'NPC policy/event dates are scripted; unscheduled government initiatives and budget proposals are disabled.',
   'ERC externally supports CiU, accepts its proposal and gives it the Speaker; JxSi 40% ERC, CUP outside.',
-  '2013 pay cut; 2014 and 2015 budgets; pay restored in March 2015. Inherited high regional taxes retained.',
+  '2013 pay cut, not restored (historically returned from 2018-19); 2014 and 2015 budgets at the austerity cap -1 (services: 0). Inherited high regional taxes retained.',
   'Lleida-La Pobla prepared by the CiU ministry with one NPC action allowance, funded January 2014; completion scheduled July 2016.',
   'Sovereignty January 2013; Congreso April 2014; consultation law/question September 2014; double-question vote November 2014.',
   'LGBTI enforcement October 2014; energy disconnection ban and compulsory housing relief July 2015 use existing law approximations.',
@@ -19,13 +19,13 @@ export const HISTORICAL_BALANCE_ASSUMPTIONS = [
   'Campaign card access is guaranteed to isolate action efficacy from draw luck; parent time and option resource costs retained.',
   'Campaigns rotate workers/retirees/rural/unemployed. Middle-class action excluded: missing raul_romeva_advisor causes NaN.',
   'Services variant prescribes NPC agreement to restore education May 2014 and healthcare June 2014, subject to normal execution gates.',
-  'Other choices use explicit preferences, then exit, then first available. All choices and deviations are recorded.',
+  'Other choices use explicit preferences (strikes: leave to the Generalitat), then exit, then first available. All choices and deviations are recorded.',
   'Not a complete historical reconstruction or proof these actions are attainable by an ERC player from random card draws.',
 ];
 export const HISTORICAL_2017_ASSUMPTIONS = [
   'Continue through the first August 2017 checkpoint, before the September referendum law and Rubicon.',
   'November/December 2015 bargaining, ERC private then public pressure for replacing Mas; select Puigdemont in January 2016. Normal assembly and investiture rules apply.',
-  'The authored investiture social commitments restore education/health to level 0; this is a coarse social-plan approximation.',
+  'The authored investiture social commitments (education/health to 0) stay pending under the -1 cap and are funded by the March 2017 budget; a coarse social-plan approximation.',
   'June 2016 budget: cap 0, tax 1, ERC yes, no further concessions; actual CUP refusal leaves the 2015 budget extended.',
   'March 2017 budget: cap 1, tax 2, normal parliamentary support. These are coarse game policy settings, not a euro reconstruction.',
   'Spanish elections remain December 2015/June 2016; the authored PP toleration resolves in June rather than October 2016. PP remains the macro governing category throughout.',
@@ -124,7 +124,11 @@ export function runHistoricalBalance(game: string, seed: number, strategy: Strat
         // only at the actual main scene, not at a role-less law's first page.
         if (frame.gameOver) throw new Error(`Unexpected ending at ${date()}: ${frame.sceneId}`);
         if (['main', 'main.main_easy', 'main.main_hard'].includes(frame.sceneId) || !extended && elections.length === 2) return;
-        const choices = frame.choices.map((c,index) => ({...c,index})).filter(c => c.canChoose);
+        // The Congreso left gamble is a player-only gamble (no Dec 2015 government
+        // formed; a repeat election followed). As the first listed coalition it
+        // would be the fallback, and its failure branch returns to the same list.
+        const choices = frame.choices.map((c,index) => ({...c,index}))
+          .filter(c => c.canChoose && c.id !== 'congreso_coalition.left_gamble');
         const continuation = extended && date()>='2015-09' ? [
           'parlament_coalition_joint_cup.erc_player_jxsi_led','parlament_coalition_joint_cup.jxsi_speaker',
           'parlament_coalition_sovereignty_replacement.puigdemont',
@@ -146,6 +150,9 @@ export function runHistoricalBalance(game: string, seed: number, strategy: Strat
           'question_of_the_question.double', 'jxsi_formation.erc_40', 'government_does_things.accept',
           // The investiture/censure demand menu is a hub; close it without demands.
           'congreso_coalition_negotiation.resolve',
+          // Strikes: leave them to the Generalitat. The first-listed fallback
+          // (pressure) spends reserved resources and can restore cut pay.
+          ...['fgc', 'firefighters', 'healthcare', 'metal', 'public_pay', 'teachers', 'university'].map(s => `strike_${s}.quiet`),
           'post_event', 'root'];
         const selected = preferences.map(id => choices.find(c => c.id === id)).find(Boolean) || choices[0];
         if (!selected) throw new Error(`No choices at ${frame.sceneId}`);
@@ -244,7 +251,10 @@ export function runHistoricalBalance(game: string, seed: number, strategy: Strat
           q.unio_breakup_countdown = 5;
           interventions.push({date: date(), kind: 'calendar', caretaker: '2015-08', unioSplit: '2015-06'});
         }
-        if (now === '2015-03') { budget(0); policy('public_salary_level', 0, 'economy_minister_party'); }
+        // The 2013-14 pay cuts were only returned from 2018-19: keep pay at -1.
+        // The 2015 budget stays at the austerity cap, so the January 2016
+        // investiture social commitments wait for a budget that funds them.
+        if (now === '2015-03') budget(strategy === 'services' ? 0 : -1);
         if (now === '2015-06') worldScene('unio_breaks');
         if (now === '2015-07') {
           worldScene('parlament_energy_poverty');

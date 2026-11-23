@@ -37,12 +37,12 @@ on-arrival: {!
                     G.registerLaw(Q, {fiscal_ticks:12, id:"education_public", title:"Public-Preferential Education",
                     colour:"green", icon:"img/education_icon.svg",
                     description: "In an attempt to achieve most of the original public-only education law intent, public schools and universities cover all education needs for all residents, and efforts have been made to make those top-tier institutions. Nonetheless, some private institutions still exists for those seeking alternatives to the official circuit.",
-                    targets:{welfare_index_growth: 0.45, social_dissent_eq: -0.6, generalitat_surplus: -0.1 }});
+                    targets:{welfare_index_growth: 0.45, social_dissent_eq: -0.6, generalitat_surplus: -0.055 }});
                 } else {
                     G.registerLaw(Q, {fiscal_ticks:12, id:"education_public", title:"Public-Only Education",
                     colour:"green", icon:"img/education_icon.svg",
                     description: "In a landmark law in the Parlament, private education has effectively been banned in Catalonia. Public schools and universities cover all education needs for all residents, and efforts have been made to make those top-tier institutions.",
-                    targets:{welfare_index_growth: 0.5, social_dissent_eq: -0.7, generalitat_surplus: -0.1 }});
+                    targets:{welfare_index_growth: 0.5, social_dissent_eq: -0.7, generalitat_surplus: -0.055 }});
                 }
                 Q.education_public = true;
             }
@@ -52,7 +52,7 @@ on-arrival: {!
                 G.registerLaw(Q, {fiscal_ticks:12, id:"education_modernization", title:"Modernized Education",
                 colour:"green", icon:"img/education_icon.svg",
                 description: "The public education system has received a modernization revamp, bringing dedicated caretakers for infants with diverse needs, digitalization aids for schools, and targeted training for educators facing the challenges of this century.",
-                targets:{welfare_index_growth: 0.2, social_dissent_eq: -0.5, generalitat_surplus: -0.05 }});
+                targets:{welfare_index_growth: 0.2, social_dissent_eq: -0.5, generalitat_surplus: -0.025 }});
             }
         case 1:
             if (!Q.education_expansion) {
@@ -60,7 +60,7 @@ on-arrival: {!
                 G.registerLaw(Q, {fiscal_ticks:12, id:"education_expansion", title:"Expanded Education Funding",
                 colour:"green", icon:"img/education_icon.svg",
                 description: "With extraordinary funding rounds and provisions, teacher-to-infant ratios have been reduced and school buildings have been refurbished.",
-                targets:{welfare_index_growth: 0.15, social_dissent_eq: -0.5, generalitat_surplus: -0.03 }});
+                targets:{welfare_index_growth: 0.15, social_dissent_eq: -0.5, generalitat_surplus: -0.02 }});
             }
             if (Q.education_spending < 3 && Q.education_public) {
                 G.deactivateLaw(Q, "education_public", undefined, true);
@@ -150,7 +150,7 @@ on-arrival: {!
                 G.registerLaw(Q, {fiscal_ticks:12, id:"education_ppp", title:"Extended Charter Education System",
                 colour:"red", icon:"img/education_icon.svg",
                 description: "Public spending in education has been reduced to record lows. Now, the system relies more than ever on charter schools and private family spending.",
-                targets:{welfare_index_growth:-0.2, social_dissent_eq:2, generalitat_surplus: 0.05, gdp_growth: 0.05 }});
+                targets:{welfare_index_growth:-0.2, social_dissent_eq:2, generalitat_surplus: 0.025, gdp_growth: 0.05 }});
                 Q.education_ppp = true;
             }
         case -1:
@@ -159,7 +159,7 @@ on-arrival: {!
                 colour:"red", icon:"img/education_icon.svg",
                 description: "Education spending has been cut, lowering the number of teachers hired and the resources received by schools in the public system.",
                 // Alongside Health and public pay, preserves inherited opening austerity.
-                targets:{welfare_index_growth:-0.02, social_dissent_eq:0.5, generalitat_surplus: 0.01 }});
+                targets:{welfare_index_growth:-0.02, social_dissent_eq:0.5, generalitat_surplus: 0.02 }});
                 Q.education_cuts = true;
             }
             if(Q.education_privatized) {
@@ -197,7 +197,7 @@ on-arrival: {!
                     G.registerLaw(Q, {fiscal_ticks:12, id:"healthcare_public", title:"Public-Only Healthcare",
                     colour:"green", icon:"img/health_icon.svg",
                     description: "While some private clinics still exist for things like plastic surgery, healthcare coverage has been taken almost entirely out of private hands. Public hospitals and clinics cover all the range of health needs.",
-                    targets:{welfare_index_growth: 0.25, social_dissent_eq: -5, generalitat_surplus: -0.07 }});
+                    targets:{welfare_index_growth: 0.25, social_dissent_eq: -5, generalitat_surplus: -0.065 }});
                 }
                 Q.healthcare_public = true;
             }
@@ -207,7 +207,7 @@ on-arrival: {!
                 G.registerLaw(Q, {fiscal_ticks:12, id:"healthcare_dental", title:"Dental Coverage",
                 colour:"green", icon:"img/health_icon.svg",
                 description: "The Public Healthcare system has been expanded to include dental coverage. To make that happen, some private dentists have been converted into public services, while new clinics have been built specially for this purpose, guaranteeing everyone equal access to dental health.",
-                targets:{welfare_index_growth: 0.15, social_dissent_eq: -2, generalitat_surplus: -0.04 }});
+                targets:{welfare_index_growth: 0.15, social_dissent_eq: -2, generalitat_surplus: -0.03 }});
             }
         case 1:
             if (!Q.healthcare_expansion) {
@@ -215,7 +215,7 @@ on-arrival: {!
                 G.registerLaw(Q, {fiscal_ticks:12, id:"healthcare_expansion", title:"Expanded Healthcare Funding",
                 colour:"green", icon:"img/health_icon.svg",
                 description: "Extra funding has been allocated to expand the numbers of doctors and nurses, and to provide more and better health services through the public system, now including dedicated and better equipped mental health spaces.",
-                targets:{welfare_index_growth: 0.2, social_dissent_eq: -3, generalitat_surplus: -0.03, unemployment_recovery: 0.02 }});
+                targets:{welfare_index_growth: 0.2, social_dissent_eq: -3, generalitat_surplus: -0.025, unemployment_recovery: 0.02 }});
             }
             if (Q.healthcare_spending < 3 && Q.healthcare_public) {
                 G.deactivateLaw(Q, "healthcare_public", undefined, true);
@@ -313,7 +313,7 @@ on-arrival: {!
                 G.registerLaw(Q, {fiscal_ticks:12, id:"healthcare_cuts", title:"Healthcare Spending Cut",
                 colour:"red", icon:"img/health_icon.svg",
                 description: "Budget for Healthcare spending has been cut across the board, leading to worse working conditions, longer queues and waiting times, and overall degraded service for all those relying in the public health system.",
-                targets:{welfare_index_growth:-0.04, social_dissent_eq:1, generalitat_surplus: 0.01 }});
+                targets:{welfare_index_growth:-0.04, social_dissent_eq:1, generalitat_surplus: 0.025 }});
                 Q.healthcare_cuts = true;
             }
             if(Q.healthcare_privatized) {
@@ -345,11 +345,11 @@ on-arrival: {!
         {id:"public_salary_cuts", applies:Q.public_salary_level < 0,
             title:"Public-Sector Pay Cuts", colour:"red",
             description:"Pay restraint and suspended double-payments have resulted in reduced salaries across the Generalitat's public workforce.",
-            targets:{welfare_index_growth:-0.02, social_dissent_eq:0.5, generalitat_surplus:0.01}},
+            targets:{welfare_index_growth:-0.02, social_dissent_eq:0.5, generalitat_surplus:0.02}},
         {id:"public_salary_deep_cuts", applies:Q.public_salary_level == -2,
             title:"Severe Public-Sector Pay Reductions", colour:"red",
             description:"Additional reductions to Generalitat-controlled supplements and compensation place a further burden on public employees.",
-            targets:{welfare_index_growth:-0.04, social_dissent_eq:1, generalitat_surplus:0.02}},
+            targets:{welfare_index_growth:-0.04, social_dissent_eq:1, generalitat_surplus:0.025}},
         {id:"public_salary_improvement", applies:Q.public_salary_level > 0,
             title:"Improved Public-Sector Pay", colour:"green",
             description:"Negotiated improvements to public-service workers have been approved.",
@@ -357,7 +357,7 @@ on-arrival: {!
         {id:"public_salary_expansion", applies:Q.public_salary_level == 2,
             title:"Broad Public-Sector Pay Improvements", colour:"green",
             description:"Further improvements to Generalitat-overseen public workers have led to a betterment of conditions across the board.",
-            targets:{welfare_index_growth:0.08, social_dissent_eq:-1, generalitat_surplus:-0.03}}
+            targets:{welfare_index_growth:0.08, social_dissent_eq:-1, generalitat_surplus:-0.025}}
     ];
     salaryPolicies.forEach(function (policy) {
         if (!policy.applies) {
@@ -564,6 +564,23 @@ on-arrival: {!
                 definition.fiscal_ticks = 24;
                 G.registerLaw(Q, definition);
             }
+        }
+    }
+    // Needed for properly applying opening laws at the right level of implementation (they already existed for a while)
+    if (!Q.started) {
+        var openingUnpaid = {education_cuts:0.25, healthcare_cuts:0.25, regional_taxes_high:1};
+        for (var id of Object.keys(Q.active_mods || {})) {
+            var entry = Q.active_mods[id], def = entry.def;
+            if (!entry.active || def.fiscal_ticks == null || entry.ticks_active) continue;
+            var paid = [0];
+            for (var tick = 1; tick <= def.fiscal_ticks; tick++)
+                paid.push(paid[tick - 1] + (def.targets.generalitat_surplus || 0) * (def.ramp_ticks > 0 ? Math.min(tick / def.ramp_ticks, 1) : 1));
+            var settledShare = (1 - (openingUnpaid[id] || 0)) * paid[def.fiscal_ticks];
+            var settledTicks = 0;
+            for (var tick = 1; tick <= def.fiscal_ticks; tick++)
+                if (Math.abs(paid[tick] - settledShare) < Math.abs(paid[settledTicks] - settledShare)) settledTicks = tick;
+            entry.fiscal_applied = paid[settledTicks];
+            entry.ticks_active = settledTicks;
         }
     }
 

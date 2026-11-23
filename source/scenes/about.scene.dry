@@ -1,5 +1,5 @@
 title: About
-subtitle: v0.1.2 - alpha
+subtitle: v0.1.3 - alpha
 go-to: force_new_page_about
 role: main-menu-item
 
@@ -68,6 +68,10 @@ Any and all reports are most welcome!
 @changelog
 
 = changelog
+
+**v0.1.3**
+
+· Minor economy revamp: debt should respond better to economic growth, and it should be actually feasible to reach a surplus.
 
 **v0.1.2**
 

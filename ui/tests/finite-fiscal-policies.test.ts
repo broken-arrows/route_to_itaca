@@ -33,7 +33,7 @@ describe('finite fiscal policy adjustments', () => {
     const {adapter,q}=neutralPolicyFixture();
     q.education_spending=-2; adapter.goToScene('generalitat_setpolicy');
     for(let i=0;i<24;i++) tick(q);
-    expect(q.generalitat_surplus).toBeCloseTo(-2+.72,10);
+    expect(q.generalitat_surplus).toBeCloseTo(-2+.54,10);
     q.education_spending=-3; q.education_privatized_ruling=ruling;
     adapter.goToScene('generalitat_setpolicy');
     expect(q.generalitat_surplus).toBeCloseTo(-2,10);
@@ -267,23 +267,96 @@ describe('finite fiscal policy adjustments', () => {
     for(const id of ['regional_taxes_high','education_cuts','healthcare_cuts','public_salary_cuts'])
       expect(q.active_mods[id].def.fiscal_ticks).toBe(12);
     for(let i=0;i<15;i++) { tick(q); adapter.goToScene('generalitat_setpolicy'); }
-    expect(q.generalitat_surplus).toBeCloseTo(opening+.6,10);
+    // The new pay cut settles in full, and so does the opening's unpaid part: all of the
+    // taxes (.24) and a quarter of the service cuts (.25 x (.24 + .30)).
+    const unpaid=.24+.25*(.24+.3);
+    expect(q.generalitat_surplus).toBeCloseTo(opening+.24+unpaid,10);
     expect(q.active_mods.regional_taxes_high.ticks_active).toBe(15);
     q.education_spending=0; q.healthcare_spending=0; q.public_salary_level=0;
     adapter.goToScene('generalitat_setpolicy');
-    expect(q.generalitat_surplus).toBeCloseTo(opening+.24,10);
+    // Restoring refunds the pay cut and the opening's full service totals (.24 + .30).
+    const restored=opening+unpaid-.54;
+    expect(q.generalitat_surplus).toBeCloseTo(restored,10);
     q.tax_policy_level=0;
     adapter.goToScene('generalitat_setpolicy');
-    expect(q.generalitat_surplus).toBeCloseTo(opening,10);
+    expect(q.generalitat_surplus).toBeCloseTo(restored-.24,10);
     // A partial cut/restore cycle cannot add permanent surplus.
     q.education_spending=-1; adapter.goToScene('generalitat_setpolicy'); tick(q);
     q.education_spending=0; adapter.goToScene('generalitat_setpolicy');
-    expect(q.generalitat_surplus).toBeCloseTo(opening,10);
+    expect(q.generalitat_surplus).toBeCloseTo(restored-.24,10);
     // A negative adjustment is reversed when the expansion is withdrawn too.
     q.public_salary_level=1; adapter.goToScene('generalitat_setpolicy');
     for(let i=0;i<13;i++) tick(q);
-    expect(q.generalitat_surplus).toBeCloseTo(opening-.24,10);
+    expect(q.generalitat_surplus).toBeCloseTo(restored-.48,10);
     q.public_salary_level=0; adapter.goToScene('generalitat_setpolicy');
-    expect(q.generalitat_surplus).toBeCloseTo(opening,10);
+    expect(q.generalitat_surplus).toBeCloseTo(restored-.24,10);
+  });
+
+  // Settled total of each level vs level 0 (lever resize, 2026-11-23).
+  const ladders:[string,string|null,Record<number,number>][]=[
+    ['education_spending',null,{[-3]:1.2,[-2]:.54,[-1]:.24,0:0,1:-.24,2:-.54,3:-1.2}],
+    ['education_spending','education',{[-3]:.96,[-2]:.54,[-1]:.24,0:0,1:-.24,2:-.54,3:-1.2}],
+    ['healthcare_spending',null,{[-3]:1.44,[-2]:.66,[-1]:.3,0:0,1:-.3,2:-.66,3:-1.44}],
+    ['healthcare_spending','healthcare',{[-3]:1.2,[-2]:.66,[-1]:.3,0:0,1:-.3,2:-.66,3:-1.38}],
+    ['public_salary_level',null,{[-2]:.54,[-1]:.24,0:0,1:-.24,2:-.54}],
+  ];
+  it('settles each service and pay level total; restoring a step costs what cutting it saved', () => {
+    // One fixture for all ladders (each walk ends back at level 0): parsing the game repeatedly is fragile.
+    const {adapter,q}=neutralPolicyFixture();
+    for(const [field,ruling,totals] of ladders) {
+      if(ruling) Object.assign(q,{[ruling+'_privatized_ruling']:true,[ruling+'_public_ruling']:true});
+      const levels=Object.keys(totals).map(Number), low=Math.min(...levels), high=Math.max(...levels);
+      const path:number[]=[];
+      for(let l=-1;l>=low;l--) path.push(l);
+      for(let l=low+1;l<=high;l++) path.push(l);
+      for(let l=high-1;l>=0;l--) path.push(l);
+      for(const level of path) {
+        q[field]=level; adapter.goToScene('generalitat_setpolicy');
+        for(let i=0;i<24;i++) tick(q);
+        expect(q.generalitat_surplus,`${field} ${level} ruling ${ruling}`).toBeCloseTo(-2+totals[level],10);
+      }
+      for(let l=low;l<high;l++) expect(totals[l]-totals[l+1],`${field} ${l}`).toBeGreaterThan(0);
+    }
+  });
+
+  it('starts the opening policies partly settled: the remainder accrues to the full total, repeal refunds what was paid', () => {
+    const adapter=DendryAdapter.fromJSONText(readFileSync(resolve(root,'out/game.json'),'utf8'));
+    adapter.beginGame([1,2,3,4]); adapter.goToScene('root.start');
+    const q=adapter.qualities as Record<string,any>;
+    // [settled total, monthly rate, share already paid at the opening]
+    const opening:Record<string,[number,number,number]>={
+      regional_taxes_high:[.24,.02,0], education_cuts:[.24,.02,.75], healthcare_cuts:[.3,.025,.75]};
+    for(const [id,[total,,paid]] of Object.entries(opening)) {
+      const law=q.active_mods[id];
+      expect(law.active,id).toBe(true);
+      expect(law.fiscal_applied,id).toBeCloseTo(paid*total,10);
+      // Booked as the ticks that paid it, so the normal schedule continues from there.
+      expect(law.ticks_active,id).toBe(12*paid);
+    }
+    const balance=q.generalitat_surplus;
+    // Re-entering the setter after the opening must not re-book them.
+    tick(q); adapter.goToScene('generalitat_setpolicy');
+    for(const [id,[total,rate,paid]] of Object.entries(opening))
+      expect(q.active_mods[id].fiscal_applied,id).toBeCloseTo(paid*total+rate,10);
+    expect(q.generalitat_surplus).toBeCloseTo(balance+.02+.02+.025,10);
+    // Repealing a law with its remainder still accruing refunds exactly what it has paid.
+    const eduPaid=q.active_mods.education_cuts.fiscal_applied, beforeRepeal=q.generalitat_surplus;
+    expect(eduPaid).toBeCloseTo(.2,10);
+    q.education_spending=0; adapter.goToScene('generalitat_setpolicy');
+    expect(q.active_mods.education_cuts.active).toBe(false);
+    expect(q.generalitat_surplus).toBeCloseTo(beforeRepeal-eduPaid,10);
+    // The others stop at their full totals: health after 3 ticks, taxes after 12.
+    for(let i=0;i<14;i++) { tick(q); adapter.goToScene('generalitat_setpolicy'); }
+    expect(q.active_mods.healthcare_cuts.fiscal_applied).toBeCloseTo(.3,10);
+    expect(q.active_mods.regional_taxes_high.fiscal_applied).toBeCloseTo(.24,10);
+    // Taxes paid in full; health's unpaid quarter; education paid .02 and refunded .20.
+    const settled=balance+.24+.075+.02-.2;
+    expect(q.generalitat_surplus).toBeCloseTo(settled,10);
+    // A policy changed after the opening settles normally.
+    q.public_salary_level=-1; adapter.goToScene('generalitat_setpolicy');
+    for(let i=0;i<12;i++) tick(q);
+    expect(q.generalitat_surplus).toBeCloseTo(settled+.24,10);
+    q.healthcare_spending=0; q.tax_policy_level=0; adapter.goToScene('generalitat_setpolicy');
+    expect(q.generalitat_surplus).toBeCloseTo(settled+.24-.3-.24,10);
   });
 });

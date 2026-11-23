@@ -39,9 +39,10 @@ replay('extends the historical path through August 2017 with real government and
 }, 30_000);
 
 replay('reports a stochastic negotiation collapse instead of forcing the historical government', () => {
-  // Reference failure from the Mediterranean batch; changed active ballots consume
-  // a different number of shared random draws. Keep all seeds in batch reports.
-  const result = runHistoricalBalance(game, 12092015, 'historical', {}, undefined, '2017-08');
+  // Reference failure (re-picked after the left-gamble and 2015 austerity-cap runner
+  // fixes: 4/60 seeds collapse); any change in shared random draws can move it.
+  // Keep all seeds in batch reports.
+  const result = runHistoricalBalance(game, 12092040, 'historical', {}, undefined, '2017-08');
   expect(result.finalEconomy.date).toBe('2017-08');
   expect(result.pathFailures).toContain('Puigdemont not invested in January 2016');
   expect(result.elections.length).toBeGreaterThan(2);

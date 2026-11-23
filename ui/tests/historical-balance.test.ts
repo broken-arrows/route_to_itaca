@@ -28,7 +28,10 @@ function validate(result: Result) {
   expect(Number(c.consultation_yes_pc) + Number(c.consultation_yesno_pc) + Number(c.consultation_no_pc)).toBeCloseTo(100, 0);
   for (const row of result.monthly) for (const [key,value] of Object.entries(row))
     if (key !== 'date') expect(Number.isFinite(value), `${row.date}: ${key}`).toBe(true);
-  expect(result.finalEconomy.public_salary_level).toBe(0);
+  // 2013 pay cut is never restored by the script. Under the -1 austerity cap nothing can
+  // restore it; the services variant's cap 0 lets a public-pay strike outcome do so.
+  if (result.strategy === 'services') expect(result.finalEconomy.public_salary_level).toBeLessThanOrEqual(0);
+  else expect(result.finalEconomy.public_salary_level).toBe(-1);
   expect(result.finalEconomy.education_spending).toBe(result.strategy === 'services' ? 0 : -1);
   expect(result.finalEconomy.healthcare_spending).toBe(result.strategy === 'services' ? 0 : -1);
 }

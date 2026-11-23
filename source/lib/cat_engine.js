@@ -405,16 +405,63 @@
   ];
 
   // Macro Constants
+  // Fitted so the IRL-like path averages real Catalan GDP 2013-19 after the
+  // usual drags (cat_spa, independence, Madrid/Generalitat colour, laws).
   const STRUCTURAL_GDP_DEFAULT = {
     2012: -0.8,
-    2013: 0.9,
-    2014: 4.5,
-    2015: 5.1,
-    2016: 4.2,
-    2017: 4.3,
-    2018: 3.4,
-    2019: 1.3,
+    2013: 0.0,
+    2014: 3.4,
+    2015: 5.0,
+    2016: 4.7,
+    2017: 4.6,
+    2018: 3.7,
+    2019: 2.9,
   };
+
+  // Catalan GDP deflator, annual % change. Idescat, Comptes economics anuals
+  // de Catalunya, Revisio estadistica 2024 (PIBA): nominal GDP growth over
+  // volume growth. Later years use the 1.5 fallback (Spain 2019 1.4).
+  const GDP_DEFLATOR_BY_YEAR = {
+    2012: -0.1,
+    2013: 0.9,
+    2014: 0.0,
+    2015: 0.7,
+    2016: 0.2,
+    2017: 1.0,
+    2018: 1.5,
+    2019: 1.7,
+  };
+
+  // Implicit interest rate on Generalitat debt, % a year: executed chapter 3
+  // (despeses financeres, obligacions reconegudes; Idescat AEC table 15646)
+  // over the mean of the opening and closing PDE debt stock (Banco de Espana
+  // BE 13.6). Interest 1,743 M EUR (2012), 1,923 (2014), 1,202 (2015),
+  // 583 (2016), 802 (2019). The fall is the FLA: state loans at ~1% from 2014
+  // and 0% in 2015-16. Chapter 3 covers the Generalitat administration only,
+  // so this slightly understates the rate on the whole PDE perimeter.
+  // Later years use the 1.0 fallback (2020 1.0, 2021 0.9).
+  const EFFECTIVE_INTEREST_BY_YEAR = {
+    2012: 3.6,
+    2013: 3.2,
+    2014: 3.1,
+    2015: 1.75,
+    2016: 0.8,
+    2017: 1.05,
+    2018: 1.1,
+    2019: 1.0,
+  };
+
+  // Reads an annual-average table at the current month: each year's value sits
+  // at mid-year and the months in between interpolate linearly, so a rate
+  // has no January step. Years before the table take its first value.
+  function annualRateAt(table, fallback, year, month) {
+    const first = Math.min(...Object.keys(table).map(Number));
+    const value = (y) => table[y] ?? (y < first ? table[first] : fallback);
+    const t = year + (month - 1) / 12 - 5.5 / 12; // years after a mid-year anchor
+    const y0 = Math.floor(t);
+    const f = t - y0;
+    return value(y0) * (1 - f) + value(y0 + 1) * f;
+  }
 
   // Employment changes move population only among these four demographic
   // buckets. The split follows demographics_data/README.md; young, retired,
@@ -1299,25 +1346,44 @@
   // (scale=1 without a ramp). Example: .02 for 12 ticks = .24; .05 for 24 ticks
   // with a 9-tick ramp = 1.00. Do not multiply a settled total by 12 again.
   // These are tuning bands, not caps: assess the complete package, including
-  // stacked laws and the reversal of replaced policies. Ordinary cuts total
-  // +.12; education at -2 totals +.72; privatization replaces that package and
-  // totals +.96/+1.20. Public-only education stacks to -2.16.
+  // stacked laws and the reversal of replaced policies. Anchors: .1 of GDP is
+  // about EUR 200M; one withheld extra public pay is ~.25; a 10% cut of the
+  // education budget (~EUR 5bn) ~.25; 5-10% of health (~EUR 9bn) .25-.40.
+  // Service and pay ladders (generalitat_setpolicy; settled total of each level
+  // vs level 0, cutting a step saves what restoring it costs): pay -2..+2
+  // +.54/+.24/0/-.24/-.54; education -2..+2 +.54/+.24/0/-.24/-.54, -3
+  // privatization replaces the -2 package with +1.20 (+.96 after the ruling),
+  // +3 public-only stacks to -1.20; health -2..+2 +.66/+.30/0/-.30/-.66, -3
+  // +1.44 (+1.20), +3 -1.44 (-1.38). Regional taxes are +-.24 per step.
+  // Policies the opening enacts start partly settled (generalitat_setpolicy):
+  // the -2.3 opening balance contains 75% of the education/health cuts and
+  // none of the 2012 tax yield; repealing one refunds what it has paid.
   // Fiscal increments stop at settlement; the policy and other benefits remain.
   // Repeal reverses actual fiscal_applied once, including partially settled or
   // clipped adjustments. Reconfiguring an active law must reconcile its realized
   // cost, not merely overwrite targets after the fiscal window has ended.
   // Unbounded fiscal drift needs a deliberate ongoing investment/lifecycle;
   // a standing service cost alone does not justify a deficit worsening forever.
-  // Negative government backgrounds and external funding remain; GDP contributes
-  // little directly to surplus. Monthly fiscal noise accumulates (sigma=.05),
-  // so distinguish random outcomes from policy yields when assessing balance.
+  // Governments have no balance drift of their own: party colour only shifts
+  // GDP (GEN/GOB_GDP_ABS, at most ~.3 each) and unemployment recovery (+/-5%
+  // Generalitat, +/-10% Gobierno) as confidence/management; what a government
+  // does to the economy comes from its policies and laws. The balance is the
+  // total (interest included); its cycle (.1 x output gap + .1 x the gap 12
+  // months earlier) is worth ~1.8 points between the 2014 trough (gap about
+  // -9) and a closed gap, half of it a year late. Interest is a
+  // bill on the whole debt stock at the year's effective rate (~.9 of GDP in
+  // 2012-14, ~.3 from 2016 after the FLA refinancing), so every point of debt
+  // a policy adds or saves costs or returns 1-3.6% of a point each year. Debt
+  // is a ratio to nominal GDP: it grows by the deficit and shrinks by
+  // debt x nominal growth, falling slowly even with small deficits. Monthly fiscal
+  // noise accumulates (sigma=.05), so distinguish random outcomes from policy
+  // yields when assessing balance.
   // | Modifier              | Feeds into                                      | Existing per-tick scale                                          | Minor action | Moderate law | Landmark law |
   // | --------------------- | ----------------------------------------------- | ---------------------------------------------------------------- | ------------ | ------------ | ------------ |
-  // | gdp_growth            | gdp_target (then AR-blended, damped ~28-72%)    | noise σ=0.28; qe_strip=-0.4; indy_drag up to -1.2 cat_engine.js  | ±0.05–0.15   | ±0.15–0.35   | ±0.35–0.8    |
+  // | gdp_growth            | gdp_target (then AR-blended, damped ~28-72%)    | noise σ=0.28; colour ≤±0.3 each; qe_strip=-0.4; indy_drag ≤-1.2  | ±0.05–0.15   | ±0.15–0.35   | ±0.35–0.8    |
   // | unemployment_recovery | u_delta directly                                | natural u_delta ≈ -0.9 to +0.6/tick cat_engine.js                | ±0.02–0.08   | ±0.08–0.2    | ±0.2–0.4     |
   // | welfare_index_growth  | welfare_delta, pre-cap                          | delta capped to [-1.2, +0.8]/tick cat_engine.js                  | ±0.05–0.15   | ±0.15–0.4    | ±0.4–0.8     |
-  // | welfare_index_abs     | level directly, uncapped                        | no natural analog — new lever                                    | ±0.02–0.05   | ±0.05–0.15   | ±0.15–0.3    |
-  // | generalitat_surplus   | FINITE TOTAL adjustment (see below)              | positive base drift=0; GDP ~.0015/tick at 3%; noise sigma=.05       | +/-.03-.15   | +/-.15-.50   | +/-.50-1.20  |
+  // | generalitat_surplus   | FINITE TOTAL adjustment (see below)              | no party drift; cycle .1 x gap change + .1 x its change 12 months later; noise sigma=.05 | +/-.03-.10   | +/-.10-.30   | +/-.30-.80   |
   // | cat_spa_relations     | cat_spa_drift                                   | normal ±0.15; ART155 shock=-2.0; noise σ=0.6 cat_engine.js       | ±0.1–0.3     | ±0.3–0.8     | ±0.8–2.0     |
   // | independence_trust    | trust_drift                                     | normal +0.06; ART155 penalty=-1.8; noise σ=0.4 cat_engine.js     | ±0.1–0.3     | ±0.3–0.8     | ±0.8–1.8     |
   // | social_dissent_eq     | dissent equilibrium (eq), approached at 4%/tick | unemp_contrib up to ~70; welfare_contrib up to ~28 cat_engine.js | ±1–3         | ±3–8         | ±8–15        |
@@ -1328,7 +1394,6 @@
     "gdp_growth",
     "unemployment_recovery",
     "welfare_index_growth",
-    "welfare_index_abs",
     "social_dissent_eq",
     "generalitat_surplus",
     "cat_spa_relations",
@@ -1755,7 +1820,7 @@
     const struc =
       (Q.STRUCTURAL_GDP
         ? Q.STRUCTURAL_GDP[Q.year]
-        : STRUCTURAL_GDP_DEFAULT[Q.year]) || 2.0;
+        : STRUCTURAL_GDP_DEFAULT[Q.year]) ?? 2.0; // ?? so a 0.0 year stays 0
     const gob_mod_gdp = Q.GOB_GDP_ABS[gob_key] || 0;
     const gen_mod_gdp = Q.GEN_GDP_ABS[gen_key] || 0;
     const spa_adj = (Q.cat_spa_relations - 38.0) * 0.015;
@@ -1805,32 +1870,98 @@
     updateParlamentDemographicPopulations(Q, prev_unemployment, Q.unemployment);
 
     // 3. SURPLUS & DEBT
-    const base_drift = Q.SURPLUS_DRIFT_BY_GEN[gen_key] ?? 0;
-    const gdp_surplus_effect = ((Q.gdp_growth / 100) * 0.6) / 12;
-    const SURPLUS_FLA_ESCALATION_BONUS = 0.006;
-
-    let fla_bonus = 0.0;
-    if (Q.fla_active) {
-      fla_bonus += Q.SURPLUS_FLA_BONUS_BY_GOB[gob_key] || 0;
-      if (Q.fla_escalated) fla_bonus += SURPLUS_FLA_ESCALATION_BONUS;
+    // generalitat_surplus is the TOTAL balance (interest included), the figure
+    // IGAE publishes and the official deficit targets refer to:
+    //   total = structural + CYCLE_OWN_ELASTICITY * output_gap
+    //           + CYCLE_FIN_ELASTICITY * output_gap 12 months earlier - interest_bill
+    //   interest_bill = r_eff(t) * public_debt  (% of GDP; EFFECTIVE_INTEREST_BY_YEAR)
+    // The structural balance is not stored. Policy laws, finite fiscal
+    // settlements and noise move it (there is no party drift); the cyclical and interest parts
+    // are applied below as their monthly changes, so the opening -2.3 stays
+    // the opening total and policy reversals keep subtracting exact amounts.
+    // Debt is a ratio to nominal GDP (% of GDP). Each month:
+    //   debt' = debt - total/12 - debt * n/(1+n)/12,  n = gdp_growth + deflator
+    // so a zero balance with growing nominal GDP lowers the ratio. Because the
+    // bill is charged on the whole stock, scene-made debt changes (borrowing,
+    // repayment, Congreso relief) pay or save interest from the next tick, and
+    // cheaper refinancing (FLA) improves the balance with the debt unchanged.
+    //
+    // Cycle. The output gap accumulates growth above potential and is pulled
+    // weakly toward zero (GAP_PULL a month), the way real economies close it:
+    //   output_gap(month) = output_gap(previous month) * (1 - GAP_PULL)
+    //                       + (gdp_growth - POTENTIAL_GROWTH)/12
+    // POTENTIAL_GROWTH 1.5 is a game-level trend potential, not the EC estimate
+    // (AMECO potential growth for Spain is below 1.5 in every year 2012-19;
+    // current vintage lower). With the pull, the recorded IRL-path growth gives
+    // 2013/2016/2019 gaps of about -8.5/-3.8/+0.8 (AMECO -8.7/-1.9/+1.6).
+    // The pre-game path seeded in root.start_menu is unchanged.
+    // Two revenue channels (fitted on recorded IRL runs against IGAE 2013-19;
+    // the data fix their sum at about .2-.25, not the split):
+    // - own taxes and the spending ratio react in the same month: transfer and
+    //   property taxes (ITP-AJD, inheritance) and nominal spending over GDP,
+    //   net of financing-system revenue that is fixed in advance (OWN .1);
+    // - financing-system revenue (IRPF/IVA/excise shares) is paid as advances
+    //   set from the State's forecast, settled in July of t+2, so it follows
+    //   the gap 12 calendar months later (FIN .1).
+    // The gap history is kept per calendar month ("YYYY-MM"; 14 entries), so in
+    // Rubicon, where this tick runs weekly, later ticks of a month replace the
+    // month's step: the gap moves once per calendar month and the lag stays
+    // 12 calendar months.
+    const CYCLE_OWN_ELASTICITY = 0.1; // balance per point of the current gap
+    const CYCLE_FIN_ELASTICITY = 0.1; // balance per point of the gap 12 months earlier
+    const POTENTIAL_GROWTH = 1.5; // annual %, game-level trend
+    const GAP_PULL = 0.01; // share of the gap closed each calendar month
+    // Old saves have no gap: start it at zero, so the balance does not jump.
+    const prev_gap = Number.isFinite(Q.output_gap) ? Q.output_gap : 0;
+    const month_index = Q.year * 12 + Q.month - 1;
+    const monthKey = (i) =>
+      Math.floor(i / 12) + "-" + String((i % 12) + 1).padStart(2, "0");
+    const gap_history =
+      Q.output_gap_history && typeof Q.output_gap_history === "object"
+        ? Q.output_gap_history
+        : {};
+    // Old saves (and any missing month) hold the current gap, so neither
+    // channel jumps; a new game brings its pre-game path from root.start_menu.
+    for (let i = month_index - 13; i < month_index; i++) {
+      if (!Number.isFinite(gap_history[monthKey(i)])) {
+        gap_history[monthKey(i)] = prev_gap;
+      }
     }
+    const this_month = monthKey(month_index);
+    const same_month = Number.isFinite(gap_history[this_month]);
+    // A later tick in the same month replaces the previous tick's step
+    // (pull and growth made with prev_gdp) instead of adding another, so the
+    // gap is pulled once per calendar month; scene-made shifts of the gap are
+    // kept.
+    const gap_base = same_month
+      ? (prev_gap - (prev_gdp - POTENTIAL_GROWTH) / 12) / (1 - GAP_PULL)
+      : prev_gap;
+    Q.output_gap =
+      gap_base * (1 - GAP_PULL) + (Q.gdp_growth - POTENTIAL_GROWTH) / 12;
+    gap_history[this_month] = Q.output_gap;
+    const lagged_gap = gap_history[monthKey(month_index - 12)];
+    const prev_lagged_gap = same_month
+      ? lagged_gap
+      : gap_history[monthKey(month_index - 13)];
+    const oldest_month = monthKey(month_index - 13);
+    for (const key of Object.keys(gap_history)) {
+      if (key < oldest_month || key > this_month) delete gap_history[key];
+    }
+    Q.output_gap_history = gap_history;
+    const cyclical_change =
+      CYCLE_OWN_ELASTICITY * (Q.output_gap - prev_gap) +
+      CYCLE_FIN_ELASTICITY * (lagged_gap - prev_lagged_gap);
 
     const law_mod_surplus = mod(Q, "generalitat_surplus"); // <-- policy hook
     Q.generalitat_surplus = clamp(
       Q.generalitat_surplus +
-        base_drift +
-        fla_bonus +
-        gdp_surplus_effect +
+        cyclical_change +
         law_mod_surplus +
         gaussianRandom(Q, 0, 0.05),
       -5,
       2,
     );
     applyFiscalAdjustments(Q);
-    Q.generalitat_surplus_change = getArrowGoodUp(
-      prev_surplus,
-      Q.generalitat_surplus,
-    );
 
     // Difficulty changes deficit financing pressure, independent of the player
     // party's cabinet role. Surplus repayments retain their full value.
@@ -1838,12 +1969,34 @@
     const deficit_flow =
       -(Q.generalitat_surplus / 12) *
       (Q.generalitat_surplus < 0 ? 1 + 0.2 * debtDifficulty : 1);
-    const interest = (Q.public_debt * 0.02) / 12;
-    const gdp_debt_effect = -gdp_m * 0.18;
+    const nominal_growth =
+      (Q.gdp_growth +
+        annualRateAt(GDP_DEFLATOR_BY_YEAR, 1.5, Q.year, Q.month)) /
+      100;
+    const nominal_dilution =
+      (-Q.public_debt * nominal_growth) / (1 + nominal_growth) / 12;
+    const interest_rate =
+      annualRateAt(EFFECTIVE_INTEREST_BY_YEAR, 1.0, Q.year, Q.month) / 100;
+    // A new game's first tick and old saves have no bill yet: price the
+    // current stock at today's rate, so the balance does not jump.
+    const prev_bill = Number.isFinite(Q.interest_bill)
+      ? Q.interest_bill
+      : interest_rate * Q.public_debt;
     Q.public_debt = clamp(
-      Q.public_debt + deficit_flow + interest + gdp_debt_effect,
+      Q.public_debt + deficit_flow + nominal_dilution,
       0,
       80,
+    );
+    // Interest is part of the total balance: charge the change in the bill.
+    Q.interest_bill = interest_rate * Q.public_debt;
+    Q.generalitat_surplus = clamp(
+      Q.generalitat_surplus - (Q.interest_bill - prev_bill),
+      -5,
+      2,
+    );
+    Q.generalitat_surplus_change = getArrowGoodUp(
+      prev_surplus,
+      Q.generalitat_surplus,
     );
 
     // 4. WELFARE
@@ -1859,12 +2012,7 @@
       welfare_delta > 0
         ? Math.min(welfare_delta, 0.8)
         : Math.max(welfare_delta, -1.2);
-    const law_mod_welfare_abs = mod(Q, "welfare_index_abs"); // <-- policy hook (direct level nudge)
-    Q.welfare_index = clamp(
-      Q.welfare_index + welfare_delta + law_mod_welfare_abs,
-      20,
-      100,
-    );
+    Q.welfare_index = clamp(Q.welfare_index + welfare_delta, 20, 100);
 
     // 5. CAT-SPA RELATIONS
     const CAT_SPA_POST155_FLOOR = 18.0;
@@ -1873,9 +2021,8 @@
     function getCatSpaDrift(gob_key, gen_key) {
       const key = `${gob_key},${gen_key}`;
       if (Q.CAT_SPA_DRIFT[key] !== undefined) return Q.CAT_SPA_DRIFT[key];
-      if (["PP_abs", "PP_min", "PP_care", "PP_VOX"].includes(gob_key))
-        return -0.15;
-      if (["PSOE_min", "PSOE_maj"].includes(gob_key)) return +0.1;
+      if (gob_key === "PP_min") return -0.15;
+      if (gob_key === "PSOE_min") return +0.1;
       if (gob_key === "Podemos") return +0.15;
       return -0.05;
     }
@@ -2013,8 +2160,7 @@
       clamp(
         Q.welfare_index +
           spa_before.welfare -
-          0.8 *
-            (spending_pressure + law_mod_welfare_growth + law_mod_welfare_abs) +
+          0.8 * (spending_pressure + law_mod_welfare_growth) +
           madrid_welfare,
         20,
         100,

@@ -122,6 +122,18 @@ on-arrival: {!
   Q.generalitat_surplus = -2.3; //percent
   Q.generalitat_surplus_change = '<img src="img/arrowup.png""> ';
   Q.public_debt = 26;
+  Q.output_gap = -6.5; // percent of potential output; closes with recovery
+  // Gap by calendar month before the opening, read 12 months later by the
+  // financing-system revenue channel (cat_engine.js step 3). AMECO Spain
+  // (autumn 2019 vintage) puts the gap at -5.6 in 2011 and -7.9 in 2012, so it
+  // widened ~2.3 points in the year before the opening (real-time estimates:
+  // -4.2 and -4.6): linear from -4.0 in Jul 2011 to the opening -6.5.
+  Q.output_gap_history = {
+    "2011-07": -4.0, "2011-08": -4.21, "2011-09": -4.42, "2011-10": -4.63,
+    "2011-11": -4.83, "2011-12": -5.04, "2012-01": -5.25, "2012-02": -5.46,
+    "2012-03": -5.67, "2012-04": -5.88, "2012-05": -6.08, "2012-06": -6.29,
+    "2012-07": -6.5
+  };
   Q.unemployment = 22.5;
   Q.unemployment_change = '<img src="img/arrowdown.png" style="transform: rotate(180deg);"> ';
   Q.podemos_surged = false;
@@ -881,6 +893,9 @@ on-arrival: {!
   Q.GEN_MAP = {
     "ciu": "CiU",
     "cdc": "CDC_ERC",
+    "dl": "CDC_ERC",
+    "pdcat": "CDC_ERC",
+    "unio": "CiU",
     "erc": "ERC",
     "jxcat": "JxCat",
     "junts": "JxCat",
@@ -889,9 +904,11 @@ on-arrival: {!
     "icv": "Comuns",
     "csqp": "Comuns",
     "cecp": "Comuns",
+    "ecp": "Comuns",
     "cup": "CUP",
     "art155": "ART155",
     "cs": "Cs",
+    "pp": "Cs", // no PP Generalitat profile; closest unionist centre-right one
     "player": "player"
   };
 
@@ -901,94 +918,62 @@ on-arrival: {!
     "pp": "PP_min",
     "psoe": "PSOE_min",
     "podemos": "Podemos",
+    "up": "Podemos",
+    "sumar": "Podemos",
+    "iu": "Podemos",
     "cs": "Cs"
   };
 
   Q.CAT_SPA_DRIFT = {
-    "PP_abs,CiU": -0.10, "PP_abs,CDC_ERC": -0.40,
-    "PP_abs,ART155": 0.00, "PP_abs,JxCat": -0.25, "PP_abs,PSC": +0.05,
-    "PP_abs,Comuns": -0.10, "PP_abs,ERC": -0.25, "PP_abs,ERC_min": -0.15, "PP_abs,CUP": -0.60,
-    "PP_care,CiU": -0.08, "PP_care,CDC_ERC": -0.30,
-    "PP_care,JxCat": -0.18, "PP_care,PSC": +0.05, "PP_care,ERC": -0.20,
     "PP_min,CiU": -0.08, "PP_min,CDC_ERC": -0.35,
     "PP_min,ART155": 0.00, "PP_min,JxCat": -0.20, "PP_min,PSC": +0.05, "PP_min,ERC": -0.22,
     "PSOE_min,CiU": +0.12, "PSOE_min,CDC_ERC": +0.02,
     "PSOE_min,ART155": 0.00, "PSOE_min,JxCat": +0.18, "PSOE_min,PSC": +0.35,
-    "PSOE_min,Comuns": +0.28, "PSOE_min,ERC": +0.22, "PSOE_min,ERC_min": +0.20, "PSOE_min,CUP": -0.05,
-    "PSOE_maj,PSC": +0.50, "PSOE_maj,Comuns": +0.40, "PSOE_maj,ERC": +0.30,
-    "PSOE_maj,PSC_ERC": +0.45, "PSOE_maj,PSC_Comuns": +0.55,
-    "PSOE_maj,JxCat": +0.20, "PSOE_maj,CDC_ERC": +0.05, "PSOE_maj,CUP": -0.08,
+    "PSOE_min,Comuns": +0.28, "PSOE_min,ERC": +0.22, "PSOE_min,CUP": -0.05,
     "Podemos,CUP": 0.00, "Podemos,ERC": +0.25, "Podemos,Comuns": +0.45,
     "Podemos,PSC": +0.35, "Podemos,JxCat": +0.05, "Podemos,CDC_ERC": 0.1,
-    "PP_VOX,CiU": -0.20, "PP_VOX,PSC": -0.05, "PP_VOX,JxCat": -0.55,
-    "PP_VOX,ERC": -0.50, "PP_VOX,CUP": -0.80, "PP_VOX,Comuns": -0.35,
   };
 
-  Q.SURPLUS_FLA_BONUS_BY_GOB = {
-    PP_abs: +0.012, PP_care: +0.005, PP_min: +0.008,
-    PSOE_min: +0.002, PSOE_maj: -0.002, Podemos: -0.004, PP_VOX: +0.010,
-  };
-
+  // Party colour (GDP/unemployment tables) is only confidence and management:
+  // what a government does to the economy comes from its own policies and laws.
   Q.GEN_GDP_ABS = {
-    'CiU': -0.8, 'CDC_ERC': -0.4,
-    'CDC_ERC_CUP': -0.9, 'ERC_CUP': -0.7,
-    'ART155': -2, 'JxCat': -0.6, 'PSC': 0.5, 'Comuns': 0.4,
-    'ERC': 0.1, 'ERC_min': -0.1, 'CUP': -0.5,
-    'PSC_ERC': 0.3, 'PSC_Comuns': 0.6, 'Cs': -0.2,
+    'CiU': -0.2, 'CDC_ERC': -0.1,
+    'ART155': -0.3, 'JxCat': -0.15, 'PSC': 0.125, 'Comuns': 0.1,
+    'ERC': 0.025, 'CUP': -0.125, 'Cs': -0.05,
     'player': 0.0
   };
 
   Q.GOB_GDP_ABS = {
-    'PP_abs': -1.5, 'PP_care': -0.2, 'PP_min': -0.4,
-    'PSOE_min': 0.3, 'PSOE_maj': 0.8, 'Podemos': 0.4, 'Cs': 0.1
-  };
-
-  Q.SURPLUS_DRIFT_BY_GEN = {
-    'CiU': 0, 'CDC_ERC': 0,
-    'CDC_ERC_CUP': -0.010, 'ERC_CUP': -0.018,
-    'ART155': 0, 'JxCat': 0, 'PSC': -0.008, 'Comuns': -0.018,
-    'ERC': 0, 'ERC_min': 0, 'CUP': -0.020,
-    'PSC_ERC': -0.010, 'PSC_Comuns': -0.015, 'Cs': 0,
-    'player': 0.0
+    'PP_min': -0.3, 'PSOE_min': 0.225, 'Podemos': 0.3, 'Cs': 0.075
   };
 
   Q.WELFARE_SPENDING_BY_GEN = {
     'CiU': -0.55, 'CDC_ERC': -0.18,
-    'CDC_ERC_CUP': 0.15, 'ERC_CUP': 0.45,
     'ART155': -0.60, 'JxCat': -0.10, 'PSC': 0.40, 'Comuns': 0.55,
-    'ERC': 0.25, 'ERC_min': 0.15, 'CUP': 0.35,
-    'PSC_ERC': 0.35, 'PSC_Comuns': 0.50, 'Cs': -0.10,
+    'ERC': 0.25, 'CUP': 0.35, 'Cs': -0.10,
     'player': 0.0
   };
 
   Q.GEN_UNEMP_MOD = {
-    'CiU': 1.00, 'CDC_ERC': 0.98,
-    'CDC_ERC_CUP': 0.80, 'ERC_CUP': 0.90,
-    'ART155': 0.55, 'JxCat': 0.90, 'PSC': 1.35, 'Comuns': 1.40,
-    'ERC': 1.20, 'ERC_min': 1.10, 'CUP': 0.70,
-    'PSC_ERC': 1.30, 'PSC_Comuns': 1.40, 'Cs': 0.95,
+    'CiU': 1.00, 'CDC_ERC': 0.9975,
+    'ART155': 0.95, 'JxCat': 0.9875, 'PSC': 1.04375, 'Comuns': 1.05,
+    'ERC': 1.025, 'CUP': 0.9625, 'Cs': 0.99375,
     'player': 1.0
   };
 
   Q.GOB_UNEMP_MOD = {
-    'PP_abs': 1.00, 'PP_care': 0.90, 'PP_min': 0.95,
-    'PSOE_min': 1.10, 'PSOE_maj': 1.20, 'Podemos': 1.15,
-    'PP_VOX': 0.75, 'Cs': 1.05
+    'PP_min': 0.9875, 'PSOE_min': 1.025, 'Podemos': 1.0375, 'Cs': 1.0125
   };
 
   Q.GEN_DISSENT_MOD = {
     'CiU': 4, 'CDC_ERC': 1,
-    'CDC_ERC_CUP': 3, 'ERC_CUP': 0,
     'ART155': 8, 'JxCat': 2, 'PSC': -6, 'Comuns': -8,
-    'ERC': -3, 'ERC_min': -2, 'CUP': -4,
-    'PSC_ERC': -5, 'PSC_Comuns': -7, 'Cs': 5,
+    'ERC': -3, 'CUP': -4, 'Cs': 5,
     'player': 0
   };
 
   Q.GOB_DISSENT_MOD = {
-    'PP_abs': 12, 'PP_care': 4, 'PP_min': 6,
-    'PSOE_min': -5, 'PSOE_maj': -10, 'Podemos': -8,
-    'PP_VOX': 15, 'Cs': 3
+    'PP_min': 6, 'PSOE_min': -5, 'Podemos': -8, 'Cs': 3
   };
 
   Q.ciu_parlament_barcelona_buss_support = 21.15;

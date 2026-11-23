@@ -31,7 +31,9 @@ it('expiry retains accumulated surplus and setpolicy reinstates expired tax and 
   for (let tick=0;tick<3;tick++) {
     treated.month++; control.month++;
     exposed.engineTick(treated); exposed.engineTick(control);
-    expect(treated.generalitat_surplus-control.generalitat_surplus).toBeCloseTo(.1,10);
+    // The only feedback is interest (effective rate = bill/debt) saved on the smaller debt.
+    const interestSaved = control.interest_bill/control.public_debt*(control.public_debt-treated.public_debt);
+    expect(treated.generalitat_surplus-control.generalitat_surplus-interestSaved).toBeCloseTo(.1,10);
   }
   expect(treated.active_mods.expiry_probe.active).toBe(false);
   for(const id of ['regional_taxes_high','public_salary_cuts','education_cuts','healthcare_cuts']) {
