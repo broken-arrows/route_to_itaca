@@ -36,7 +36,7 @@ on-arrival: {!
                 return { office: office, name: Q[office], party: Q[office + "_party"],
                     affiliation: Q[office + "_affiliation"] || null, gender: Q[office + "_gender"] };
             });
-            Q.consultation_trial_countdown = 18;
+            Q.consultation_trial_countdown = 24;
             if (!Q.countdowns.includes("consultation_trial")) Q.countdowns.push("consultation_trial");
         }
         this.achieve("calcotada");
