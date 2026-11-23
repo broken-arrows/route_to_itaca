@@ -328,6 +328,7 @@ compromis is a relatively new coalition of broadly regionalist, federalist, repu
 @campaign_compromis
 title: Campaign together with compromis
 on-arrival: {!
+    Q.compromis_reached_out_ever = true;
     var targetCongreso = "erc";
     if (Q.erc_in_jxsi && Q.jxsi_in_congreso) {
         targetCongreso = "jxsi";
@@ -362,6 +363,7 @@ view-if: podemos_surged
 choose-if: party_reaching_out_compromis > -2
 unavailable-subtitle: We've already done everything in our hand to bring them as close as possible.
 on-arrival: {!
+    Q.compromis_reached_out_ever = true;
     var targetCongreso = "erc";
     if (Q.erc_in_jxsi && Q.jxsi_in_congreso) {
         targetCongreso = "jxsi";
@@ -394,6 +396,7 @@ view-if: podemos_surged
 choose-if: party_reaching_out_compromis < 2
 unavailable-subtitle: We've already done everything in our hand to prop up their independence.
 on-arrival: {!
+    Q.compromis_reached_out_ever = true;
     var targetCongreso = "erc";
     if (Q.erc_in_jxsi && Q.jxsi_in_congreso) {
         targetCongreso = "jxsi";

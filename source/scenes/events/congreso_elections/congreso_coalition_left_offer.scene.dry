@@ -2,11 +2,11 @@ title: The final chance for a different agreement
 subtitle: There may still be a way to bring the PSOE and the left back to the negotiating table.
 new-page: true
 role: event
-face-image: img/events/rivera_sanchez.jpg
+face-image: img/events/sanchez_iglsesias_2016.avif
 
 = The final chance for a different agreement
 
-Investiture negotiations are running around the clock in Madrid. While [? if iu_in_up: Unidas Podemos?][? if not iu_in_up: Podemos ?] is still hoping and pushing for a <span class="gobierno-coalition" data-parties="psoe [+ congreso_left_carrier +]" data-summary="[? if psoe_congreso_s + congreso_left_carrier_s >= congreso_s_majority: Majority government?][? if psoe_congreso_s + congreso_left_carrier_s < congreso_s_majority: Minority government?] - [+ psoe_congreso_s + congreso_left_carrier_s +]/[+ congreso_s_majority +]"><span style="color: var(--psoe); font-style: italic;">Progressist</span> <span style="color: var(--up); font-style: italic;">Coalition</span></span>, the fact is that [+ psoe_leader +] and the PSOE seem way more fond of the idea of an agreement with csspa instead. A final chance to steer them may very well depend on us now.
+Investiture negotiations are running around the clock in Madrid. While [? if iu_in_up: Unidas Podemos?][? if not iu_in_up: Podemos ?] is still hoping and pushing for a <span class="gobierno-coalition" data-parties="psoe [+ congreso_left_carrier +]" data-summary="[? if psoe_congreso_s + congreso_left_carrier_s >= congreso_s_majority: Majority government?][? if psoe_congreso_s + congreso_left_carrier_s < congreso_s_majority: Minority government?] - [+ psoe_congreso_s + congreso_left_carrier_s +]/[+ congreso_s_majority +]"><span style="color: var(--psoe); font-style: italic;">Progressist</span> <span style="color: var(--up); font-style: italic;">Coalition</span></span>, [? if congreso_coalition_psoe_cs_wtf: the fact is that [+ psoe_leader +] and the PSOE seem way more fond of the idea of an agreement with csspa instead. A final chance to steer them may very well depend on us now.?][? if not congreso_coalition_psoe_cs_wtf: the fact is that the Barons of the PSOE seem way more fond of the idea of letting the PP govern instead, and [+ psoe_leader +] is quickly running out of room to keep saying no. The final chance to steer the PSOE may very well depend on us now.?]
 
 - @compromis
 - @erc_votes
@@ -14,7 +14,7 @@ Investiture negotiations are running around the clock in Madrid. While [? if iu_
 
 @erc_votes
 title: Maybe we could offer our vote without demanding a referendum?
-view-if: player_party = "erc"
+view-if: player_party = "erc" and not congreso_coalition_psoe_cs_wtf
 choose-if: congreso_left_gamble_can_attempt
 subtitle: Rather understandably, many of our voters will see it as a betrayal. \[-[+ congreso_left_gamble_cost +] resources\]
 unavailable-subtitle: [? if erc_congreso_s <= 0: We have no seats in the Congreso. ?][? if (erc_in_jxsi and jxsi_in_congreso) or (erc_in_jxcat and jxcat_in_congreso): We are part of a joint Congreso list explicitly working towards independence. ?][? if erc_roadmap > congreso_left_gamble_max_roadmap: Our current roadmap goes too far beyond a vote on agreement. ?][? if party_resources < congreso_left_gamble_cost: Not enough resources. ?]
@@ -83,7 +83,7 @@ on-arrival: {!
 !}
 go-to: congreso_coalition_barons if {! return !Q.congreso_left_agreement && Q.congreso_coalition_barons_flag == 1; !}; failure if {! return !Q.congreso_left_agreement && Q.congreso_coalition_barons_flag != 1; !}
 
-In what is seen as a betrayal of the ideals our party stands for, ERC will vote for a PSOE-led government, renouncing to even open negotiations for a referendum on independence. While sure this has pushed the PP and [+ pp_leader +] out of the Gobierno, we can bet many of our voters will not see this as a worth deal.
+In what is seen as a betrayal of the ideals our party stands for, ERC will vote for a PSOE-led government, renouncing to even open negotiations for a referendum on independence. [? if spanish_pm_party = "pp": While sure this has pushed the PP and [+ pp_leader +] out of the Gobierno, ?][? if spanish_pm_party != "pp": While sure this has kept the PP and [+ pp_leader +] out of the Gobierno, ?]we can bet many of our voters will not see this as a worth deal.
 
 - @resolve: At least the investiture moves forward!
 
@@ -129,6 +129,7 @@ on-arrival: {!
 go-to: congreso_coalition_barons if congreso_coalition_barons_flag = 1; congreso_coalition if congreso_coalition_barons_flag != 1
 
 @resolve
+max-visits: 1
 on-arrival: {!
     if (Q.congreso_left_agreement) {
         Q.congreso_coalition_lead_party = 'psoe';

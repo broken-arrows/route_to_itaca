@@ -140,15 +140,58 @@ describe('Congreso left gamble', () => {
     expect(choice(frame, 'congreso_coalition_progressive.progressive')).toBeDefined();
   });
 
-  it('does not offer the gamble while PSOE–Cs (wtf) is on the table', () => {
-    const { q, frame } = enter(december2015);
+  const decemberTalks = { ...december2015, compromis_reached_out_ever: true, party_resources: 3 };
+
+  it('offers only the Compromís route while PSOE–Cs (wtf) is on the table', () => {
+    const { q, frame, adapter } = enter(decemberTalks);
     expect(q.congreso_coalition_psoe_cs_wtf).toBe(true);
-    expect(q.congreso_left_gamble_offered).toBe(false);
-    expect(choice(frame, 'congreso_coalition.left_gamble')).toBeUndefined();
     expect(choice(frame, 'congreso_coalition.barons_intervene')).toBeUndefined();
     expect(choice(frame, 'congreso_coalition_psoe_cs.wtf')?.canChoose).toBe(true);
-    // The ordinary progressive option is listed but blocked by the PSOE–Cs plan.
-    expect(choice(frame, 'congreso_coalition_progressive.progressive')?.canChoose).toBe(false);
+    const offer = choose(adapter, frame, 'congreso_coalition.left_gamble');
+    expect(choice(offer, 'congreso_coalition_left_offer.erc_votes')).toBeUndefined();
+    expect(choice(offer, 'congreso_coalition_left_offer.compromis')).toBeDefined();
+  });
+
+  it('returns a failed December try to the list, without the revolt', () => {
+    // On real 2015 seats Compromís cannot add up; a stronger PSOE opens the move.
+    const { adapter, q, frame } = enter({ ...decemberTalks, psoe_congreso_s: 100, pp_congreso_s: 113 });
+    const offer = choose(adapter, frame, 'congreso_coalition.left_gamble');
+    expect(choice(offer, 'congreso_coalition_left_offer.compromis')?.canChoose).toBe(true);
+    const list = choose(adapter, offer, 'congreso_coalition_left_offer.failure');
+    expect(list.sceneId).toBe('congreso_coalition.coalition_list');
+    expect(q.congreso_left_gamble_tried).toBe(true);
+    expect(q.psoe_barons_revolted).toBeFalsy();
+    expect(choice(list, 'congreso_coalition.left_gamble')).toBeUndefined();
+    expect(choice(list, 'congreso_coalition_psoe_cs.wtf')?.canChoose).toBe(true);
+  });
+
+  it('lets a December walk-away with nothing open keep the entry', () => {
+    const { adapter, q, frame } = enter(december2015);
+    const list = choose(adapter, choose(adapter, frame, 'congreso_coalition.left_gamble'), 'congreso_coalition_left_offer.failure');
+    expect(q.congreso_left_gamble_tried).toBeFalsy();
+    expect(choice(list, 'congreso_coalition.left_gamble')).toBeDefined();
+    expect(choice(list, 'congreso_coalition_psoe_cs.wtf')?.canChoose).toBe(true);
+  });
+
+  it('clears the try with a new election', () => {
+    const { adapter, q } = enter({ ...barons, congreso_left_gamble_tried: true });
+    expect(q.congreso_left_gamble_offered).toBe(false);
+    adapter.goToScene('congreso_election.post_election');
+    expect(q.congreso_left_gamble_tried).toBe(false);
+    expect(choice(adapter.goToScene('congreso_coalition'), 'congreso_coalition.left_gamble')?.canChoose).toBe(true);
+  });
+
+  it('stops the barons after any left agreement', () => {
+    const { adapter, q, after } = gamble(barons);
+    expect(q.congreso_left_agreement?.kind).toBe('erc');
+    choose(adapter, after, 'congreso_coalition_left_offer.resolve');
+    adapter.goToScene('congreso_election.post_election'); // next parliament: the agreement is stale
+    const next = adapter.goToScene('congreso_coalition');
+    // The agreement belonged to the previous parliament; only its memory holds the barons back.
+    expect(q.congreso_left_agreement).toBeFalsy();
+    expect(q.congreso_coalition_barons_flag).toBe(0);
+    expect(q.congreso_left_gamble_offered).toBe(false);
+    expect(choice(next, 'congreso_coalition_progressive.progressive')?.canChoose).toBe(true);
   });
 
   // PSOE + Podemos clear investiture without any Catalan or Basque party.

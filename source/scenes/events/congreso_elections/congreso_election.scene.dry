@@ -16,11 +16,13 @@ set-jump: congreso_election.post_election
 role: event
 
 @post_election
+max-visits: 1000
 new-page: true
 on-arrival: {!
     Q.next_spanish_election_year += 4;
     Q.next_spanish_election_time += 48;
     Q.censure_attempted = {};
+    Q.congreso_left_gamble_tried = false;
 
     // Persist the actual playthrough date for chart annotations, once per event.
     if (!Array.isArray(Q.election_history_events)) Q.election_history_events = [];

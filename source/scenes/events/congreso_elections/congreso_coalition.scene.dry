@@ -481,21 +481,20 @@ on-arrival: {!
            ((S("pp") > 0 && S("cs") > 0)  && effOf(fill(rightSeed,    "right",    candidates, true)) >= maj)
         || ((S("pp") > 0 && S("vox") > 0) && effOf(fill(natRightSeed, "rightvox", candidates, true)) >= maj)
         || ( S("pp") > 0                  && effOf(fill(ppMinSeed,    "right",    candidates, true)) >= maj);
-    Q.congreso_coalition_right_alone = rightGovernsAlone;
+    // A left agreement settles the barons' fight for the rest of the game.
+    var leftDealEver = !!this.state.visits['congreso_coalition_left_offer.resolve'];
 
-    if ((Q.congreso_coalition_psoe_cs_wtf_happened || !Q.congreso_coalition_psoe_cs_wtf) && Q.psoe_leader == "Pedro Sánchez" && !Q.psoe_barons_revolted
-        && !Q.congreso_coalition_majority_reach && !rightGovernsAlone && !agreementServing
+    if (!Q.congreso_coalition_psoe_cs_wtf && Q.psoe_leader == "Pedro Sánchez" && !Q.psoe_barons_revolted
+        && !Q.congreso_coalition_majority_reach && !rightGovernsAlone && !agreementServing && !leftDealEver
         && (Q.congreso_coalition_grand_s_ppcs >= Q.congreso_s_majority || Q.congreso_coalition_grand_s_pp >= Q.congreso_s_majority)) {
         Q.congreso_coalition_barons_flag = 1;
     }
 
     // ── Left gamble: back a Sánchez-led government with Podemos ──────────────
-    // Offered once per game - Compromis' attempted mediation to avoid a deadlock.
-    Q.compromis_reached_out_ever = !!(Q.compromis_reached_out_ever
-        || this.state.visits['erc_reachout.compromis_reach'] || this.state.visits['erc_reachout.campaign_compromis']);
-    Q.congreso_left_gamble_offered = Q.congreso_coalition_barons_flag == 1 && !Q.congreso_coalition_psoe_cs_wtf
-        && !Q.congreso_coalition_majority_reach && psoeLeadsLeft && leftSeats > 0
-        && Q.psoe_leader == "Pedro Sánchez" && !Q.psoe_barons_revolted && !Q.congreso_left_gamble_tried
+    // Tried once per parliament: against the PSOE–Cs attempt (Compromís only) or
+    // against the barons' coup. Never offered again once an agreement has formed.
+    Q.congreso_left_gamble_offered = (Q.congreso_coalition_barons_flag == 1 || Q.congreso_coalition_psoe_cs_wtf)
+        && psoeLeadsLeft && leftSeats > 0 && !Q.congreso_left_gamble_tried && !leftDealEver
         && (Q.player_party == 'erc' || Q.player_party == 'cup');
     if (Q.congreso_left_gamble_offered) {
         var passesOffer = function (members) {
@@ -526,7 +525,7 @@ on-arrival: {!
         var ercCandidates = candidates.filter(function (candidate) { return candidate.party != 'erc'; });
         Q.congreso_left_offer_erc_members = fill(concat(progSeed, [{ party: 'erc', type: 'support' }]), 'left', ercCandidates, true, true);
         Q.congreso_left_offer_erc_arith = passesOffer(Q.congreso_left_offer_erc_members);
-        Q.congreso_left_gamble_can_attempt = Q.player_party == 'erc' && S('erc') > 0
+        Q.congreso_left_gamble_can_attempt = Q.player_party == 'erc' && S('erc') > 0 && !Q.congreso_coalition_psoe_cs_wtf
             && !(Q.erc_in_jxsi && Q.jxsi_in_congreso) && !(Q.erc_in_jxcat && Q.jxcat_in_congreso)
             && (Q.erc_roadmap || 0) <= terms.roadmap && (Q.party_resources || 0) >= terms.cost;
         Q.congreso_left_gamble_succeeds = Q.congreso_left_gamble_can_attempt && Q.congreso_left_offer_erc_arith
