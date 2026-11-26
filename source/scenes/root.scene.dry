@@ -122,6 +122,7 @@ on-arrival: {!
   Q.generalitat_surplus = -2.3; //percent
   Q.generalitat_surplus_change = '<img src="img/arrowup.png""> ';
   Q.public_debt = 26;
+  Q.public_debt_change = '<img src="img/arrowdown.png" style="transform: rotate(180deg);"> ';
   Q.output_gap = -6.5; // percent of potential output; closes with recovery
   // Gap by calendar month before the opening, read 12 months later by the
   // financing-system revenue channel (cat_engine.js step 3). AMECO Spain
@@ -887,6 +888,9 @@ on-arrival: {!
   Q.fla_escalated = false;
   Q.fla_severe = false;
   Q.fla_intervention_month = null;
+  Q.fla_exit_month = null;
+  Q.debt_rating = 6;
+  Q.debt_rating_announced = 6;
   Q.ecb_qe = false; // Should trigger 2015.
   Q.psc_recovery_mult = 0; //0 for navarro, 1 for iceta, can be a multiplier for other psc leaders
 

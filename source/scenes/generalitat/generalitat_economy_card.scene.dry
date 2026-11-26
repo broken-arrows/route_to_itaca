@@ -21,6 +21,7 @@ The Ministry of the Economy is one of the heavy weights in the Generalitat. It c
 - @atc2
 - @borrow
 - @repay
+- @leave_fla
 - @sell_assets
 - @prepare_budget
 - @raise_pay
@@ -301,11 +302,14 @@ The ATC has been expanded into an true state-ready agency. While it may be a bit
 @borrow
 title: Increase borrowing
 subtitle: \[ +1 budget\]
-choose-if: public_debt >= 0 and public_debt <= 79
-unavailable-subtitle: Public debt leaves no room for another borrowing operation.
+choose-if: public_debt >= 0 and public_debt <= 79 and ((fla_active and not fla_escalated) or (not fla_active and debt_rating >= 8))
+unavailable-subtitle: [? if public_debt > 79: Public debt leaves no room for another borrowing operation.?][? if public_debt <= 79 and fla_active and fla_escalated: Madrid will not authorize new borrowing under enhanced FLA supervision.?][? if public_debt <= 79 and not fla_active and debt_rating < 8: Catalan debt rating is too poor, keeping markets closed to further debt.?]
 on-arrival: {!
+    // In the FLA, a new tranche needs Madrid's authorization (refused under
+    // enhanced supervision); outside it, market access needs investment grade.
     var controlledParties = [Q.player_party].concat(Q.player_in_jxsi ? ["jxsi"] : [], Q.player_in_jxcat ? ["jxcat"] : []);
-    if (controlledParties.includes(Q.economy_minister_party) && !Q.cat_caretaker_gov && Q.public_debt >= 0 && Q.public_debt <= 79) {
+    if (controlledParties.includes(Q.economy_minister_party) && !Q.cat_caretaker_gov && Q.public_debt >= 0 && Q.public_debt <= 79 &&
+        ((Q.fla_active && !Q.fla_escalated) || (!Q.fla_active && Q.debt_rating >= 8))) {
         Q.government_budget += 1;
         Q.public_debt += 1;
     }
@@ -329,6 +333,45 @@ on-arrival: {!
 !}
 
 We have used part of our available budget to reduce the public debt burden.
+
+- @post_event
+
+@leave_fla
+title: Leave the FLA
+subtitle: Given our debt rating improvements, we can now choose to borrow on our own instead.
+view-if: fla_active and not fla_escalated and debt_rating >= 8
+on-arrival: {!
+    var controlledParties = [Q.player_party].concat(Q.player_in_jxsi ? ["jxsi"] : [], Q.player_in_jxcat ? ["jxcat"] : []);
+    if (controlledParties.includes(Q.economy_minister_party) && !Q.cat_caretaker_gov && Q.fla_active && !Q.fla_escalated && Q.debt_rating >= 8) {
+        Q.fla_active = false;
+        Q.fla_escalated = false;
+        Q.fla_severe = false;
+        Q.fla_intervention_month = null;
+        Q.fla_exit_month = Q.year * 12 + Q.month;
+        Q.fla_exit_trigger = false;
+        // Political reactions, once (keep in sync with fla_exit): a sovereignty
+        // statement for the movement; Madrid loses its lever; the left objects
+        // to paying market interest instead of services. CUP is cross-pressured.
+        var coalitionPartners = (Q.cat_coalition || []).slice();
+        for (var list of ["jxsi", "jxcat"]) {
+            if (coalitionPartners.includes(list)) {
+                for (var party of Q.parties || []) {
+                    if (Q[party + "_in_" + list]) coalitionPartners.push(party);
+                }
+            }
+        }
+        var reactions = [["erc", 2], [Q.parlament_current_ciu, 2], [Q.parlament_current_icv, -2], ["cs", -2], ["ppc", -1]];
+        if (Q.pdcat_split && Q.parlament_current_ciu != "pdcat") reactions.push(["pdcat", 2]);
+        for (var reaction of reactions) {
+            if (!controlledParties.includes(reaction[0]) && Number.isFinite(Q[reaction[0] + "_relations"]))
+                Q[reaction[0] + "_relations"] += reaction[1] * (coalitionPartners.includes(reaction[0]) ? 2 : 1);
+        }
+        Q.independence_trust += 3;
+        if (["pp", "cs"].includes(Q.spanish_pm_party)) Q.cat_spa_relations -= 1;
+    }
+!}
+
+The Generalitat has left the FLA! Debt may be slighlty more expensive outside the FLA framework, but at least it will be under our conditions.
 
 - @post_event
 

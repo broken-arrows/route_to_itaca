@@ -91,7 +91,7 @@ describe('Economy modifier scaling', () => {
     adapter.goToScene('generalitat_setpolicy');
     maturity(q, 1);
     expect(contribution(q, 'welfare_index_growth')).toBeCloseTo(0.14);
-    expect(contribution(q, 'generalitat_surplus')).toBeCloseTo(-0.03); // High taxes +0.02, pay -0.05.
+    expect(contribution(q, 'generalitat_surplus')).toBeCloseTo(-0.025, 6); // High taxes +0.02, pay -0.045 (expansion .025 + improvement .02).
     q.public_salary_level = -1;
     adapter.goToScene('generalitat_setpolicy');
     expect(q.active_mods.public_salary_cuts.def.targets.welfare_index_growth).toBe(-0.02);

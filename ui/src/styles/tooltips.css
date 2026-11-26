@@ -25,6 +25,11 @@
   object-fit: cover;
   border-radius: 4px;
 }
+.popover-img[src$="/person_icon.svg"] {
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+}
 .popover-text {
   flex: 1;
   min-width: 0;

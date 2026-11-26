@@ -1,5 +1,5 @@
 title: The Generalitat to seek FLA financing
-view-if: not fla_active and (public_debt >= 28 or generalitat_surplus <= -2) and not spa_caretaker_gov
+view-if: not fla_active and (debt_rating < 8 or generalitat_surplus <= -2) and not spa_caretaker_gov
 tags: event
 new-page: true
 role: event
@@ -9,6 +9,9 @@ on-arrival: {!
     Q.fla_escalated = false;
     Q.fla_severe = false;
     Q.fla_intervention_month = null;
+    // Going back to Madrid's fund after leaving it reads as a humiliation.
+    if (Number.isFinite(Q.fla_exit_month)) Q.independence_trust -= 3;
+    Q.fla_exit_month = null;
 !}
 
 = The Generalitat to seek FLA financing

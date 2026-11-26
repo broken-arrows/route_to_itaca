@@ -1609,6 +1609,11 @@ table {
   flex-shrink: 0;
 }
 
+.mytooltip-content img[src$="/person_icon.svg"] {
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+}
 .coalition-tooltip-content { display: block; }
 .coalition-tooltip-logos {
   display: flex;
@@ -1889,14 +1894,19 @@ p.q-band { font-style: italic; margin-bottom: 0em; }
 [data-scale="independence_movement"][data-band="high"]        { color: #866a1c; }
 [data-scale="independence_movement"][data-band="very_high"]   { color: #c04f1b; }
 
-/* public_debt_qualifier */
-[data-scale="public_debt_qualifier"][data-band="excellent"] { color: rgb(0, 61, 0); }
-[data-scale="public_debt_qualifier"][data-band="good"]      { color: rgb(61, 117, 4); }
-[data-scale="public_debt_qualifier"][data-band="fair"]      { color: rgb(114, 110, 6); }
-[data-scale="public_debt_qualifier"][data-band="mediocre"]  { color: rgb(255, 162, 0); }
-[data-scale="public_debt_qualifier"][data-band="poor"]      { color: rgb(178, 0, 0); }
-[data-scale="public_debt_qualifier"][data-band="very_poor"] { color: rgb(139, 0, 0); }
-[data-scale="public_debt_qualifier"][data-band="terrible"]  { color: rgb(75, 0, 130); }
+/* debt_rating */
+[data-scale="debt_rating"][data-band="ccc"]       { color: rgb(75, 0, 130); }
+[data-scale="debt_rating"][data-band="b_minus"]   { color: rgb(139, 0, 0); }
+[data-scale="debt_rating"][data-band="b"]         { color: rgb(178, 0, 0); }
+[data-scale="debt_rating"][data-band="b_plus"]    { color: rgb(214, 82, 0); }
+[data-scale="debt_rating"][data-band="bb_minus"]  { color: rgb(255, 162, 0); }
+[data-scale="debt_rating"][data-band="bb"]        { color: rgb(170, 135, 0); }
+[data-scale="debt_rating"][data-band="bb_plus"]   { color: rgb(114, 110, 6); }
+[data-scale="debt_rating"][data-band="bbb_minus"] { color: rgb(61, 117, 4); }
+[data-scale="debt_rating"][data-band="bbb"]       { color: rgb(40, 100, 0); }
+[data-scale="debt_rating"][data-band="bbb_plus"]  { color: rgb(20, 85, 0); }
+[data-scale="debt_rating"][data-band="a_minus"]   { color: rgb(0, 70, 0); }
+[data-scale="debt_rating"][data-band="a"]         { color: rgb(0, 61, 0); }
 
 /* politics_trust + politics_trust_sentence */
 :is([data-scale="politics_trust"], [data-scale="politics_trust_sentence"])[data-band="completely_distrustful"] { color: #8B0000; }

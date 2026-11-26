@@ -103,7 +103,7 @@ describe('qdisplay localization through the shared engine', () => {
     adapter.beginGame([1, 2, 3, 4]);
     const catalog = JSON.parse(readFileSync(join(root, 'source/locales/ca/content.json'), 'utf8'));
     const names = ['faction_strength', 'dissent', 'social_dissent', 'independence_movement', 'cat_spa_relations',
-      'relationships', 'control', 'public_debt_qualifier', 'roadmap', 'politics_trust', 'politics_trust_sentence'];
+      'relationships', 'control', 'roadmap', 'politics_trust', 'politics_trust_sentence'];
     const definitions = adapter.engine.game.qdisplays as Record<string, { content: { min?: number; max?: number }[] }>;
     const readings = names.flatMap(name => definitions[name].content.map(range => {
       const value = range.min === undefined ? range.max! - 1 : range.max === undefined ? range.min + 1 : (range.min + range.max) / 2;

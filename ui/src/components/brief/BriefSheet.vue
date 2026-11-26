@@ -338,9 +338,7 @@ defineProps<{ title: string; context: string; html: string }>();
  * shape 1), party gold `#a9821f` (§1 shape 6 / `--accent-gold`), slate
  * `#4a5b6a` (`--accent-slate`), grey `#8a8273` (§1 shape 4). The intermediate
  * rungs are a straight green->gold->red interpolation between them — the
- * design names endpoints, not seven hexes. Cross-check: §2 frame 14 says debt
- * MEDIOCRE is gold, and `mediocre` is rung 4 of 7, i.e. exactly the gold
- * anchor.
+ * design names endpoints, not seven hexes.
  *
  * NB `#b03030` is the literal tokens.css records as replaced by
  * `--paper-rule-ink` under the red-reservation rule. It is used here as the
@@ -357,15 +355,6 @@ defineProps<{ title: string; context: string; html: string }>();
 .sheet-body :deep([data-band='medium_high']) { color: #ab6725; }
 .sheet-body :deep([data-band='high']) { color: #ad4b2a; }
 .sheet-body :deep([data-band='very_high']) { color: #b03030; }
-
-/* public_debt_qualifier — same ramp, excellent (good) -> terrible (bad). */
-.sheet-body :deep([data-band='excellent']) { color: #3f8f3f; }
-.sheet-body :deep([data-band='good']) { color: #628b34; }
-.sheet-body :deep([data-band='fair']) { color: #86862a; }
-.sheet-body :deep([data-band='mediocre']) { color: #a9821f; }
-.sheet-body :deep([data-band='poor']) { color: #ab6725; }
-.sheet-body :deep([data-band='very_poor']) { color: #ad4b2a; }
-.sheet-body :deep([data-band='terrible']) { color: #b03030; }
 
 /* politics_trust — the same ramp INVERTED: distrust is the bad end. */
 .sheet-body :deep([data-band='completely_distrustful']) { color: #b03030; }

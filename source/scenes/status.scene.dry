@@ -7,6 +7,8 @@ if (Q.spain_is_republic) {
 } else {
     Q.spanish_seal_img = "img/esp_seal.svg";
 }
+Q.public_debt_dataviz = Number(Q.public_debt).toFixed(1);
+if (Q.public_debt_change === undefined) Q.public_debt_change = ''; // saves from before the arrow
 if (Q.unemployment) {
     Q.unemployment_dataviz = Q.unemployment.toFixed(1);
 } else {
@@ -55,7 +57,7 @@ Tensions: [+ cat_spa_relations : cat_spa_relations +]
 
 = Economy and Society
 
-Debt status: [+ public_debt : public_debt_qualifier +]
+Public debt: [+ public_debt_dataviz +]% of GDP [+ public_debt_change +]
 
 Unemployment: [+ unemployment_dataviz +]% [+ unemployment_change +]
 
@@ -173,6 +175,7 @@ title: International Relations
 title: Government
 on-arrival: {!
     Q.surplus_dataviz = Q.generalitat_surplus.toFixed(1)
+    Q.public_debt_dataviz = Number(Q.public_debt).toFixed(1)
     Q.gdp_growth_dataviz = Q.gdp_growth.toFixed(1)
     Q.unemployment_dataviz = Q.unemployment.toFixed(1)
     Q.coalition_dissent_dataviz = ((Q.player_party == "erc" && Q.erc_in_gob)  || (Q.player_party == "cup" && Q.cup_in_gob) || (Q.player_in_jxsi && Q.jxsi_in_gob) || (Q.player_in_jxcat && Q.jxcat_in_gob)) && Q.cat_coalition.length > 1;
@@ -210,9 +213,11 @@ Generalitat surplus: [+ surplus_dataviz +]% [+ generalitat_surplus_change +]
 
 GDP growth: [+ gdp_growth_dataviz +]% [+ gdp_growth_change +]
 
-Debt status: [+ public_debt : public_debt_qualifier +]
+Public debt: [+ public_debt_dataviz +]% of GDP [+ public_debt_change +]
 
 Financing: [? if not fla_active and not ecb_qe: None?][? if fla_active: FLA?][? if fla_active and fla_escalated and not fla_severe:  (conditional)?][? if fla_active and fla_escalated and fla_severe:  (stringent conditions)?] [? if fla_active and ecb_qe: + ?][? if ecb_qe: ECB?]
+
+Credit rating: [+ debt_rating : debt_rating +]
 
 Unemployment: [+ unemployment_dataviz +]% [+ unemployment_change +]
 

@@ -1,0 +1,14 @@
+# Generalitat credit rating, Q.debt_rating notches (8 = BBB-, investment grade)
+
+(..1) <span class="q-band" data-scale="debt_rating" data-band="ccc">CCC</span>
+(2..2) <span class="q-band" data-scale="debt_rating" data-band="b_minus">B-</span>
+(3..3) <span class="q-band" data-scale="debt_rating" data-band="b">B</span>
+(4..4) <span class="q-band" data-scale="debt_rating" data-band="b_plus">B+</span>
+(5..5) <span class="q-band" data-scale="debt_rating" data-band="bb_minus">BB-</span>
+(6..6) <span class="q-band" data-scale="debt_rating" data-band="bb">BB</span>
+(7..7) <span class="q-band" data-scale="debt_rating" data-band="bb_plus">BB+</span>
+(8..8) <span class="q-band" data-scale="debt_rating" data-band="bbb_minus">BBB-</span>
+(9..9) <span class="q-band" data-scale="debt_rating" data-band="bbb">BBB</span>
+(10..10) <span class="q-band" data-scale="debt_rating" data-band="bbb_plus">BBB+</span>
+(11..11) <span class="q-band" data-scale="debt_rating" data-band="a_minus">A-</span>
+(12..) <span class="q-band" data-scale="debt_rating" data-band="a">A</span>

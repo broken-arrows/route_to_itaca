@@ -451,6 +451,16 @@
     2019: 1.0,
   };
 
+  // Market spread over State (FLA) money after leaving the FLA, % a year, by
+  // Q.debt_rating (8 = BBB-). Catalan 3-year paper traded ~2.2-3.3 pp over
+  // Spain at BB/B+ in 2016-17 (Bloomberg); investment-grade spreads are
+  // estimates. Below 8 the market is shut and fla_return follows at once.
+  const MARKET_SPREAD_BY_RATING = { 8: 0.8, 9: 0.5, 10: 0.3, 11: 0.2, 12: 0.2 };
+  const MARKET_SPREAD_JUNK = 2.5;
+  // Share of the stock refinanced at market rates each year after leaving the
+  // FLA (Catalan market debt rolled over ~12-17 % a year in 2012-19, BdE).
+  const MARKET_REFINANCING = 0.15;
+
   // Reads an annual-average table at the current month: each year's value sits
   // at mid-year and the months in between interpolate linearly, so a rate
   // has no January step. Years before the table take its first value.
@@ -1975,10 +1985,23 @@
       100;
     const nominal_dilution =
       (-Q.public_debt * nominal_growth) / (1 + nominal_growth) / 12;
+    // Outside the FLA the maturing stock is refinanced at the market spread
+    // for the current rating; fla_return clears fla_exit_month, and with it
+    // the premium.
+    const months_out =
+      !Q.fla_active && Number.isFinite(Q.fla_exit_month)
+        ? Math.max(0, Q.year * 12 + Q.month - Q.fla_exit_month)
+        : 0;
+    const market_share = 1 - Math.pow(1 - MARKET_REFINANCING, months_out / 12);
+    const market_spread =
+      MARKET_SPREAD_BY_RATING[Q.debt_rating] ?? MARKET_SPREAD_JUNK;
     const interest_rate =
-      annualRateAt(EFFECTIVE_INTEREST_BY_YEAR, 1.0, Q.year, Q.month) / 100;
+      (annualRateAt(EFFECTIVE_INTEREST_BY_YEAR, 1.0, Q.year, Q.month) +
+        market_share * market_spread) /
+      100;
     // A new game's first tick and old saves have no bill yet: price the
     // current stock at today's rate, so the balance does not jump.
+    const prev_debt = Q.public_debt;
     const prev_bill = Number.isFinite(Q.interest_bill)
       ? Q.interest_bill
       : interest_rate * Q.public_debt;
@@ -1987,6 +2010,7 @@
       0,
       80,
     );
+    Q.public_debt_change = getArrowBadUp(prev_debt, Q.public_debt);
     // Interest is part of the total balance: charge the change in the bill.
     Q.interest_bill = interest_rate * Q.public_debt;
     Q.generalitat_surplus = clamp(

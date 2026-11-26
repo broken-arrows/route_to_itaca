@@ -6,8 +6,8 @@ import { DendryAdapter } from '../src/engine/adapter';
 const DIR = join(__dirname, '..', '..', 'source', 'qdisplays');
 const BANDED = [
   'control', 'dissent', 'social_dissent', 'independence_movement',
-  'politics_trust', 'public_debt_qualifier', 'international_opinion',
-  'cat_spa_relations', 'roadmap', 'faction_strength', 'relationships', 'politics_trust_sentence',
+  'politics_trust', 'international_opinion',
+  'cat_spa_relations', 'roadmap', 'faction_strength', 'relationships', 'politics_trust_sentence', 'debt_rating',
 ];
 
 describe('qdisplay band tokens', () => {
@@ -67,11 +67,6 @@ describe('qdisplay word-level coverage — round-trip through engine', () => {
     // This is opposite to every other scale and MUST NOT be accidentally undone.
     expect(a.qdisplay(10, 'cat_spa_relations')).toContain('very high');
     expect(a.qdisplay(90, 'cat_spa_relations')).toContain('very low');
-  });
-
-  it('public_debt_qualifier classifies low and high values correctly', () => {
-    expect(a.qdisplay(5, 'public_debt_qualifier')).toContain('excellent');
-    expect(a.qdisplay(45, 'public_debt_qualifier')).toContain('terrible');
   });
 
   it('roadmap classifies its three pathways distinctly', () => {

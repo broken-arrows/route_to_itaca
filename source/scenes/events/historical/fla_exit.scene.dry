@@ -1,18 +1,130 @@
 title: The Generalitat, to leave FLA financing scheme
-view-if: fla_active and not fla_escalated and public_debt <= 24 and generalitat_surplus >= 0
+view-if: fla_exit_trigger and fla_active and not fla_escalated and debt_rating >= 8
 tags: event
 new-page: true
 role: event
 face-image: img/events/fla_2.jpeg
 on-arrival: {!
-    Q.fla_active = false;
-    Q.fla_escalated = false;
-    Q.fla_severe = false;
-    Q.fla_intervention_month = null;
+    Q.fla_exit_trigger = false;
+    var controlledParties = [Q.player_party].concat(Q.player_in_jxsi ? ["jxsi"] : [], Q.player_in_jxcat ? ["jxcat"] : []);
+    if (!controlledParties.includes(Q.economy_minister_party) &&
+        ["ciu", "cdc", "dl", "pdcat", "jxsi", "jxcat", "junts", "erc", "cup"].includes(Q.economy_minister_party)) {
+        Q.fla_active = false;
+        Q.fla_escalated = false;
+        Q.fla_severe = false;
+        Q.fla_intervention_month = null;
+        Q.fla_exit_month = Q.year * 12 + Q.month;
+        // Political reactions, once (keep in sync with @leave and
+        // generalitat_economy_card.leave_fla): a sovereignty statement for the movement; Madrid loses its lever; the left objects
+        // to paying market interest instead of services. CUP is cross-pressured.
+        var coalitionPartners = (Q.cat_coalition || []).slice();
+        for (var list of ["jxsi", "jxcat"]) {
+            if (coalitionPartners.includes(list)) {
+                for (var party of Q.parties || []) {
+                    if (Q[party + "_in_" + list]) coalitionPartners.push(party);
+                }
+            }
+        }
+        var reactions = [["erc", 2], [Q.parlament_current_ciu, 2], [Q.parlament_current_icv, -2], ["cs", -2], ["ppc", -1]];
+        if (Q.pdcat_split && Q.parlament_current_ciu != "pdcat") reactions.push(["pdcat", 2]);
+        for (var reaction of reactions) {
+            if (!controlledParties.includes(reaction[0]) && Number.isFinite(Q[reaction[0] + "_relations"]))
+                Q[reaction[0] + "_relations"] += reaction[1] * (coalitionPartners.includes(reaction[0]) ? 2 : 1);
+        }
+        Q.independence_trust += 3;
+        if (["pp", "cs"].includes(Q.spanish_pm_party)) Q.cat_spa_relations -= 1;
+    }
 !}
 
 = The Generalitat, to leave FLA financing scheme
 
-Improved public finances seem to be bearing its fruits. With lower debt-to-GDP ratio and a positive surplus, the Generalitat is now about to leave the FLA, the Autonomic Liquidity Fund that was the main source of its debt financing until this point. Leaving it means also leaving behind imposed restrictions on government spending and an improvement of the Catalan public debt rating.
+Improved public finances seem to be bearing its fruits. With its credit rating back to "investment grade", the Generalitat is now about to leave the FLA, the Autonomic Liquidity Fund that was the main source of its debt financing until this point. Leaving it means also leaving behind imposed restrictions on government spending.
 
-- @post_event: Good news!
+[? if not fla_active: In a step towards further sovereignty, and calling it "going back to acting like any other country", [? if economy_minister_gender = "m": Conseller ?][? if economy_minister_gender = "f": Consellera ?][+ economy_minister +] has decided to take on the chance, and leave the FLA financing scheme, hopefully for good. ?]
+[? if fla_active and economy_minister_party != player_party and not (player_in_jxsi and economy_minister_party = "jxsi") and not (player_in_jxcat and economy_minister_party = "jxcat"): Despite the seemingly good news, it seems that the Generalitat will be asking to voluntarily stay within the FLA. [? if economy_minister_gender = "m": Conseller ?][? if economy_minister_gender = "f": Consellera ?][+ economy_minister +] has cited that debt rates are "just better" in the FLA than what could be achieved in the market, so no reason seems to exist to leave that benefit unused. ?]
+[? if economy_minister_party = player_party or (player_in_jxsi and economy_minister_party = "jxsi") or (player_in_jxcat and economy_minister_party = "jxcat"): Weather to leave it, hopefully for good, or stay within it now lays in our hands, as the party in control of the Economy Ministry. ?]
+
+- @leave
+- @stay
+- @left
+- @kept
+
+@leave
+title: Leave the FLA!
+subtitle: We'll happily pay market rates for debt if that means no more Madrid supervision.
+view-if: fla_active and not fla_escalated and debt_rating >= 8 and (economy_minister_party = player_party or (player_in_jxsi and economy_minister_party = "jxsi") or (player_in_jxcat and economy_minister_party = "jxcat"))
+on-arrival: {!
+    var controlledParties = [Q.player_party].concat(Q.player_in_jxsi ? ["jxsi"] : [], Q.player_in_jxcat ? ["jxcat"] : []);
+    if (controlledParties.includes(Q.economy_minister_party) && !Q.cat_caretaker_gov && Q.fla_active && !Q.fla_escalated && Q.debt_rating >= 8) {
+        Q.fla_active = false;
+        Q.fla_escalated = false;
+        Q.fla_severe = false;
+        Q.fla_intervention_month = null;
+        Q.fla_exit_month = Q.year * 12 + Q.month;
+        Q.fla_exit_trigger = false;
+        // Political reactions, once (keep in sync with the NPC exit above and generalitat_economy_card.leave_fla): a sovereignty
+        // statement for the movement; Madrid loses its lever; the left objects
+        // to paying market interest instead of services. CUP is cross-pressured.
+        var coalitionPartners = (Q.cat_coalition || []).slice();
+        for (var list of ["jxsi", "jxcat"]) {
+            if (coalitionPartners.includes(list)) {
+                for (var party of Q.parties || []) {
+                    if (Q[party + "_in_" + list]) coalitionPartners.push(party);
+                }
+            }
+        }
+        var reactions = [["erc", 2], [Q.parlament_current_ciu, 2], [Q.parlament_current_icv, -2], ["cs", -2], ["ppc", -1]];
+        if (Q.pdcat_split && Q.parlament_current_ciu != "pdcat") reactions.push(["pdcat", 2]);
+        for (var reaction of reactions) {
+            if (!controlledParties.includes(reaction[0]) && Number.isFinite(Q[reaction[0] + "_relations"]))
+                Q[reaction[0] + "_relations"] += reaction[1] * (coalitionPartners.includes(reaction[0]) ? 2 : 1);
+        }
+        Q.independence_trust += 3;
+        if (["pp", "cs"].includes(Q.spanish_pm_party)) Q.cat_spa_relations -= 1;
+    }
+!}
+
+We've left the FLA! [? if economy_minister_gender = "m": Conseller ?][? if economy_minister_gender = "f": Consellera ?][+ economy_minister +] is calling it "going back to acting like any other country". A clear step towards true sovereignty!
+
+- @post_event
+
+@stay
+title: Maybe we stay in the FLA for now
+subtitle: The FLA's debt rates are quite good after all.
+view-if: fla_active and (economy_minister_party = player_party or (player_in_jxsi and economy_minister_party = "jxsi") or (player_in_jxcat and economy_minister_party = "jxcat"))
+on-arrival: {!
+    // Staying is the status quo: half the exit reactions with the opposite sign,
+    // Madrid unchanged (see the exit block above). Partners react double.
+    var controlledParties = [Q.player_party].concat(Q.player_in_jxsi ? ["jxsi"] : [], Q.player_in_jxcat ? ["jxcat"] : []);
+    if (controlledParties.includes(Q.economy_minister_party) && Q.fla_active) {
+        var coalitionPartners = (Q.cat_coalition || []).slice();
+        for (var list of ["jxsi", "jxcat"]) {
+            if (coalitionPartners.includes(list)) {
+                for (var party of Q.parties || []) {
+                    if (Q[party + "_in_" + list]) coalitionPartners.push(party);
+                }
+            }
+        }
+        var reactions = [["erc", -1], [Q.parlament_current_ciu, -1], [Q.parlament_current_icv, 1], ["cs", 1]];
+        if (Q.pdcat_split && Q.parlament_current_ciu != "pdcat") reactions.push(["pdcat", -1]);
+        for (var reaction of reactions) {
+            if (!controlledParties.includes(reaction[0]) && Number.isFinite(Q[reaction[0] + "_relations"]))
+                Q[reaction[0] + "_relations"] += reaction[1] * (coalitionPartners.includes(reaction[0]) ? 2 : 1);
+        }
+        Q.independence_trust -= 1;
+    }
+!}
+
+Quite unexpectedly, it seems that the Generalitat will stay in the FLA for now. While we can choose to leave the financing scheme at any point through the Economy Ministry, many have taken this as quite a disappointing move. Let's hope this was worth it.
+
+- @post_event
+
+@left
+title: Good news!
+view-if: not fla_active
+go-to: post_event
+
+@kept
+title: Disappointing...
+view-if: fla_active and economy_minister_party != player_party and not (player_in_jxsi and economy_minister_party = "jxsi") and not (player_in_jxcat and economy_minister_party = "jxcat")
+go-to: post_event

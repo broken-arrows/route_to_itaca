@@ -1230,6 +1230,30 @@ if (Q.year * 12 + Q.month != calendarMonthBefore) {
             Q[scandalKey] = Math.max(0, Math.min(100, (Number(Q[scandalKey]) || 0) + 3 + 3 * G.random(Q)));
         }
     }
+    // Credit rating review, April and October: one notch at most toward a target
+    // set by debt, balance, FLA supervision and relations with Madrid, capped at
+    // Spain's rating: a common-regime region depends on State transfers (S&P:
+    // BBB- Oct 2012, BBB May 2014, BBB+ Oct 2015, A- Mar 2018, A Sep 2019). Scale 1 CCC .. 8 BBB- (investment grade) .. 12 A.
+    // Weights fitted offline on the IRL-like and random-play runs (see
+    // docs/design/debt_rating_2026_11_26.md): the IRL path stays junk.
+    // TBD: consider relations with other countries (international_*_opinion) once the foreign ministry gives them an economic meaning.
+    if (!Number.isFinite(Q.debt_rating)) Q.debt_rating = 6;
+    if (!Number.isFinite(Q.debt_rating_announced)) Q.debt_rating_announced = Q.debt_rating;
+    if (Q.month == 4 || Q.month == 10) {
+        var spainRating = 8;
+        for (var step of [[2012 * 12 + 10, 8], [2014 * 12 + 5, 9], [2015 * 12 + 10, 10], [2018 * 12 + 3, 11], [2019 * 12 + 9, 12]]) {
+            if (Q.year * 12 + Q.month >= step[0]) spainRating = step[1];
+        }
+        var ratingScore = 7 + 0.2 * (30 - Q.public_debt) + Q.generalitat_surplus +
+            0.03 * (Q.cat_spa_relations - 38) - (Q.fla_severe ? 2 : Q.fla_escalated ? 1 : 0);
+        var ratingTarget = Math.max(1, Math.min(spainRating, Math.round(ratingScore)));
+        var ratingBefore = Q.debt_rating;
+        Q.debt_rating += Math.sign(ratingTarget - Q.debt_rating);
+        // Regaining investment grade puts leaving the FLA on the table once
+        // (fla_exit decides); afterwards the Economy card keeps the option open.
+        Q.fla_exit_trigger = ratingBefore < 8 && Q.debt_rating >= 8 &&
+            Q.fla_active && !Q.fla_escalated && !Q.cat_caretaker_gov;
+    }
 }
 
 if (!Q.hidden_right_consolidation && (Q.year == 2019 && Q.month == 10)) {
@@ -1437,6 +1461,17 @@ on-departure: {!
             if (Q.historical_event) warnings.unshift(G.getText(Q, 'historical_event'));
             G.setText(Q, 'historical_event', G.joinText(warnings, ' '));
         }
+    }
+    // Rating news from the April/October review, delivered with the main page.
+    if (!Q.has_event && !Q.has_election && Number.isFinite(Q.debt_rating) && Q.debt_rating !== Q.debt_rating_announced) {
+        var ratingLabel = ["CCC", "B-", "B", "B+", "BB-", "BB", "BB+", "BBB-", "BBB", "BBB+", "A-", "A"][Q.debt_rating - 1];
+        var ratingNews = [];
+        if (Q.historical_event) ratingNews.push(G.getText(Q, 'historical_event'));
+        ratingNews.push(Q.debt_rating > Q.debt_rating_announced
+            ? G.text("Rating agencies have upgraded the Generalitat's credit rating to {rating}.", {rating: ratingLabel})
+            : G.text("Rating agencies have downgraded the Generalitat's credit rating to {rating}.", {rating: ratingLabel}));
+        G.setText(Q, 'historical_event', G.joinText(ratingNews, ' '));
+        Q.debt_rating_announced = Q.debt_rating;
     }
     G.copyText(Q, "last_historical_event", "historical_event");
 
