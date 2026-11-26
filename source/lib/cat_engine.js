@@ -1792,8 +1792,19 @@
   const PP_CORRUPTION_TO_PSOE = { from: 52, span: 10, max: 0.4 };
 
   function monthPasses(Q) {
+    // In Rubicon this tick runs weekly (post_event): politics moves every tick
+    // (4x its monthly pace, by design), the economy once per calendar month, on
+    // the month's first tick. The economy is the law lifecycle (ages, ramps,
+    // finite fiscal settlement, sunsets), GDP, unemployment, balance and debt,
+    // welfare and the derived Spanish macro. The month's first tick is the one
+    // that finds no output-gap entry for the month yet (step 3 writes it).
+    const runEconomy =
+      !Q.rubicon ||
+      !Number.isFinite(
+        Q.output_gap_history?.[Q.year + "-" + String(Q.month).padStart(2, "0")],
+      );
     // Advance policy-modifier lifecycle BEFORE any formula reads mod(Q, ...).
-    advanceMods(Q);
+    if (runEconomy) advanceMods(Q);
 
     const PROVINCES = Q.parlament_constituencies;
     const DEMOS = Q.parlament_demographics;
@@ -1854,10 +1865,12 @@
       qe_strip +
       law_mod_gdp;
     const ar = gen_key === "ART155" ? 0.6 : 0.72;
-    Q.gdp_growth =
-      ar * Q.gdp_growth + (1 - ar) * gdp_target + gaussianRandom(Q, 0, 0.28);
-    Q.gdp_growth = clamp(Q.gdp_growth, -9, 7);
-    Q.gdp_growth_change = getArrowGoodUp(prev_gdp, Q.gdp_growth);
+    if (runEconomy) {
+      Q.gdp_growth =
+        ar * Q.gdp_growth + (1 - ar) * gdp_target + gaussianRandom(Q, 0, 0.28);
+      Q.gdp_growth = clamp(Q.gdp_growth, -9, 7);
+      Q.gdp_growth_change = getArrowGoodUp(prev_gdp, Q.gdp_growth);
+    }
 
     // 2. UNEMPLOYMENT
     const gdp_m = Q.gdp_growth / 12;
@@ -1875,9 +1888,15 @@
     const law_unemp_effect =
       law_mod_unemp > 0 ? law_mod_unemp * policy_recovery_scale : law_mod_unemp;
     const u_delta = unemploymentFromGrowth(gdp_m, recover) - law_unemp_effect;
-    Q.unemployment = clamp(Q.unemployment + u_delta, 0, 36);
-    Q.unemployment_change = getArrowBadUp(prev_unemployment, Q.unemployment);
-    updateParlamentDemographicPopulations(Q, prev_unemployment, Q.unemployment);
+    if (runEconomy) {
+      Q.unemployment = clamp(Q.unemployment + u_delta, 0, 36);
+      Q.unemployment_change = getArrowBadUp(prev_unemployment, Q.unemployment);
+      updateParlamentDemographicPopulations(
+        Q,
+        prev_unemployment,
+        Q.unemployment,
+      );
+    }
 
     // 3. SURPLUS & DEBT
     // generalitat_surplus is the TOTAL balance (interest included), the figure
@@ -1913,130 +1932,135 @@
     // - financing-system revenue (IRPF/IVA/excise shares) is paid as advances
     //   set from the State's forecast, settled in July of t+2, so it follows
     //   the gap 12 calendar months later (FIN .1).
-    // The gap history is kept per calendar month ("YYYY-MM"; 14 entries), so in
-    // Rubicon, where this tick runs weekly, later ticks of a month replace the
-    // month's step: the gap moves once per calendar month and the lag stays
-    // 12 calendar months.
-    const CYCLE_OWN_ELASTICITY = 0.1; // balance per point of the current gap
-    const CYCLE_FIN_ELASTICITY = 0.1; // balance per point of the gap 12 months earlier
-    const POTENTIAL_GROWTH = 1.5; // annual %, game-level trend
-    const GAP_PULL = 0.01; // share of the gap closed each calendar month
-    // Old saves have no gap: start it at zero, so the balance does not jump.
-    const prev_gap = Number.isFinite(Q.output_gap) ? Q.output_gap : 0;
-    const month_index = Q.year * 12 + Q.month - 1;
-    const monthKey = (i) =>
-      Math.floor(i / 12) + "-" + String((i % 12) + 1).padStart(2, "0");
-    const gap_history =
-      Q.output_gap_history && typeof Q.output_gap_history === "object"
-        ? Q.output_gap_history
-        : {};
-    // Old saves (and any missing month) hold the current gap, so neither
-    // channel jumps; a new game brings its pre-game path from root.start_menu.
-    for (let i = month_index - 13; i < month_index; i++) {
-      if (!Number.isFinite(gap_history[monthKey(i)])) {
-        gap_history[monthKey(i)] = prev_gap;
+    // The gap history is kept per calendar month ("YYYY-MM"; 14 entries). The
+    // economy runs once per calendar month in Rubicon (see runEconomy); any
+    // other repeated tick in a month replaces the month's step, so the gap
+    // still moves once per calendar month and the lag stays 12 calendar months.
+    if (runEconomy) {
+      const CYCLE_OWN_ELASTICITY = 0.1; // balance per point of the current gap
+      const CYCLE_FIN_ELASTICITY = 0.1; // balance per point of the gap 12 months earlier
+      const POTENTIAL_GROWTH = 1.5; // annual %, game-level trend
+      const GAP_PULL = 0.01; // share of the gap closed each calendar month
+      // Old saves have no gap: start it at zero, so the balance does not jump.
+      const prev_gap = Number.isFinite(Q.output_gap) ? Q.output_gap : 0;
+      const month_index = Q.year * 12 + Q.month - 1;
+      const monthKey = (i) =>
+        Math.floor(i / 12) + "-" + String((i % 12) + 1).padStart(2, "0");
+      const gap_history =
+        Q.output_gap_history && typeof Q.output_gap_history === "object"
+          ? Q.output_gap_history
+          : {};
+      // Old saves (and any missing month) hold the current gap, so neither
+      // channel jumps; a new game brings its pre-game path from root.start_menu.
+      for (let i = month_index - 13; i < month_index; i++) {
+        if (!Number.isFinite(gap_history[monthKey(i)])) {
+          gap_history[monthKey(i)] = prev_gap;
+        }
       }
-    }
-    const this_month = monthKey(month_index);
-    const same_month = Number.isFinite(gap_history[this_month]);
-    // A later tick in the same month replaces the previous tick's step
-    // (pull and growth made with prev_gdp) instead of adding another, so the
-    // gap is pulled once per calendar month; scene-made shifts of the gap are
-    // kept.
-    const gap_base = same_month
-      ? (prev_gap - (prev_gdp - POTENTIAL_GROWTH) / 12) / (1 - GAP_PULL)
-      : prev_gap;
-    Q.output_gap =
-      gap_base * (1 - GAP_PULL) + (Q.gdp_growth - POTENTIAL_GROWTH) / 12;
-    gap_history[this_month] = Q.output_gap;
-    const lagged_gap = gap_history[monthKey(month_index - 12)];
-    const prev_lagged_gap = same_month
-      ? lagged_gap
-      : gap_history[monthKey(month_index - 13)];
-    const oldest_month = monthKey(month_index - 13);
-    for (const key of Object.keys(gap_history)) {
-      if (key < oldest_month || key > this_month) delete gap_history[key];
-    }
-    Q.output_gap_history = gap_history;
-    const cyclical_change =
-      CYCLE_OWN_ELASTICITY * (Q.output_gap - prev_gap) +
-      CYCLE_FIN_ELASTICITY * (lagged_gap - prev_lagged_gap);
+      const this_month = monthKey(month_index);
+      const same_month = Number.isFinite(gap_history[this_month]);
+      // A later tick in the same month replaces the previous tick's step
+      // (pull and growth made with prev_gdp) instead of adding another, so the
+      // gap is pulled once per calendar month; scene-made shifts of the gap are
+      // kept.
+      const gap_base = same_month
+        ? (prev_gap - (prev_gdp - POTENTIAL_GROWTH) / 12) / (1 - GAP_PULL)
+        : prev_gap;
+      Q.output_gap =
+        gap_base * (1 - GAP_PULL) + (Q.gdp_growth - POTENTIAL_GROWTH) / 12;
+      gap_history[this_month] = Q.output_gap;
+      const lagged_gap = gap_history[monthKey(month_index - 12)];
+      const prev_lagged_gap = same_month
+        ? lagged_gap
+        : gap_history[monthKey(month_index - 13)];
+      const oldest_month = monthKey(month_index - 13);
+      for (const key of Object.keys(gap_history)) {
+        if (key < oldest_month || key > this_month) delete gap_history[key];
+      }
+      Q.output_gap_history = gap_history;
+      const cyclical_change =
+        CYCLE_OWN_ELASTICITY * (Q.output_gap - prev_gap) +
+        CYCLE_FIN_ELASTICITY * (lagged_gap - prev_lagged_gap);
 
-    const law_mod_surplus = mod(Q, "generalitat_surplus"); // <-- policy hook
-    Q.generalitat_surplus = clamp(
-      Q.generalitat_surplus +
-        cyclical_change +
-        law_mod_surplus +
-        gaussianRandom(Q, 0, 0.05),
-      -5,
-      2,
-    );
-    applyFiscalAdjustments(Q);
+      const law_mod_surplus = mod(Q, "generalitat_surplus"); // <-- policy hook
+      Q.generalitat_surplus = clamp(
+        Q.generalitat_surplus +
+          cyclical_change +
+          law_mod_surplus +
+          gaussianRandom(Q, 0, 0.05),
+        -5,
+        2,
+      );
+      applyFiscalAdjustments(Q);
 
-    // Difficulty changes deficit financing pressure, independent of the player
-    // party's cabinet role. Surplus repayments retain their full value.
-    const debtDifficulty = clamp(Number(Q.difficulty) || 0, -1, 1);
-    const deficit_flow =
-      -(Q.generalitat_surplus / 12) *
-      (Q.generalitat_surplus < 0 ? 1 + 0.2 * debtDifficulty : 1);
-    const nominal_growth =
-      (Q.gdp_growth +
-        annualRateAt(GDP_DEFLATOR_BY_YEAR, 1.5, Q.year, Q.month)) /
-      100;
-    const nominal_dilution =
-      (-Q.public_debt * nominal_growth) / (1 + nominal_growth) / 12;
-    // Outside the FLA the maturing stock is refinanced at the market spread
-    // for the current rating; fla_return clears fla_exit_month, and with it
-    // the premium.
-    const months_out =
-      !Q.fla_active && Number.isFinite(Q.fla_exit_month)
-        ? Math.max(0, Q.year * 12 + Q.month - Q.fla_exit_month)
-        : 0;
-    const market_share = 1 - Math.pow(1 - MARKET_REFINANCING, months_out / 12);
-    const market_spread =
-      MARKET_SPREAD_BY_RATING[Q.debt_rating] ?? MARKET_SPREAD_JUNK;
-    const interest_rate =
-      (annualRateAt(EFFECTIVE_INTEREST_BY_YEAR, 1.0, Q.year, Q.month) +
-        market_share * market_spread) /
-      100;
-    // A new game's first tick and old saves have no bill yet: price the
-    // current stock at today's rate, so the balance does not jump.
-    const prev_debt = Q.public_debt;
-    const prev_bill = Number.isFinite(Q.interest_bill)
-      ? Q.interest_bill
-      : interest_rate * Q.public_debt;
-    Q.public_debt = clamp(
-      Q.public_debt + deficit_flow + nominal_dilution,
-      0,
-      80,
-    );
-    Q.public_debt_change = getArrowBadUp(prev_debt, Q.public_debt);
-    // Interest is part of the total balance: charge the change in the bill.
-    Q.interest_bill = interest_rate * Q.public_debt;
-    Q.generalitat_surplus = clamp(
-      Q.generalitat_surplus - (Q.interest_bill - prev_bill),
-      -5,
-      2,
-    );
-    Q.generalitat_surplus_change = getArrowGoodUp(
-      prev_surplus,
-      Q.generalitat_surplus,
-    );
+      // Difficulty changes deficit financing pressure, independent of the player
+      // party's cabinet role. Surplus repayments retain their full value.
+      const debtDifficulty = clamp(Number(Q.difficulty) || 0, -1, 1);
+      const deficit_flow =
+        -(Q.generalitat_surplus / 12) *
+        (Q.generalitat_surplus < 0 ? 1 + 0.2 * debtDifficulty : 1);
+      const nominal_growth =
+        (Q.gdp_growth +
+          annualRateAt(GDP_DEFLATOR_BY_YEAR, 1.5, Q.year, Q.month)) /
+        100;
+      const nominal_dilution =
+        (-Q.public_debt * nominal_growth) / (1 + nominal_growth) / 12;
+      // Outside the FLA the maturing stock is refinanced at the market spread
+      // for the current rating; fla_return clears fla_exit_month, and with it
+      // the premium.
+      const months_out =
+        !Q.fla_active && Number.isFinite(Q.fla_exit_month)
+          ? Math.max(0, Q.year * 12 + Q.month - Q.fla_exit_month)
+          : 0;
+      const market_share =
+        1 - Math.pow(1 - MARKET_REFINANCING, months_out / 12);
+      const market_spread =
+        MARKET_SPREAD_BY_RATING[Q.debt_rating] ?? MARKET_SPREAD_JUNK;
+      const interest_rate =
+        (annualRateAt(EFFECTIVE_INTEREST_BY_YEAR, 1.0, Q.year, Q.month) +
+          market_share * market_spread) /
+        100;
+      // A new game's first tick and old saves have no bill yet: price the
+      // current stock at today's rate, so the balance does not jump.
+      const prev_debt = Q.public_debt;
+      const prev_bill = Number.isFinite(Q.interest_bill)
+        ? Q.interest_bill
+        : interest_rate * Q.public_debt;
+      Q.public_debt = clamp(
+        Q.public_debt + deficit_flow + nominal_dilution,
+        0,
+        80,
+      );
+      Q.public_debt_change = getArrowBadUp(prev_debt, Q.public_debt);
+      // Interest is part of the total balance: charge the change in the bill.
+      Q.interest_bill = interest_rate * Q.public_debt;
+      Q.generalitat_surplus = clamp(
+        Q.generalitat_surplus - (Q.interest_bill - prev_bill),
+        -5,
+        2,
+      );
+      Q.generalitat_surplus_change = getArrowGoodUp(
+        prev_surplus,
+        Q.generalitat_surplus,
+      );
+    }
 
     // 4. WELFARE
     const spending_pressure = Q.WELFARE_SPENDING_BY_GEN[gen_key] || 0;
     const gdp_welfare_boost = gdp_m * 0.1;
     const law_mod_welfare_growth = mod(Q, "welfare_index_growth"); // <-- policy hook
-    let welfare_delta =
-      spending_pressure +
-      gdp_welfare_boost +
-      law_mod_welfare_growth +
-      gaussianRandom(Q, 0, 0.2);
-    welfare_delta =
-      welfare_delta > 0
-        ? Math.min(welfare_delta, 0.8)
-        : Math.max(welfare_delta, -1.2);
-    Q.welfare_index = clamp(Q.welfare_index + welfare_delta, 20, 100);
+    if (runEconomy) {
+      let welfare_delta =
+        spending_pressure +
+        gdp_welfare_boost +
+        law_mod_welfare_growth +
+        gaussianRandom(Q, 0, 0.2);
+      welfare_delta =
+        welfare_delta > 0
+          ? Math.min(welfare_delta, 0.8)
+          : Math.max(welfare_delta, -1.2);
+      Q.welfare_index = clamp(Q.welfare_index + welfare_delta, 20, 100);
+    }
 
     // 5. CAT-SPA RELATIONS
     const CAT_SPA_POST155_FLOOR = 18.0;
@@ -2161,34 +2185,40 @@
       welfare: Q.spa_welfare_offset || 0,
       dissent: Q.spa_dissent_offset || 0,
     };
-    Q.spa_gdp_offset =
-      spa_before.gdp +
-      (1 - ar) * (-0.8 * (gen_mod_gdp + law_mod_gdp) - spa_before.gdp);
-    const gen_unemp_mod = Q.GEN_UNEMP_MOD[gen_key] || 1.0;
-    const spa_recover =
-      (recover / gen_unemp_mod) * (1 + 0.2 * (gen_unemp_mod - 1));
-    const spa_u_delta =
-      unemploymentFromGrowth(
-        (Q.gdp_growth + Q.spa_gdp_offset) / 12,
-        spa_recover,
-      ) -
-      0.2 * law_unemp_effect;
-    Q.spa_unemp_offset =
-      clamp(Q.unemployment + spa_before.unemp + spa_u_delta - u_delta, 0, 36) -
-      Q.unemployment;
-    const madrid_welfare =
-      gob_key === "PP_min" && Q.pp_congreso_s >= Q.congreso_s_majority
-        ? SPA_WELFARE_BY_GOB.PP_abs
-        : SPA_WELFARE_BY_GOB[gob_key] || 0;
-    Q.spa_welfare_offset =
-      clamp(
-        Q.welfare_index +
-          spa_before.welfare -
-          0.8 * (spending_pressure + law_mod_welfare_growth) +
-          madrid_welfare,
-        20,
-        100,
-      ) - Q.welfare_index;
+    // The economic offsets move with the economy; the dissent offset weekly.
+    if (runEconomy) {
+      Q.spa_gdp_offset =
+        spa_before.gdp +
+        (1 - ar) * (-0.8 * (gen_mod_gdp + law_mod_gdp) - spa_before.gdp);
+      const gen_unemp_mod = Q.GEN_UNEMP_MOD[gen_key] || 1.0;
+      const spa_recover =
+        (recover / gen_unemp_mod) * (1 + 0.2 * (gen_unemp_mod - 1));
+      const spa_u_delta =
+        unemploymentFromGrowth(
+          (Q.gdp_growth + Q.spa_gdp_offset) / 12,
+          spa_recover,
+        ) -
+        0.2 * law_unemp_effect;
+      Q.spa_unemp_offset =
+        clamp(
+          Q.unemployment + spa_before.unemp + spa_u_delta - u_delta,
+          0,
+          36,
+        ) - Q.unemployment;
+      const madrid_welfare =
+        gob_key === "PP_min" && Q.pp_congreso_s >= Q.congreso_s_majority
+          ? SPA_WELFARE_BY_GOB.PP_abs
+          : SPA_WELFARE_BY_GOB[gob_key] || 0;
+      Q.spa_welfare_offset =
+        clamp(
+          Q.welfare_index +
+            spa_before.welfare -
+            0.8 * (spending_pressure + law_mod_welfare_growth) +
+            madrid_welfare,
+          20,
+          100,
+        ) - Q.welfare_index;
+    }
     // Spain's structural unemployment gap stays out of the dissent target.
     const spa_dissent_target =
       -0.8 * (gen_mod_diss + law_mod_dissent_eq) +
