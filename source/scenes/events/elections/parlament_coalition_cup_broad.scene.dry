@@ -84,7 +84,7 @@ on-arrival: {!
         Q.speaker = Q.year < 2016 ? "Anna Simó" : "Roger Torrent";
         Q.speaker_gender = Q.year < 2016 ? "f" : "m";
     } else if (Q.speaker_party == "psc") {
-        Q.speaker = "Xabier Sabaté";
+        Q.speaker = "Xavier Sabaté";
         Q.speaker_gender = "m";
     } else if (Q.speaker_party == "cup") {
         Q.speaker = Q.year < 2017 ? "Julià de Jòdar" : "Vidal Aragonés";

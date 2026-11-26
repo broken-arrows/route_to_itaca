@@ -644,6 +644,9 @@ blockquote + blockquote.attribution {
 #qualities h1 + p:first-line {
   font-weight: normal;
 }
+#qualities .ministry-details {
+  flex-grow: 1;
+}
 
 /* tabs */
 .tab_container {

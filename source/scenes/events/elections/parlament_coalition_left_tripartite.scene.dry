@@ -58,7 +58,7 @@ go-to: post_speaker
 @psc_speaker
 on-arrival: {!
     Q.speaker_party = "psc";
-    Q.speaker = "Xabier Sabaté";
+    Q.speaker = "Xavier Sabaté";
     Q.speaker_gender = "m";
 !}
 go-to: post_speaker
@@ -121,7 +121,7 @@ on-arrival: {!
         }
     } else {
         Q.speaker_party = "psc";
-        Q.speaker = "Xabier Sabaté";
+        Q.speaker = "Xavier Sabaté";
         Q.speaker_gender = "m";
     }
 

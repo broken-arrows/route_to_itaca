@@ -24,7 +24,7 @@ on-arrival: {!
 
 = The Barons revolt!
 
-It's no secret that the Barons of the PSOE have now been long time dissatisfied with the leadership of Pedro Sánchez. Now, with an impossible arithmetic in the Congreso and with the open support of former Presidente Felipe González, they have gathered unprecedented momentum within the party. It seems that the only card that Pero Sánchez can try to play before being ousted as Secretary-General is to call for a primary election before that, where he could potentially re-validate his leadership. Yet it does not seem likely to happen unless his now-limited regional allies can come together in time.
+It's no secret that the Barons of the PSOE have now been long time dissatisfied with the leadership of Pedro Sánchez. Now, with an impossible arithmetic in the Congreso and with the open support of former Presidente Felipe González, they have gathered unprecedented momentum within the party. It seems that the only card that Pedro Sánchez can try to play before being ousted as Secretary-General is to call for a primary election before that, where he could potentially re-validate his leadership. Yet it does not seem likely to happen unless his now-limited regional allies can come together in time.
 
 - @happens
 - @holdout
@@ -48,7 +48,7 @@ In what can only be categorized as an internal coup, the Barons of the PSOE have
 - @congreso_coalition: So what's the PSOE going to do?
 
 @holdout
-title: Can we give any sort of support for Perdo Sánchez to hold on?
+title: Can we give any sort of support for Pedro Sánchez to hold on?
 view-if: {! return Q.player_party == "erc" && !this.state.visits['psoe_primaries_2017']; !}
 choose-if: psoe_holdout_possible
 subtitle: The PSC would need some extra help if that strategy is to have any chance of working out, both from us and from other leftist parties willing to lend a hand. \[-2 resources\]

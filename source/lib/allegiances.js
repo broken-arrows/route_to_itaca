@@ -34,21 +34,41 @@
       ];
     }
     var list = [{ colour: "erc", label: "ERC" }];
-    if (Q.jxsi_formed && Q.erc_in_jxsi) list.push({ colour: "jxsi", label: "JxSí" });
-    if (Q.jxcat_formed && Q.erc_in_jxcat) list.push({ colour: "jxcat", label: "JxCat" });
+    if (Q.jxsi_formed && Q.erc_in_jxsi)
+      list.push({ colour: "jxsi", label: "JxSí" });
+    if (Q.jxcat_formed && Q.erc_in_jxcat)
+      list.push({ colour: "jxcat", label: "JxCat" });
     return list;
   }
 
   var allegiances = {
-    alfred_bosch: function (Q) { return ercMember(Q, "alfred_bosch"); },
-    carles_mundo: function (Q) { return ercMember(Q, "carles_mundo"); },
-    dolors_bassa: function (Q) { return ercMember(Q, "dolors_bassa"); },
-    joan_tarda: function (Q) { return ercMember(Q, "joan_tarda"); },
-    marta_rovira: function (Q) { return ercMember(Q, "marta_rovira"); },
-    pere_aragones: function (Q) { return ercMember(Q, "pere_aragones"); },
-    roger_torrent: function (Q) { return ercMember(Q, "roger_torrent"); },
-    sergi_sabria: function (Q) { return ercMember(Q, "sergi_sabria"); },
-    teresa_jorda: function (Q) { return ercMember(Q, "teresa_jorda"); },
+    alfred_bosch: function (Q) {
+      return ercMember(Q, "alfred_bosch");
+    },
+    carles_mundo: function (Q) {
+      return ercMember(Q, "carles_mundo");
+    },
+    dolors_bassa: function (Q) {
+      return ercMember(Q, "dolors_bassa");
+    },
+    joan_tarda: function (Q) {
+      return ercMember(Q, "joan_tarda");
+    },
+    marta_rovira: function (Q) {
+      return ercMember(Q, "marta_rovira");
+    },
+    pere_aragones: function (Q) {
+      return ercMember(Q, "pere_aragones");
+    },
+    roger_torrent: function (Q) {
+      return ercMember(Q, "roger_torrent");
+    },
+    sergi_sabria: function (Q) {
+      return ercMember(Q, "sergi_sabria");
+    },
+    teresa_jorda: function (Q) {
+      return ercMember(Q, "teresa_jorda");
+    },
     elisenda_paluzie: function (Q) {
       var list = [{ colour: "#010202", label: "ANC" }];
       if (Q.elisenda_paluzie_advisor && !Q.elisenda_paluzie_departed) {
@@ -59,12 +79,15 @@
       return list;
     },
     joan_josep_nuet: function (Q) {
-      var joined = Q.joan_josep_nuet_advisor_available || Q.joan_josep_nuet_advisor;
+      var joined =
+        Q.joan_josep_nuet_advisor_available || Q.joan_josep_nuet_advisor;
       var list = [{ colour: "icv", label: "ICV-EUiA" }];
       if (Q.csqp_formed) list.push({ colour: "csqp", label: "CSQP" });
       if (Q.cecp_formed) list.push({ colour: "cecp", label: "CECP" });
       if (joined) {
-        list.forEach(function (entry) { entry.note = "former"; });
+        list.forEach(function (entry) {
+          entry.note = "former";
+        });
         return list.concat(ercMember(Q, "joan_josep_nuet"));
       }
       return list;
@@ -207,8 +230,14 @@
     benet_salellas: function (Q) {
       return [{ colour: "#b8a12b", label: "CUP" }];
     },
-    dolors_sabater: function (Q) {
+    gabriela_serra: function () {
       return [{ colour: "#b8a12b", label: "CUP" }];
+    },
+    dolors_sabater: function (Q) {
+      var list = [{ colour: "#b8a12b", label: "CUP" }];
+      if (Q.year >= 2015)
+        list.push({ colour: "#b8a12b", label: "Guanyem Badalona en Comú" });
+      return list;
     },
     david_fern_ndez: function (Q) {
       return [{ colour: "#b8a12b", label: "CUP" }];
@@ -266,6 +295,15 @@
       return [
         { colour: "#c11d4e", label: "Poble Lliure" },
         { colour: "#b8a12b", label: "CUP" },
+      ];
+    },
+    ines_arrimadas: function () {
+      return [{ colour: "cs", label: "Cs" }];
+    },
+    xavier_garcia_albiol: function () {
+      return [
+        { colour: "pp", label: "PP" },
+        { colour: "ppc", label: "PPC" },
       ];
     },
     albert_rivera: function (Q) {
@@ -601,6 +639,478 @@
       return [{ colour: "cecp", label: "CECP" }];
     },
   };
+
+  // People who share a party or electoral list can share its state-dependent history.
+  function registerPeople(ids, history) {
+    for (var id of ids) allegiances[id] = history;
+  }
+
+  function fixedAffiliation(colour, label) {
+    return function () {
+      return [{ colour: colour, label: label }];
+    };
+  }
+
+  function ciuHistory(Q, constituent) {
+    var federation = { colour: "ciu", label: "CiU" };
+
+    if (Q.unio_split) federation.note = "former";
+    return [constituent, federation];
+  }
+
+  registerPeople(["joana_ortega", "meritxell_ruiz"], function (Q) {
+    return ciuHistory(Q, { colour: "unio", label: "UDC" });
+  });
+
+  registerPeople(["ramon_espadaler"], function (Q) {
+    var list = ciuHistory(Q, { colour: "unio", label: "UDC" });
+    if (Q.unio_split && Q.year >= 2017) list[0].note = "former";
+    if (Q.unio_split && Q.year >= 2017)
+      list.push({ colour: "unio", label: "Units per Avançar" });
+    return list;
+  });
+
+  registerPeople(["nuria_de_gispert"], function (Q) {
+    var list = ciuHistory(Q, { colour: "unio", label: "UDC" });
+    if (Q.unio_split) list[0].note = "former";
+    if (Q.unio_split) list.push({ colour: "unio", label: "Demòcrates" });
+    return list;
+  });
+
+  registerPeople(
+    ["andreu_mas_colell", "felip_puig", "lluis_miquel_recoder"],
+    function (Q) {
+      return ciuHistory(Q, { colour: "cdc", label: "CDC" });
+    },
+  );
+
+  registerPeople(
+    [
+      "marta_pascal",
+      "irene_rigau",
+      "jordi_baiget",
+      "meritxell_borras",
+      "santi_vila",
+      "lluis_corominas",
+    ],
+    function (Q) {
+      var list = ciuHistory(Q, { colour: "cdc", label: "CDC" });
+      if (Q.pdcat_formed) list.push({ colour: "pdcat", label: "PDeCAT" });
+      return list;
+    },
+  );
+
+  registerPeople(
+    [
+      "jordi_turull",
+      "miquel_buch",
+      "josep_rull",
+      "damia_calvet",
+      "albert_batet",
+    ],
+    function (Q) {
+      var list = ciuHistory(Q, { colour: "cdc", label: "CDC" });
+      if (Q.pdcat_formed) list.push({ colour: "pdcat", label: "PDeCAT" });
+      if (
+        Q.jxsi_formed &&
+        (Q.ciu_in_jxsi || Q.cdc_in_jxsi || Q.dl_in_jxsi || Q.pdcat_in_jxsi)
+      )
+        list.push({ colour: "jxsi", label: "JxSí" });
+      if (Q.jxcat_formed) list.push({ colour: "jxcat", label: "JxCat" });
+      if (Q.junts_formed) list.push({ colour: "junts", label: "Junts" });
+      return list;
+    },
+  );
+
+  registerPeople(["joaquim_forn"], function (Q) {
+    var list = ciuHistory(Q, { colour: "cdc", label: "CDC" });
+    if (Q.pdcat_formed) list.push({ colour: "pdcat", label: "PDeCAT" });
+    if (Q.jxcat_formed) list.push({ colour: "jxcat", label: "JxCat" });
+    if (Q.junts_formed) list.push({ colour: "junts", label: "Junts" });
+    return list;
+  });
+
+  registerPeople(["francesc_homs", "carles_campuzano"], function (Q) {
+    var list = ciuHistory(Q, { colour: "cdc", label: "CDC" });
+    if (Q.dl_formed) list.push({ colour: "dl", label: "DL" });
+    if (Q.pdcat_formed) list.push({ colour: "pdcat", label: "PDeCAT" });
+    return list;
+  });
+
+  registerPeople(["xavier_trias"], function (Q) {
+    var list = ciuHistory(Q, { colour: "cdc", label: "CDC" });
+    if (Q.pdcat_formed) list.push({ colour: "pdcat", label: "PDeCAT" });
+    return list;
+  });
+
+  registerPeople(
+    ["elsa_artadi", "laura_borras", "victoria_alsina"],
+    function (Q) {
+      var list = [];
+      if (Q.jxcat_formed) list.push({ colour: "jxcat", label: "JxCat" });
+      if (Q.junts_formed) list.push({ colour: "junts", label: "Junts" });
+      return list;
+    },
+  );
+
+  registerPeople(["angels_chacon"], function (Q) {
+    var list = [];
+    if (!Q.unio_split) list.push({ colour: "ciu", label: "CiU" });
+    if (Q.pdcat_formed) list.push({ colour: "pdcat", label: "PDeCAT" });
+    return list;
+  });
+
+  registerPeople(["clara_ponsati"], function (Q) {
+    var list = [{ colour: "#464646", label: "indp." }];
+    if (Q.jxsi_formed) list.push({ colour: "jxsi", label: "JxSí" });
+    if (Q.jxcat_formed) list.push({ colour: "jxcat", label: "JxCat" });
+    return list;
+  });
+
+  registerPeople(
+    ["boi_ruiz", "francesc_xavier_mena", "jaume_giro"],
+    fixedAffiliation("#464646", "indp."),
+  );
+
+  registerPeople(
+    [
+      "eva_granados",
+      "antoni_castells",
+      "david_perez_ibanez",
+      "salvador_illa",
+      "esther_niubo",
+      "ferran_pedret",
+      "carles_marti_jufresa",
+    ],
+    fixedAffiliation("psc", "PSC"),
+  );
+
+  registerPeople(["jaume_collboni"], function (Q) {
+    var list = [{ colour: "psc", label: "PSC" }];
+    return list;
+  });
+
+  registerPeople(["xavier_sabate"], function (Q) {
+    var list = [{ colour: "psc", label: "PSC" }];
+    if (Q.year >= 2019) list.push({ colour: "psc", label: "Unitat per Flix" });
+    return list;
+  });
+
+  registerPeople(["jordi_marti"], function (Q) {
+    var list = [{ colour: "psc", label: "PSC" }];
+    if (Q.year >= 2015) list[0].note = "former";
+    if (Q.year >= 2019 && Q.bcomu_local_barcelona_support > 0)
+      list.push({ colour: "bcomu", label: "BComú" });
+    return list;
+  });
+
+  registerPeople(
+    [
+      "josep_huguet",
+      "manel_balcells",
+      "alba_verges",
+      "josep_bargallo",
+      "josep_gonzalez_cambray",
+      "meritxell_serret",
+      "juli_fernandez",
+      "anna_simo",
+      "lluis_salvado",
+      "bernat_sole",
+      "montserrat_fornells",
+    ],
+    function (Q) {
+      var list = [{ colour: "erc", label: "ERC" }];
+      if (Q.jxsi_formed && Q.erc_in_jxsi)
+        list.push({ colour: "jxsi", label: "JxSí" });
+      if (Q.jxcat_formed && Q.erc_in_jxcat)
+        list.push({ colour: "jxcat", label: "JxCat" });
+      return list;
+    },
+  );
+
+  registerPeople(["joan_ignasi_elena"], function (Q) {
+    var list = [{ colour: "psc", label: "PSC" }];
+    if (Q.year > 2014 || (Q.year === 2014 && Q.month >= 9))
+      list[0].note = "former";
+    if (
+      Q.interior_minister === "Joan Ignasi Elena" ||
+      Q.parlament_coalition_proposal_interior_name === "Joan Ignasi Elena"
+    )
+      list.push({ colour: "erc", label: "ERC" });
+    return list;
+  });
+
+  registerPeople(["toni_comin"], function (Q) {
+    var list = [{ colour: "psc", label: "PSC" }];
+    if (Q.year >= 2014) list[0].note = "former";
+    if (Q.jxsi_formed) list.push({ colour: "jxsi", label: "JxSí" });
+    if (Q.jxcat_formed && Q.year >= 2019)
+      list.push({ colour: "jxcat", label: "JxCat" });
+    return list;
+  });
+
+  registerPeople(["gerardo_pisarello"], function (Q) {
+    var list = [];
+    if (Q.bcomu_local_barcelona_support > 0)
+      list.push({ colour: "bcomu", label: "BComú" });
+    if (Q.ecp_formed) list.push({ colour: "ecp", label: "ECP" });
+    return list;
+  });
+
+  registerPeople(
+    ["marc_vidal", "laura_massana", "dolors_camats"],
+    fixedAffiliation("icv", "ICV-EUiA"),
+  );
+
+  registerPeople(["hortensia_grau"], function (Q) {
+    var list = [{ colour: "icv", label: "ICV-EUiA" }];
+    if (Q.csqp_formed) list.push({ colour: "csqp", label: "CSQP" });
+    return list;
+  });
+
+  registerPeople(["david_cid_colomer", "marta_ribas_frias"], function (Q) {
+    var list = [{ colour: "icv", label: "ICV-EUiA" }];
+    if (Q.csqp_formed) list.push({ colour: "csqp", label: "CSQP" });
+    if (Q.cecp_formed) list.push({ colour: "cecp", label: "CECP" });
+    return list;
+  });
+
+  registerPeople(["josep_vendrell"], function (Q) {
+    var list = [{ colour: "icv", label: "ICV-EUiA" }];
+    if (Q.ecp_formed) list.push({ colour: "ecp", label: "ECP" });
+    return list;
+  });
+
+  registerPeople(["jessica_albiach"], function (Q) {
+    var list = [];
+    if (Q.podemos_surged) list.push({ colour: "podemos", label: "Podem" });
+    if (Q.csqp_formed) list.push({ colour: "csqp", label: "CSQP" });
+    if (Q.cecp_formed) list.push({ colour: "cecp", label: "CECP" });
+    if (Q.ecp_formed) list.push({ colour: "ecp", label: "ECP" });
+    return list;
+  });
+
+  registerPeople(["joan_mena"], function (Q) {
+    var list = [{ colour: "icv", label: "EUiA" }];
+    if (Q.ecp_formed) list.push({ colour: "ecp", label: "ECP" });
+    if (Q.cecp_formed) list.push({ colour: "cecp", label: "CECP" });
+    return list;
+  });
+
+  registerPeople(
+    [
+      "carlos_carrizosa",
+      "jose_manuel_villegas",
+      "carlos_sanchez",
+      "jorge_soler",
+      "susana_beltran",
+      "jose_maria_espejo_saavedra",
+      "joan_garcia",
+      "lorena_roldan",
+      "sergio_sanz",
+    ],
+    fixedAffiliation("cs", "Cs"),
+  );
+
+  registerPeople(["carina_mejias"], function () {
+    return [
+      { colour: "pp", label: "PP", note: "former" },
+      { colour: "cs", label: "Cs" },
+    ];
+  });
+
+  registerPeople(
+    [
+      "alejandro_fernandez",
+      "manuel_reyes",
+      "alberto_villagrasa",
+      "angels_olmedo",
+      "elisa_de_mata",
+      "santi_rodriguez",
+      "daniel_serrano",
+      "tomas_castells",
+      "alberto_fernandez_diaz",
+      "josep_bou",
+    ],
+    function () {
+      return [
+        { colour: "pp", label: "PP" },
+        { colour: "ppc", label: "PPC" },
+      ];
+    },
+  );
+
+  registerPeople(["enric_millo"], function () {
+    return [
+      { colour: "unio", label: "UDC", note: "former" },
+      { colour: "pp", label: "PP" },
+      { colour: "ppc", label: "PPC" },
+    ];
+  });
+
+  registerPeople(["antonio_gallego"], function (Q) {
+    var list = [{ colour: "pp", label: "PP" }];
+    if (Q.vox_active) list[0].note = "former";
+    if (Q.vox_active) list.push({ colour: "vox", label: "VOX" });
+    return list;
+  });
+
+  registerPeople(["juan_garriga"], function (Q) {
+    var list = [{ colour: "pxc", label: "PxC" }];
+    if (Q.vox_active) list[0].note = "former";
+    if (Q.vox_active) list.push({ colour: "vox", label: "VOX" });
+    return list;
+  });
+
+  registerPeople(
+    [
+      "alberto_tarradas",
+      "maria_elisa_garcia",
+      "manuel_acosta",
+      "isabel_lazaro",
+      "sergio_macian",
+      "antonio_ramon_lopez",
+    ],
+    function (Q) {
+      var list = [];
+      if (Q.vox_active) list.push({ colour: "vox", label: "VOX" });
+      return list;
+    },
+  );
+
+  registerPeople(["santiago_abascal", "ignacio_garriga"], function (Q) {
+    var list = [{ colour: "pp", label: "PP" }];
+    if (Q.year >= 2014) list[0].note = "former";
+    if (Q.year >= 2014) list.push({ colour: "vox", label: "VOX" });
+    return list;
+  });
+
+  registerPeople(
+    ["sergi_saladie", "quim_arrufat", "pau_juvilla", "julia_de_jodar"],
+    fixedAffiliation("#b8a12b", "CUP"),
+  );
+
+  registerPeople(["maria_jose_lecha", "anna_saliente"], function (Q) {
+    var list = [{ colour: "#b8a12b", label: "CUP" }];
+    if (Q.year >= 2015)
+      list.push({ colour: "#b8a12b", label: "CUP – Capgirem Barcelona" });
+    return list;
+  });
+
+  registerPeople(["manuel_valls"], function (Q) {
+    var list = [];
+    if (Q.csbcn_leader === "Manuel Valls" || Q.year >= 2019)
+      list.push({ colour: "cs", label: "Barcelona pel Canvi – Ciutadans" });
+    return list;
+  });
+
+  registerPeople(["jordi_graupera"], function (Q) {
+    var list = [];
+    if (Q.primaries_local_barcelona_support > 0 || Q.year >= 2019)
+      list.push({
+        colour: "primaries",
+        label: "Barcelona és Capital – Primàries",
+      });
+    return list;
+  });
+
+  registerPeople(["jordi_ballart"], function (Q) {
+    var list = [{ colour: "psc", label: "PSC" }];
+    if (Q.txt_leader === "Jordi Ballart") list[0].note = "former";
+    if (Q.txt_leader === "Jordi Ballart")
+      list.push({ colour: "txt", label: "Tot per Terrassa" });
+    return list;
+  });
+
+  registerPeople(["frances_boya_alos"], fixedAffiliation("ua-psc", "UA-PSC"));
+
+  registerPeople(
+    ["carles_barrera_sanchez"],
+    fixedAffiliation("cda-pna", "CDA-PNA"),
+  );
+
+  registerPeople(["rosa_diez"], function () {
+    return [
+      { colour: "psoe", label: "PSOE", note: "former" },
+      { colour: "upyd", label: "UPyD" },
+    ];
+  });
+
+  registerPeople(["yolanda_diaz"], function (Q) {
+    var list = [{ colour: "iu", label: "Esquerda Unida" }];
+    if (Q.iu_in_up) list.push({ colour: "up", label: "UP" });
+    return list;
+  });
+
+  registerPeople(
+    ["inigo_urkullu", "andoni_ortuzar"],
+    fixedAffiliation("pnv", "EAJ-PNV"),
+  );
+
+  registerPeople(
+    ["laura_mintegi", "maddalen_iriarte", "arnaldo_otegi"],
+    fixedAffiliation("ehbildu", "EH Bildu"),
+  );
+
+  registerPeople(["maite_aristegi"], fixedAffiliation("amaiur", "Amaiur"));
+
+  registerPeople(["uxue_barkos"], fixedAffiliation("gbai", "Geroa Bai"));
+
+  registerPeople(
+    ["yolanda_barcina", "javier_esparza"],
+    fixedAffiliation("upn", "UPN"),
+  );
+
+  registerPeople(["sergio_sayas"], function (Q) {
+    var list = [{ colour: "upn", label: "UPN" }];
+    if (Q.spa_nsuma_formed) list.push({ colour: "nsuma", label: "NA+" });
+    return list;
+  });
+
+  registerPeople(
+    ["paulino_rivero", "fernando_clavijo"],
+    fixedAffiliation("cc", "CC-PNC"),
+  );
+
+  registerPeople(["joan_baldovi"], fixedAffiliation("compromis", "Compromís"));
+
+  registerPeople(
+    ["biel_barcelo", "miquel_ensenyat"],
+    fixedAffiliation("mes", "MÉS"),
+  );
+
+  registerPeople(
+    ["francisco_jorquera", "ana_ponton"],
+    fixedAffiliation("bng", "BNG"),
+  );
+
+  registerPeople(["francisco_alvarez_cascos"], function () {
+    return [
+      { colour: "pp", label: "PP", note: "former" },
+      { colour: "fac", label: "FAC" },
+    ];
+  });
+
+  registerPeople(
+    ["cristina_coto", "carmen_moriyon"],
+    fixedAffiliation("fac", "FAC"),
+  );
+
+  registerPeople(["miguel_angel_revilla"], fixedAffiliation("prc", "PRC"));
+
+  registerPeople(["tomas_guitarte"], fixedAffiliation("te", "¡TE!"));
+
+  registerPeople(["jose_ignacio_wert"], function () {
+    return [
+      { colour: "#464646", label: "UCD", note: "former" },
+      { colour: "#464646", label: "PDP", note: "former" },
+      { colour: "#464646", label: "indp." },
+    ];
+  });
+
+  registerPeople(["luis_barcenas"], function () {
+    return [{ colour: "pp", label: "PP", note: "former" }];
+  });
 
   var api = { allegiances: allegiances };
   if (typeof module !== "undefined" && module.exports) {

@@ -42,7 +42,7 @@ go-to: speaker_chosen
 @psc_speaker
 on-arrival: {!
     Q.speaker_party = "psc";
-    Q.speaker = "Xabier Sabaté";
+    Q.speaker = "Xavier Sabaté";
     Q.speaker_gender = "m";
     Q.psc_relations += 2;
 !}

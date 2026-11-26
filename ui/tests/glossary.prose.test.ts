@@ -34,6 +34,10 @@ const GAME = {
     glossary: {
       terms: [
         {
+          id: 'unaffiliated_witness', match: ['Witness'],
+          tooltip: { title: 'Witness', img: 'img/person_icon.svg' },
+        },
+        {
           id: 'ciu', match: ['CiU', 'ciu'], display: 'CiU', colour: 'ciu',
           tooltip: { title: 'Convergence and Union', img: 'img/parties/logo_ciu.png' },
         },
@@ -82,6 +86,15 @@ describe('Prose', () => {
     document.body.innerHTML = ''; // teleported popovers land on the real body
   });
 
+  it('shows the placeholder assigned to a glossary entry', async () => {
+    const wrapper = mountProse('<span class="term" data-term="unaffiliated_witness">Witness</span>');
+    await wrapper.get('[data-term]').trigger('mouseover');
+    const tip = document.querySelector('[data-test="glossary-popover"]')!;
+    expect(tip.querySelector('img')?.getAttribute('src')).toMatch(/\/img\/person_icon\.svg$/);
+    expect(tip.querySelector('[data-test="popover-allegiances"]')).toBeNull();
+    wrapper.unmount();
+  });
+
   it('opens the shared glossary tooltip from an SVG map marker', async () => {
     const wrapper = mountProse('<svg><circle data-term="erc" cx="10" cy="10" r="5" /></svg>');
     await wrapper.get('circle').trigger('mouseover');
@@ -126,6 +139,7 @@ describe('Prose', () => {
     const popover = document.querySelector('[data-test="glossary-popover"]');
     expect(popover).not.toBeNull();
     expect(popover!.textContent).toContain('Lluís Companys');
+    expect(popover!.querySelector('img')).toBeNull();
   });
 
   it('a single allegiance renders the SINGULAR "Allegiance:" label, coloured by its token', async () => {

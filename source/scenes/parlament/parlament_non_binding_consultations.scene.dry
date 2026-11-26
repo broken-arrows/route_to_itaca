@@ -47,7 +47,7 @@ on-arrival: {!
             Q.parlament_consultations_no += Q.psc_parlament_s;
             Q.parlament_consultations_no_psc = true;
             break;
-        case "Núria Parlón":
+        case "Núria Parlon":
         case "Àngel Ros":
             Q.parlament_consultations_abst += Q.psc_parlament_s;
             Q.parlament_consultations_abst_psc = true;

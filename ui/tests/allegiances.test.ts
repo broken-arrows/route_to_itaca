@@ -9,6 +9,14 @@ import { gameLib } from '../src/game-bindings';
 describe('gameLib.allegiances', () => {
   const A = gameLib.allegiances;
 
+  it('shows Ballart’s municipal platform when the Terrassa election branch appoints him', () => {
+    expect(A.jordi_ballart({ year: 2019 })).toEqual([{ colour: 'psc', label: 'PSC' }]);
+    expect(A.jordi_ballart({ year: 2019, txt_leader: 'Jordi Ballart' })).toEqual([
+      { colour: 'psc', label: 'PSC', note: 'former' },
+      { colour: 'txt', label: 'Tot per Terrassa' },
+    ]);
+  });
+
   it('keeps Laporta aligned with ERC at game start, then marks his departure', () => {
     expect(A.joan_laporta_i_estruch({ year: 2012, month: 8 })).toContainEqual({ colour: 'erc', label: 'ERC' });
     expect(A.joan_laporta_i_estruch({ year: 2014 })).toContainEqual({ colour: 'erc', label: 'ERC', note: 'former' });

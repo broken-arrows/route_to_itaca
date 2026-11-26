@@ -192,19 +192,19 @@ on-arrival: {!
 
 <div style="display:flex; align-content:center;"><div style="width:20%; align-content:center"><img src="img/cat_seal.svg"></div><div style="width:80%; padding-left: 1em;"> **M.H.** [? if president_gender = "m": **President** ?][? if president_gender = "f": **Presidenta** ?]<br/>**[+ president +]** ([+ president_party +])<br/> <span style="font-size:0.8em;">**VP.** [+ vicepresident +] ([+ vicepresident_party +])</span></div></div></div>
 
-<div style="display:flex; align-content:center;"><div style="width: 2em; align-content: center"><img style="height:1.5em;" src="img/economy_icon.svg"/></div><div> **Economy** ([+ economy_minister_party +])<br/><span style="font-size:0.8em">[+ economy_minister +]</span></div></div>
+<div style="display:flex; align-content:center;"><div style="width: 2em; align-content: center"><img style="height:1.5em;" src="img/economy_icon.svg"/></div><div class="ministry-details"> **Economy** ([+ economy_minister_party +])<br/><span style="font-size:0.8em">[+ economy_minister +]</span></div></div>
 
-<div style="display:flex; align-content:center;"><div style="width: 2em; align-content: center"><img style="height:1.5em;" src="img/health_icon.svg"/></div><div> **Health** ([+ health_minister_party +])<br/><span style="font-size:0.8em">[+ health_minister +]</span></div></div>
+<div style="display:flex; align-content:center;"><div style="width: 2em; align-content: center"><img style="height:1.5em;" src="img/health_icon.svg"/></div><div class="ministry-details"> **Health** ([+ health_minister_party +])<br/><span style="font-size:0.8em">[+ health_minister +]</span></div></div>
 
-<div style="display:flex; align-content:center;"><div style="width: 2em; align-content: center"><img style="height:1.5em;" src="img/education_icon.svg"/></div><div> **Education** ([+ education_minister_party +])<br/><span style="font-size:0.8em">[+ education_minister +]</span></div></div>
+<div style="display:flex; align-content:center;"><div style="width: 2em; align-content: center"><img style="height:1.5em;" src="img/education_icon.svg"/></div><div class="ministry-details"> **Education** ([+ education_minister_party +])<br/><span style="font-size:0.8em">[+ education_minister +]</span></div></div>
 
-<div style="display:flex; align-content:center;"><div style="width: 2em; align-content: center"><img style="height:1.5em;" src="img/interior_icon.svg"/></div><div> **Interior** ([+ interior_minister_party +])<br/><span style="font-size:0.8em">[+ interior_minister +]</span></div></div>
+<div style="display:flex; align-content:center;"><div style="width: 2em; align-content: center"><img style="height:1.5em;" src="img/interior_icon.svg"/></div><div class="ministry-details"> **Interior** ([+ interior_minister_party +])<br/><span style="font-size:0.8em">[+ interior_minister +]</span></div></div>
 
-<div style="display:flex; align-content:center;"><div style="width: 2em; align-content: center"><img style="height:1.5em;" src="img/international_icon.svg"/></div><div> **Foreign Affairs** ([+ foreign_minister_party +])<br/><span style="font-size:0.8em">[+ foreign_minister +]</span></div></div>
+<div style="display:flex; align-content:center;"><div style="width: 2em; align-content: center"><img style="height:1.5em;" src="img/international_icon.svg"/></div><div class="ministry-details"> **Foreign Affairs** ([+ foreign_minister_party +])<br/><span style="font-size:0.8em">[+ foreign_minister +]</span></div></div>
 
-<div style="display:flex; align-content:center;width:105%"><div style="width: 2em; align-content: center"><img style="height:1.5em;" src="img/labour_icon.svg"/></div><div> **Business & Labour** ([+ bnl_minister_party +])<br/><span style="font-size:0.8em">[+ bnl_minister +]</span></div></div>
+<div style="display:flex; align-content:center;width:105%"><div style="width: 2em; align-content: center"><img style="height:1.5em;" src="img/labour_icon.svg"/></div><div class="ministry-details"> **Business & Labour** ([+ bnl_minister_party +])<br/><span style="font-size:0.8em">[+ bnl_minister +]</span></div></div>
 
-<div style="display:flex; align-content:center;"><div style="width: 2em; align-content: center"><img style="height:1.5em;" src="img/territory_icon.svg"/></div><div> **Territory** ([+ territory_minister_party +])<br/><span style="font-size:0.8em">[+ territory_minister +]</span></div></div>
+<div style="display:flex; align-content:center;"><div style="width: 2em; align-content: center"><img style="height:1.5em;" src="img/territory_icon.svg"/></div><div class="ministry-details"> **Territory** ([+ territory_minister_party +])<br/><span style="font-size:0.8em">[+ territory_minister +]</span></div></div>
 
 
 = ECONOMY

@@ -45,16 +45,6 @@ const term = computed(() => termFor(props.termId));
 const tooltip = computed(() => term.value?.tooltip);
 
 const baseUrl = import.meta.env.BASE_URL;
-const personIcon = 'img/person_icon.svg';
-const failedImage = ref<string>();
-watch(() => props.termId, () => { failedImage.value = undefined; });
-const imgPath = computed(() => {
-  const path = tooltip.value?.img;
-  if (failedImage.value === personIcon) return undefined;
-  if (path && failedImage.value !== path) return path;
-  if (allegiances.value.length) return personIcon;
-  return undefined;
-});
 
 // "Leader: <live Q value>" ONLY when that Q key actually exists right now;
 // otherwise fall back to the term's own static infoDesc (a DIFFERENT field —
@@ -101,12 +91,10 @@ const allegianceLabel = computed(() =>
       data-test="glossary-popover"
     >
       <img
-        v-if="imgPath"
-        :key="termId + imgPath"
-        :src="`${baseUrl}${imgPath}`"
+        v-if="tooltip.img"
+        :src="`${baseUrl}${tooltip.img}`"
         :alt="`${tooltip.title} image`"
         class="popover-img"
-        @error="failedImage = imgPath"
       />
       <div class="popover-text">
         <div class="popover-title">{{ tooltip.title }}</div>
