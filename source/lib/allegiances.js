@@ -998,7 +998,7 @@
   });
 
   registerPeople(["manuel_valls"], function (Q) {
-    var list = [];
+    var list = [{ colour: "#e3265b", label: "PS" }];
     if (Q.csbcn_leader === "Manuel Valls" || Q.year >= 2019)
       list.push({ colour: "cs", label: "Barcelona pel Canvi – Ciutadans" });
     return list;
