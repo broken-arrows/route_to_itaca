@@ -72,7 +72,7 @@ on-arrival: {!
     G.cardSupportTransfer(Q, { contest: "barcelona", to: targetLocal, from: "psc", amount: 0.15 * mediaEfficiency, maxDonorFraction: 0.5 });
 !}
 
-We are definitely bringing more funds, but the Left faction and the Republican Core are not specially happy about using this strategy. 
+We are definitely bringing more funds, but the Left faction and the Republican Core are not especially happy about using this strategy. 
 
 @campaign
 title: The purpose of party media is to get more ERC seats.
@@ -171,7 +171,7 @@ on-arrival: {!
     G.cardSupportTransfer(Q, { contest: "barcelona", to: targetLocal, from: "psc", amount: 0.15 * socialEfficiency, maxDonorFraction: 0.5 });
 !}
 
-Our newly expanded social media presence is reaching new and specially younger audiences, but we're still not particularly good at it. It's unclear how much of an electoral effect this has, which does not please some of our more pragmatically-minded and core members.
+Our newly expanded social media presence is reaching new and especially younger audiences, but we're still not particularly good at it. It's unclear how much of an electoral effect this has, which does not please some of our more pragmatically-minded and core members.
 
 @social_media_2
 title: Our social media presence is still raw, we need to put some more effort into it.

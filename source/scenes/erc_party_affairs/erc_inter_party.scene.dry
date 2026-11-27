@@ -11,7 +11,7 @@ role: card-party
 
 = Inter-Party Relationships
 
-ERC is one of many parties in a very fragmented political landscape. If we are to realistically achieve any of our goals, we are bound to need the support of other parties at some point. Up until 2010, we were part of a tripartite coalition with PSC and ICV-EUiA [? if csqp_formed: (now part of CSQP)?][? if cecp_formed: (now part of CECP)?][? if ecp_formed: (now part of ECP)?], but its failures have left us with strained relations, specially with the PSC. The new surge of support for independence also opens new avenues of cooperation through shared national lines, namely with [+ parlament_current_ciu +][? if si_parlament_s> 0: , SI?] and the CUP.
+ERC is one of many parties in a very fragmented political landscape. If we are to realistically achieve any of our goals, we are bound to need the support of other parties at some point. Up until 2010, we were part of a tripartite coalition with PSC and ICV-EUiA [? if csqp_formed: (now part of CSQP)?][? if cecp_formed: (now part of CECP)?][? if ecp_formed: (now part of ECP)?], but its failures have left us with strained relations, especially with the PSC. The new surge of support for independence also opens new avenues of cooperation through shared national lines, namely with [+ parlament_current_ciu +][? if si_parlament_s> 0: , SI?] and the CUP.
 
 - @jxsi_relations: We need to work on national unity within JxSi!
 - @jxcat_relations: We need to work on national unity within JxCat!

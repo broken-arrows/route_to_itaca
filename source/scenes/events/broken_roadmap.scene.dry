@@ -19,7 +19,7 @@ role: event
 
 = Unfulfilled Roadmap to Independence
 
-Our promise to follow a [+ player_roadmap : roadmap +] roadmap to Independence, and fulfil it by [+ broken_roadmap_year +] can now only be considered broken. Needless to say, this is highly disappointing for many in our party, but specially for the voters that have trusted us this far. 
+Our promise to follow a [+ player_roadmap : roadmap +] roadmap to Independence, and fulfil it by [+ broken_roadmap_year +] can now only be considered broken. Needless to say, this is highly disappointing for many in our party, but especially for the voters that have trusted us this far. 
 
 @erc_broken
 on-arrival: {!
@@ -79,6 +79,6 @@ on-arrival: {!
     Q.independence_trust *= 0.5;
 !}
 
-Gaining their confidence back is going to be an uphill battle, specially given our reputation as the true, hardcore, pro-independence party. 
+Gaining their confidence back is going to be an uphill battle, especially given our reputation as the true, hardcore, pro-independence party. 
 
 - @post_event

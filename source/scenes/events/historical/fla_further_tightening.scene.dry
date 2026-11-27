@@ -23,6 +23,6 @@ call: generalitat_setpolicy
 
 = FLA conditions gets tighter
 
-With the Generalitat's debt spiraling up, its credit ratings falling by every metric, and the public deficit still not under control, the [+ spanish_coalition_disp +] has announced further conditions for continued financing through the FLA. This is quite a blow to the efforts made by the current [+ cat_coalition_disp +], and specially for [? if economy_minister_gender = "m": Conseller ?][? if economy_minister_gender = "f": Consellera ?] of Economy [+ economy_minister +], who will effectively be forced to implement further austerity measures throughout the board.
+With the Generalitat's debt spiraling up, its credit ratings falling by every metric, and the public deficit still not under control, the [+ spanish_coalition_disp +] has announced further conditions for continued financing through the FLA. This is quite a blow to the efforts made by the current [+ cat_coalition_disp +], and especially for [? if economy_minister_gender = "m": Conseller ?][? if economy_minister_gender = "f": Consellera ?] of Economy [+ economy_minister +], who will effectively be forced to implement further austerity measures throughout the board.
 
 - @post_event: More and more austerity...

@@ -21,7 +21,7 @@ on-arrival: {!
 
 = Universities strike!
 
-University students are on strike across Catalonia, demanding a 30% tuition fee reduction, with public funding replacing lost revenue for universities. Catalan university fees are the highest in Spain, a difference that is specially notable when looking at Masters' degrees. With streets flooded and university and research centres paralyzed, pressure is mounting against [? if education_minister_gender = "m": Conseller ?][? if education_minister_gender = "f": Consellera ?]of Education [+ education_minister +]. What will our position be?
+University students are on strike across Catalonia, demanding a 30% tuition fee reduction, with public funding replacing lost revenue for universities. Catalan university fees are the highest in Spain, a difference that is especially notable when looking at Masters' degrees. With streets flooded and university and research centres paralyzed, pressure is mounting against [? if education_minister_gender = "m": Conseller ?][? if education_minister_gender = "f": Consellera ?]of Education [+ education_minister +]. What will our position be?
 
 - @accept
 - @pressure
