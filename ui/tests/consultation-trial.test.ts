@@ -139,7 +139,7 @@ describe('consultation verdict', () => {
     const restored = DendryAdapter.fromJSONText(gameText);
     restored.importStateJSON(adapter.exportStateJSON());
     expect(restored.qualities.consultation_officials).toEqual(officials);
-    expect(restored.qualities.consultation_trial_countdown).toBe(18);
+    expect(restored.qualities.consultation_trial_countdown).toBe(24);
   });
 
   it('does not prosecute a consultation cancelled for insufficient preparation', () => {
@@ -152,18 +152,18 @@ describe('consultation verdict', () => {
     expect(q.consultation_trial_countdown).toBeUndefined();
   });
 
-  it('appears exactly eighteen calendar months later and holds the pending time advance', () => {
+  it('appears exactly twenty-four calendar months later and holds the pending time advance', () => {
     const { adapter, q } = setup();
     hold(adapter, q);
-    for (let month = 1; month <= 18; month++) {
+    for (let month = 1; month <= 24; month++) {
       q.month_actions = 1;
       const frame = enter(adapter, 'post_event');
-      expect(frame.choices.some(c => c.id === 'consultation_trial')).toBe(month === 18);
+      expect(frame.choices.some(c => c.id === 'consultation_trial')).toBe(month === 24);
     }
-    expect([q.year, q.month]).toEqual([2016, 5]);
+    expect([q.year, q.month]).toEqual([2016, 11]);
     q.month_actions = 1;
     const pending = enter(adapter, 'post_event');
-    expect([q.year, q.month]).toEqual([2016, 5]);
+    expect([q.year, q.month]).toEqual([2016, 11]);
     const index = pending.choices.findIndex(c => c.id === 'consultation_trial');
     const verdict = adapter.choose(index);
     expect(verdict.sceneId).toBe('consultation_trial');

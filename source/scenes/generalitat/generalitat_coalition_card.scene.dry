@@ -79,7 +79,7 @@ on-arrival: {!
                 G.registerLaw(Q, {fiscal_ticks:12, id:"general_cuts_" + Q.economy_cuts, title:"Extraordinary Austerity Measures of " + Q.month + " " + Q.year,
                     colour:"red", icon:"img/scissors_icon.svg",
                     description: "Spending cuts have been applied across the board in another round of austerity measures.",
-                    targets:{welfare_index_growth:-0.2, social_dissent_eq:1, generalitat_surplus: 0.05, unemployment_recovery: -0.1, gdp_growth: -0.1 }});
+                    targets:{welfare_index_growth:-0.2, social_dissent_eq:1, generalitat_surplus: 0.05, unemployment_recovery: -0.1, gdp_impulse:-0.48 }});
             }
         } else {
             Q.tax_policy_level -= 1;

@@ -1354,8 +1354,8 @@ on-arrival: {!
             colour:"green", icon:"img/economy_icon.svg", bnl_branch:Q.bnl_icf_branch, ramp_ticks:6,
             description:cooperative ? "Dedicated ICF finance supports cooperatives and social-economy enterprises alongside existing SME lending." :
                 "Expanded public guarantees improve business access to investment finance alongside existing SME lending.",
-            targets:cooperative ? {gdp_growth:0.04, unemployment_recovery:0.01, welfare_index_growth:0.06, generalitat_surplus:-0.02} :
-                {gdp_growth:0.12, unemployment_recovery:0.02, generalitat_surplus:-0.02}});
+            targets:cooperative ? {gdp_growth:0.04, unemployment_recovery:0.01, welfare_index_growth:0.06, generalitat_surplus:-0.02, gdp_impulse:0.24} :
+                {gdp_growth:0.12, unemployment_recovery:0.02, generalitat_surplus:-0.02, gdp_impulse:0.24}});
         if (["erc", "cup"].includes(voterSnapshot.electoral_origin)) {
             var voterOrigin = voterSnapshot.electoral_origin;
             var voterCabinet = voterSnapshot.electoral_cabinet || [];
@@ -1449,7 +1449,7 @@ on-arrival: {!
         if (Q.active_mods && Q.active_mods.vp_digital2) Q.active_mods.vp_digital2.hidden = true;
         G.registerLaw(Q, {fiscal_ticks:24, id:"vp_digital3", title:"Digital Administrative Continuity", colour:"green", icon:"img/comms_icon.svg",
             description:"Redundant services, recovery arrangements and independent operating capacity have allowed the secure full digitalization of all of the Generalitat's systems.",
-            targets:{generalitat_surplus:-0.01}, ramp_ticks:12});
+            targets:{generalitat_surplus:-0.01,gdp_impulse:0.12}, ramp_ticks:12});
         Q.independence_trust = Math.min(60, Q.independence_trust + 2);
         var electoralOrigin = electoralProposal.electoral_origin || Q.player_party;
         var electoralMinister = electoralOrigin;
@@ -1477,7 +1477,7 @@ on-arrival: {!
         if (Q.active_mods && Q.active_mods.healthcare_universal1) Q.active_mods.healthcare_universal1.hidden = true;
         G.registerLaw(Q, {fiscal_ticks:24, id:"healthcare_universal2", title:"True Universal Healthcare Access", colour:"green", icon:"img/health_icon.svg",
             description:"Universal entitlement to publicly funded healthcare has been funded for all residents, regardless of legal status.",
-            targets:{welfare_index_growth:0.05, generalitat_surplus:-0.02, social_dissent_eq:-1}, ramp_ticks:12});
+            targets:{welfare_index_growth:0.05, generalitat_surplus:-0.02, social_dissent_eq:-1, gdp_impulse:0.19}, ramp_ticks:12});
         var electoralOrigin = electoralProposal.electoral_origin || Q.player_party;
         var electoralMinister = electoralOrigin;
         for (var electoralList of ["jxsi", "jxcat"]) if (Q[electoralOrigin + "_in_" + electoralList]) electoralMinister = electoralList;

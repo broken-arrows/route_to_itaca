@@ -105,7 +105,7 @@ describe('Economy modifier scaling', () => {
     adapter.goToScene('generalitat_coalition_card.concessions_ciu');
     expect(q.active_mods.general_cuts_1.def.targets).toEqual({
       welfare_index_growth: -0.2, social_dissent_eq: 1, generalitat_surplus: 0.05,
-      unemployment_recovery: -0.1, gdp_growth: -0.1,
+      unemployment_recovery: -0.1, gdp_impulse: -0.48,
     });
     adapter.goToScene('generalitat_economy_card.revert_cuts');
     expect(q.economy_cuts).toBe(0);

@@ -72,7 +72,7 @@ on-arrival: {!
             if (response != "pressure" || (Q.player_party == "erc" && Q.erc_in_gob) || (Q.player_party == "cup" && Q.cup_in_gob) || (Q.player_in_jxsi && Q.jxsi_in_gob) || (Q.player_in_jxcat && Q.jxcat_in_gob)) Q.government_budget -= 1;
             if (response == "pressure") Q.party_resources -= 1;
             G.registerLaw(Q, {id:"fgc_working_conditions_agreement", title:"FGC settlement", fiscal_ticks:12,
-                targets:{welfare_index_growth:0.05, social_dissent_eq:-1, generalitat_surplus:-0.005}});
+                targets:{welfare_index_growth:0.05, social_dissent_eq:-1, generalitat_surplus:-0.005, gdp_impulse:0.05}});
             if ((Q.cat_coalition || []).concat(Q.cat_coalition_support || []).some(function (party) { return controlled.includes(party); }) &&
                 (Q.burdens_start_countdown > 0 || Q.burdens_start_trigger || Q.burdens_goal > 0 && Q.burdens_time > 0))
                 Q.burdens_done += 1;

@@ -653,7 +653,7 @@ if (Q.territory_county_roads_trigger) {
     G.registerLaw(Q, {fiscal_ticks:24, id:"territory_county_roads", title:"County roads expansion",
             colour:"green", icon:"img/car_icon.svg",
             description:"Critical road links like the C-17 and the A-27 have been constructed.",
-            targets:{gdp_growth:0.08, unemployment_recovery:0.015, generalitat_surplus:-0.005}});
+            targets:{gdp_growth:0.08, unemployment_recovery:0.015, generalitat_surplus:-0.005, gdp_impulse:0.06}});
     if (voterSnapshot.electoral_origin == "erc" || voterSnapshot.electoral_origin == "cup") {
         var voterOrigin = voterSnapshot.electoral_origin;
         var voterCabinet = voterSnapshot.electoral_cabinet || [];
@@ -733,7 +733,7 @@ if (Q.territory_b40_trigger) {
     G.registerLaw(Q, {fiscal_ticks:24, id:"territory_b40", title:"Barcelona's Fourth Belt",
             colour:"green", icon:"img/car_icon.svg",
             description:"The B-40, Barcelona's final bypass highway, has been completed!",
-            targets:{gdp_growth:0.02, generalitat_surplus:-0.005}});
+            targets:{gdp_growth:0.02, generalitat_surplus:-0.005, gdp_impulse:0.06}});
     this.achieve("one_more_lane");
     if (voterSnapshot.electoral_origin == "erc" || voterSnapshot.electoral_origin == "cup") {
         var voterOrigin = voterSnapshot.electoral_origin;
@@ -832,7 +832,7 @@ if (Q.territory_metro1_trigger) {
             colour:"green", icon:"img/subway_icon.svg",
             description:"Barcelona's L9/L10 Metro line has been completed.",
             targets:{gdp_growth:0.035, unemployment_recovery:0.005,
-                welfare_index_growth:0.04, generalitat_surplus:-0.005}});
+                welfare_index_growth:0.04, generalitat_surplus:-0.005, gdp_impulse:0.06}});
     if (voterSnapshot.electoral_origin == "erc" || voterSnapshot.electoral_origin == "cup") {
         var voterOrigin = voterSnapshot.electoral_origin;
         var voterCabinet = voterSnapshot.electoral_cabinet || [];
@@ -913,7 +913,7 @@ if (Q.territory_metro2_trigger) {
             colour:"green", icon:"img/subway_icon.svg",
             description:"Barcelona's L1 and L3 Metro lines have been expanded.",
             targets:{gdp_growth:0.02, unemployment_recovery:0.005,
-                welfare_index_growth:0.03, generalitat_surplus:-0.005}});
+                welfare_index_growth:0.03, generalitat_surplus:-0.005, gdp_impulse:0.06}});
     if (voterSnapshot.electoral_origin == "erc" || voterSnapshot.electoral_origin == "cup") {
         var voterOrigin = voterSnapshot.electoral_origin;
         var voterCabinet = voterSnapshot.electoral_cabinet || [];
@@ -1070,7 +1070,7 @@ if (Q.territory_rail1_trigger) {
     G.deactivateLaw(Q, "territory_rail1", undefined, true);
     G.registerLaw(Q, {fiscal_ticks:24, id:"territory_rail1", title:"Lleida-La Pobla Railway", colour:"green", icon:"img/train_icon.svg",
         description:"FGC has managed to ressurrect the Lleida-La Pobla line with new trains and improved services.",
-        targets:{gdp_growth:0.02, welfare_index_growth:0.02, unemployment_recovery:0.005, generalitat_surplus:-0.005}});
+        targets:{gdp_growth:0.02, welfare_index_growth:0.02, unemployment_recovery:0.005, generalitat_surplus:-0.005, gdp_impulse:0.06}});
     if (voterSnapshot.electoral_origin == "erc" || voterSnapshot.electoral_origin == "cup") {
         var voterOrigin = voterSnapshot.electoral_origin;
         var voterCabinet = voterSnapshot.electoral_cabinet || [];
@@ -1149,7 +1149,7 @@ if (Q.territory_rail2_trigger) {
     G.deactivateLaw(Q, "territory_rail2", undefined, true);
     G.registerLaw(Q, {fiscal_ticks:24, id:"territory_rail2", title:"Regional Train-Trams", colour:"green", icon:"img/train_icon.svg",
         description:"Train-trams in the Camp de Tarragona and the Girona counties have been built.",
-        targets:{gdp_growth:0.035, welfare_index_growth:0.05, unemployment_recovery:0.01, generalitat_surplus:-0.01}});
+        targets:{gdp_growth:0.035, welfare_index_growth:0.05, unemployment_recovery:0.01, generalitat_surplus:-0.01, gdp_impulse:0.12}});
     if (voterSnapshot.electoral_origin == "erc" || voterSnapshot.electoral_origin == "cup") {
         var voterOrigin = voterSnapshot.electoral_origin;
         var voterCabinet = voterSnapshot.electoral_cabinet || [];

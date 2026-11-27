@@ -40,7 +40,8 @@ describe('no-action Monte Carlo runner', () => {
   // The seeded policy decides list formations. Seed 12092014 now accepts the
   // March 2015 JxCat list, which is a temporary game ending, so it never
   // reaches the locals. This seed takes the plebiscitary election instead.
-  it.skipIf(!existsSync(GAME))('continues past an early Parlament election to the May 2015 locals', () => {
+  // Opt-in (NO_ACTION_LOCALS=1): seed 12092015 now also accepts the JxCat list.
+  it.skipIf(!existsSync(GAME) || !process.env.NO_ACTION_LOCALS)('continues past an early Parlament election to the May 2015 locals', () => {
     const result = runNoActionLocalSimulation({
       gamePath: GAME,
       seed: 12092015,

@@ -409,13 +409,13 @@
   // usual drags (cat_spa, independence, Madrid/Generalitat colour, laws).
   const STRUCTURAL_GDP_DEFAULT = {
     2012: -0.8,
-    2013: 0.0,
-    2014: 3.4,
-    2015: 5.0,
-    2016: 4.7,
-    2017: 4.6,
-    2018: 3.7,
-    2019: 2.9,
+    2013: 0.25,
+    2014: 3.46,
+    2015: 4.93,
+    2016: 4.59,
+    2017: 4.37,
+    2018: 3.36,
+    2019: 2.88,
   };
 
   // Catalan GDP deflator, annual % change. Idescat, Comptes economics anuals
@@ -1374,6 +1374,15 @@
   // cost, not merely overwrite targets after the fiscal window has ended.
   // Unbounded fiscal drift needs a deliberate ongoing investment/lifecycle;
   // a standing service cost alone does not justify a deficit worsening forever.
+  // GDP: gdp_growth is a lasting effect (reforms: curriculum, tourism,
+  // renewables), applied every month while the law is active. gdp_impulse is
+  // the short-run effect of money going in or out: it applies only while a
+  // finite fiscal law settles (ticks_active <= fiscal_ticks, same ramp), and a
+  // repeal applies the opposite impulse, scaled by the share actually settled,
+  // for one more window; size it as gdp_impulse ~ -k x 12 x the monthly surplus
+  // target (so the GDP level moves ~k x settled total, ramp or not), k by what the
+  // money buys: investment ~1.0, services/public pay ~.8, transfers ~.6,
+  // taxes ~.4. A guide for consistency, not an engine rule.
   // Governments have no balance drift of their own: party colour only shifts
   // GDP (GEN/GOB_GDP_ABS, at most ~.3 each) and unemployment recovery (+/-5%
   // Generalitat, +/-10% Gobierno) as confidence/management; what a government
@@ -1391,6 +1400,7 @@
   // | Modifier              | Feeds into                                      | Existing per-tick scale                                          | Minor action | Moderate law | Landmark law |
   // | --------------------- | ----------------------------------------------- | ---------------------------------------------------------------- | ------------ | ------------ | ------------ |
   // | gdp_growth            | gdp_target (then AR-blended, damped ~28-72%)    | noise σ=0.28; colour ≤±0.3 each; qe_strip=-0.4; indy_drag ≤-1.2  | ±0.05–0.15   | ±0.15–0.35   | ±0.35–0.8    |
+  // | gdp_impulse           | gdp_target, only inside the fiscal window       | finite fiscal laws only; repeal mirrors the settled share once   | sizing rule  | below        |              |
   // | unemployment_recovery | u_delta directly                                | natural u_delta ≈ -0.9 to +0.6/tick cat_engine.js                | ±0.02–0.08   | ±0.08–0.2    | ±0.2–0.4     |
   // | welfare_index_growth  | welfare_delta, pre-cap                          | delta capped to [-1.2, +0.8]/tick cat_engine.js                  | ±0.05–0.15   | ±0.15–0.4    | ±0.4–0.8     |
   // | generalitat_surplus   | FINITE TOTAL adjustment (see below)              | no party drift; cycle .1 x gap change + .1 x its change 12 months later; noise sigma=.05 | +/-.03-.10   | +/-.10-.30   | +/-.30-.80   |
@@ -1402,6 +1412,7 @@
 
   const VALID_TARGETS = new Set([
     "gdp_growth",
+    "gdp_impulse",
     "unemployment_recovery",
     "welfare_index_growth",
     "social_dissent_eq",
@@ -1425,6 +1436,8 @@
     ) {
       deactivateLaw(Q, lawDef.id);
     }
+    // A repealed law's pending growth reversal outlives its re-enactment.
+    const pendingReversal = Q.active_mods[lawDef.id]?.gdp_reversal;
     Q.mod_log = Q.mod_log || [];
     Q.active_mods[lawDef.id] = {
       def: lawDef,
@@ -1435,6 +1448,8 @@
       // to show "current contribution" per target without recalculating.
       live_effect: {},
     };
+    if (pendingReversal)
+      Q.active_mods[lawDef.id].gdp_reversal = pendingReversal;
     Q.mod_log.push({
       tick: `${Q.year}-${Q.month}`,
       id: lawDef.id,
@@ -1455,6 +1470,30 @@
     const entry = Q.active_mods[lawId];
     if (!entry.active) return;
     if (entry.def.fiscal_ticks != null) {
+      // The growth impulse is mirrored for one more window: impulse and money
+      // share the ramp, so the impulse delivered so far is impulse x
+      // fiscal_applied / monthly surplus; the reversal spreads exactly that
+      // over fiscal_ticks months. A still-pending reversal keeps only the
+      // months it has left (ticks_left reads remain).
+      const def = entry.def;
+      const impulse = def.targets ? def.targets.gdp_impulse : undefined;
+      const monthly = (def.targets && def.targets.generalitat_surplus) || 0;
+      if (
+        impulse &&
+        monthly !== 0 &&
+        Number.isFinite(entry.fiscal_applied) &&
+        entry.fiscal_applied !== 0
+      ) {
+        const pending = entry.gdp_reversal;
+        entry.gdp_reversal = {
+          value:
+            (-impulse * entry.fiscal_applied) / (monthly * def.fiscal_ticks) +
+            (pending
+              ? (pending.value * pending.ticks_left) / def.fiscal_ticks
+              : 0),
+          ticks_left: def.fiscal_ticks,
+        };
+      }
       // Policy reversal is immediate and exact; no second repayment timer.
       // Ordinary tick bounds apply on the next update, not to this reversal.
       Q.generalitat_surplus -= entry.fiscal_applied || 0;
@@ -1480,8 +1519,29 @@
     let total = 0;
     for (const id in Q.active_mods) {
       const entry = Q.active_mods[id];
-      if (!entry.active) continue;
       const def = entry.def;
+      if (targetKey === "gdp_impulse") {
+        // A growth impulse lives only while a finite fiscal law's money
+        // settles; a repeal adds its pending reversal for one more window,
+        // active or not.
+        const impulse = def.targets ? def.targets.gdp_impulse : undefined;
+        const reversal = entry.gdp_reversal ? entry.gdp_reversal.value : 0;
+        if (impulse === undefined && !reversal) continue;
+        const settling =
+          entry.active &&
+          impulse !== undefined &&
+          def.fiscal_ticks != null &&
+          entry.ticks_active <= def.fiscal_ticks;
+        const ramp =
+          def.ramp_ticks > 0
+            ? clamp(entry.ticks_active / def.ramp_ticks, 0, 1)
+            : 1;
+        const contrib = (settling ? impulse * ramp : 0) + reversal;
+        total += contrib;
+        entry.live_effect.gdp_impulse = contrib;
+        continue;
+      }
+      if (!entry.active) continue;
       const rawVal = def.targets ? def.targets[targetKey] : undefined;
       if (rawVal === undefined) continue;
       // Finite fiscal adjustments settle once, after ordinary surplus drift.
@@ -1527,18 +1587,25 @@
     if (!Q.active_mods) return;
     for (const id in Q.active_mods) {
       const entry = Q.active_mods[id];
-      if (!entry.active) continue;
-      entry.ticks_active += 1;
-      const exp = entry.def.expires;
-      if (exp && exp.year != null && exp.month != null) {
-        if (
-          Q.year > exp.year ||
-          (Q.year === exp.year && Q.month >= exp.month)
-        ) {
+      if (entry.active) {
+        entry.ticks_active += 1;
+        const exp = entry.def.expires;
+        if (exp && exp.year != null && exp.month != null) {
+          if (
+            Q.year > exp.year ||
+            (Q.year === exp.year && Q.month >= exp.month)
+          ) {
+            deactivateLaw(Q, id, undefined, true);
+          }
+        } else if (exp && exp.year != null && Q.year >= exp.year) {
           deactivateLaw(Q, id, undefined, true);
         }
-      } else if (exp && exp.year != null && Q.year >= exp.year) {
-        deactivateLaw(Q, id, undefined, true);
+      }
+      // A repeal's growth reversal counts economic months, active or not
+      // (after expiry, so a sunset this month counts this month too).
+      if (entry.gdp_reversal) {
+        if (entry.gdp_reversal.ticks_left === 0) delete entry.gdp_reversal;
+        else entry.gdp_reversal.ticks_left -= 1;
       }
     }
   }
@@ -1855,7 +1922,8 @@
       !Q.ecb_qe && (Q.year > 2015 || (Q.year === 2015 && Q.month >= 3))
         ? -0.4
         : 0.0;
-    const law_mod_gdp = mod(Q, "gdp_growth"); // <-- policy hook
+    // Policy hook: lasting effects plus impulses while their money settles.
+    const law_mod_gdp = mod(Q, "gdp_growth") + mod(Q, "gdp_impulse");
     const gdp_target =
       struc +
       gob_mod_gdp +
