@@ -21,6 +21,10 @@ const game = JSON.parse(readFileSync(resolve(__dirname, '../../out/game.json'), 
 
 type Q = Record<string, any>;
 
+// Unemployment would otherwise follow the opening recession (it costs jobs at
+// full strength since 2026-11-27), a macro force on support, not noise.
+const heldUnemployment = new WeakMap<Record<string, any>, number[]>();
+
 /** Boot a real game state, then hold every macro driver constant so the only
  *  force acting on support is step 4j. Any drift observed is noise, by
  *  construction. */
@@ -64,6 +68,7 @@ function quietGame({ activateTe = true, seed = 0 } = {}): Q {
       q.spa_te_active = true;
       (gameLib as any).spaSupportInject(q, 'te', 'rest', 0.06, 'abstain');
     }
+    heldUnemployment.set(q, [q.unemployment, q.spa_unemp_offset || 0]);
     return q;
   } finally {
     console.log = prevLog;
@@ -84,6 +89,11 @@ function tick(q: Q, months: number) {
       if (q.month > 12) {
         q.month = 1;
         q.year++;
+      }
+      const held = heldUnemployment.get(q);
+      if (held) {
+        [q.unemployment, q.spa_unemp_offset] = held;
+        q._prev_spa_unemp = held[0] + held[1];
       }
       (gameLib as any).engineTick(q);
     }

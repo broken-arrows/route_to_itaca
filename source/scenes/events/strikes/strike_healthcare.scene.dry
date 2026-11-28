@@ -74,7 +74,7 @@ on-arrival: {!
             if (response == "pressure") Q.party_resources -= 1;
             G.registerLaw(Q, {id:"primary_care_workload_agreement", title:"Twelve minutes per patient settlement",
                 fiscal_ticks:12,
-                targets:{welfare_index_growth:0.10, social_dissent_eq:-2, generalitat_surplus:-0.0125, gdp_impulse:0.12}});
+                targets:{welfare_index_growth:2, social_dissent_eq:-2, generalitat_surplus:-0.0125, gdp_impulse:0.12}});
             if ((Q.cat_coalition || []).concat(Q.cat_coalition_support || []).some(function (party) { return controlled.includes(party); }) &&
                 (Q.burdens_start_countdown > 0 || Q.burdens_start_trigger || Q.burdens_goal > 0 && Q.burdens_time > 0))
                 Q.burdens_done += 1;

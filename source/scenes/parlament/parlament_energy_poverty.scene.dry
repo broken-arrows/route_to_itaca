@@ -231,10 +231,10 @@ on-arrival: {!
             G.parlamentShift(Q, {from: author, to: {[backlash]: passageMiddleLoss}, constituencies: [c], demographics: ["middle"]});
         }
         if (ambitious) {
-            G.registerLaw(Q, {fiscal_ticks:12, id:"energy_poverty_protection_core",colour:"green",description:"Protections for households facing energy poverty have been strengthened.",title:"Energy-Poverty Protection",icon:"img/lightbulb_icon.svg",targets:{welfare_index_growth:0.08,generalitat_surplus:-0.005,social_dissent_eq:-1,gdp_impulse:0.04},ramp_ticks:2});
-            G.registerLaw(Q, {id:"energy_poverty_disconnection_ban",colour:"green",description:"Utility disconnections for protected households are banned by law.",title:"Utility Disconnection Ban",icon:"img/lightbulb_icon.svg",targets:{welfare_index_growth:0.10,gdp_growth:-0.01,social_dissent_eq:-1.5},ramp_ticks:2});
+            G.registerLaw(Q, {fiscal_ticks:12, id:"energy_poverty_protection_core",colour:"green",description:"Protections for households facing energy poverty have been strengthened.",title:"Energy-Poverty Protection",icon:"img/lightbulb_icon.svg",targets:{welfare_index_growth:1,generalitat_surplus:-0.005,social_dissent_eq:-1,gdp_impulse:0.04},ramp_ticks:2});
+            G.registerLaw(Q, {id:"energy_poverty_disconnection_ban",colour:"green",description:"Utility disconnections for protected households are banned by law.",title:"Utility Disconnection Ban",icon:"img/lightbulb_icon.svg",targets:{welfare_index_growth:1.5,gdp_growth:-0.01,social_dissent_eq:-1.5},ramp_ticks:2});
         } else {
-            G.registerLaw(Q, {fiscal_ticks:12, id:"energy_poverty_public_guarantee",colour:"green",description:"Access to essential utility supplies is guaranteed, with public-funded assistance if required.",title:"Essential-Supply Guarantee",icon:"img/lightbulb_icon.svg",targets:{welfare_index_growth:0.10,generalitat_surplus:-0.025,social_dissent_eq:-1.5,gdp_impulse:0.18},ramp_ticks:4});
+            G.registerLaw(Q, {fiscal_ticks:12, id:"energy_poverty_public_guarantee",colour:"green",description:"Access to essential utility supplies is guaranteed, with public-funded assistance if required.",title:"Essential-Supply Guarantee",icon:"img/lightbulb_icon.svg",targets:{welfare_index_growth:1.5,generalitat_surplus:-0.025,social_dissent_eq:-1.5,gdp_impulse:0.18},ramp_ticks:4});
         }
         Q.constitutional_energy_poverty_countdown = 24;
         if (!Q.countdowns.includes("constitutional_energy_poverty")) Q.countdowns.push("constitutional_energy_poverty");

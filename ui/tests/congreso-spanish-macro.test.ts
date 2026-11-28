@@ -140,11 +140,11 @@ describe('Congreso Spanish macro', () => {
     );
   });
 
-  it('keeps 20% of Generalitat welfare spending in the Spanish welfare series', () => {
-    const { base, generalitat } = compare(generalitat => shift(generalitat.WELFARE_SPENDING_BY_GEN, 0.2));
+  it('keeps 20% of the Generalitat welfare colour level in the Spanish welfare series', () => {
+    const { base, generalitat } = compare(generalitat => shift(generalitat.WELFARE_LEVEL_BY_GEN, 5));
     const catalan = generalitat.welfare_index - base.welfare_index;
     const spain = spanish(generalitat, 'welfare_index', 'spa_welfare_offset') - spanish(base, 'welfare_index', 'spa_welfare_offset');
-    expect(catalan).toBeGreaterThan(3);
+    expect(catalan).toBeGreaterThan(1);
     expect(spain / catalan).toBeCloseTo(0.2, 2);
   });
 
@@ -166,7 +166,9 @@ describe('Congreso Spanish macro', () => {
     tick(psoe, 24);
     const catalan = psoe.welfare_index - pp.welfare_index;
     const spain = spanish(psoe, 'welfare_index', 'spa_welfare_offset') - spanish(pp, 'welfare_index', 'spa_welfare_offset');
-    expect(spain).toBeGreaterThan(Math.abs(catalan) + 3);
+    // Half of Madrid's level reaches Catalonia too; Spain gets all of it.
+    expect(catalan).toBeGreaterThan(0.5);
+    expect(spain).toBeGreaterThan(catalan * 1.5);
   });
 
   it('pulls the Catalunya Congreso independence vote toward its Parlament share', () => {

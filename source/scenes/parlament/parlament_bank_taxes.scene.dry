@@ -117,7 +117,7 @@ on-arrival: {!
         }
 
         if (assets) {
-            G.registerLaw(Q, {fiscal_ticks:12, id:"nonproductive_corporate_assets_tax",colour:"green",description:"Commercial entities get taxed also based on their \"non-productive\" assets.",title:"Non-Productive Assets Tax",icon:"img/economy_icon.svg",targets:{generalitat_surplus:0.04,welfare_index_growth:0.02,social_dissent_eq:-0.5,gdp_impulse:-0.07},ramp_ticks:6});
+            G.registerLaw(Q, {fiscal_ticks:12, id:"nonproductive_corporate_assets_tax",colour:"green",description:"Commercial entities get taxed also based on their \"non-productive\" assets.",title:"Non-Productive Assets Tax",icon:"img/economy_icon.svg",targets:{generalitat_surplus:0.04,welfare_index_growth:0.5,social_dissent_eq:-0.5,gdp_impulse:-0.07},ramp_ticks:6});
         } else {
             G.registerLaw(Q, {fiscal_ticks:12, id:"bank_deposit_tax",colour:"green",description:"Credit institutions pay an extra tax based on deposits held in Catalonia. ", title: "Bank Deposits Tax",icon:"img/economy_icon.svg",targets:{generalitat_surplus:0.08,gdp_impulse:-0.14},ramp_ticks: 2});
             Q.constitutional_bank_taxes_appellant = (Q.spanish_coalition || []).map(function (party) {

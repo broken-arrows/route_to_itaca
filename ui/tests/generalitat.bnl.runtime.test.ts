@@ -90,11 +90,11 @@ describe('Economy modifier scaling', () => {
     q.public_salary_level = 2;
     adapter.goToScene('generalitat_setpolicy');
     maturity(q, 1);
-    expect(contribution(q, 'welfare_index_growth')).toBeCloseTo(0.14);
+    expect(contribution(q, 'welfare_index_growth')).toBeCloseTo(3);
     expect(contribution(q, 'generalitat_surplus')).toBeCloseTo(-0.025, 6); // High taxes +0.02, pay -0.045 (expansion .025 + improvement .02).
     q.public_salary_level = -1;
     adapter.goToScene('generalitat_setpolicy');
-    expect(q.active_mods.public_salary_cuts.def.targets.welfare_index_growth).toBe(-0.02);
+    expect(q.active_mods.public_salary_cuts.def.targets.welfare_index_growth).toBe(-1.5);
     expect(q.active_mods.public_salary_improvement.active).toBe(false);
   });
 
@@ -104,8 +104,8 @@ describe('Economy modifier scaling', () => {
       coalition_affairs_includes_ciu: true, coalition_affairs_concession_target: '' });
     adapter.goToScene('generalitat_coalition_card.concessions_ciu');
     expect(q.active_mods.general_cuts_1.def.targets).toEqual({
-      welfare_index_growth: -0.2, social_dissent_eq: 1, generalitat_surplus: 0.05,
-      unemployment_recovery: -0.1, gdp_impulse: -0.48,
+      welfare_index_growth: -4, social_dissent_eq: 1, generalitat_surplus: 0.05,
+      unemployment_recovery: -0.3, gdp_impulse: -0.48,
     });
     adapter.goToScene('generalitat_economy_card.revert_cuts');
     expect(q.economy_cuts).toBe(0);
@@ -162,7 +162,7 @@ describe('Business and Labour policies', () => {
     expect(q.government_budget).toBe(resources);
     expect(q.cup_endavant_dissent).toBe(1);
     maturity(q, 6);
-    expect(contribution(q, 'welfare_index_growth')).toBeCloseTo(0.12);
+    expect(contribution(q, 'welfare_index_growth')).toBeCloseTo(3);
     expect(contribution(q, 'social_dissent_eq')).toBe(-2);
     expect(lib.getLawsForUI(q).filter((law: any) => law.id.startsWith('bnl_inspection')).map((law: any) => law.id))
       .toEqual(['bnl_inspection2']);
@@ -171,10 +171,10 @@ describe('Business and Labour policies', () => {
   it('applies the nonlinear tourism curve, its bounds and neutral political round trips', () => {
     const { adapter, q } = setup({ player_party: 'cup', bnl_minister_party: 'cup' });
     const targets: Record<string, any> = {
-      '-2': { gdp_growth: -0.20, welfare_index_growth: 0.18, social_dissent_eq: -3 },
-      '-1': { gdp_growth: -0.08, welfare_index_growth: 0.10, social_dissent_eq: -1.5 },
-      '1': { gdp_growth: 0.15, welfare_index_growth: -0.15, social_dissent_eq: 2 },
-      '2': { gdp_growth: 0.18, welfare_index_growth: -0.35, social_dissent_eq: 4 },
+      '-2': { gdp_growth: -0.20, welfare_index_growth: 2, social_dissent_eq: -3 },
+      '-1': { gdp_growth: -0.08, welfare_index_growth: 1, social_dissent_eq: -1.5 },
+      '1': { gdp_growth: 0.15, welfare_index_growth: -1, social_dissent_eq: 2 },
+      '2': { gdp_growth: 0.18, welfare_index_growth: -2.5, social_dissent_eq: 4 },
     };
     for (const name of ['more', 'more', 'less', 'less', 'less', 'less', 'more', 'more']) {
       action(adapter, `tourism_${name}`);
@@ -262,8 +262,8 @@ describe('ICF budget approval', () => {
     expect(q.ciu_relations).toBe(relations);
     maturity(q, 6);
     expect(contribution(q, 'gdp_growth')).toBeCloseTo(branch === 'guarantees' ? 0.20 : 0.12);
-    expect(contribution(q, 'unemployment_recovery')).toBeCloseTo(branch === 'guarantees' ? 0.04 : 0.03);
-    expect(contribution(q, 'welfare_index_growth')).toBeCloseTo(branch === 'guarantees' ? 0 : 0.06);
+    expect(contribution(q, 'unemployment_recovery')).toBeCloseTo(branch === 'guarantees' ? 0.35 : 0.25);
+    expect(contribution(q, 'welfare_index_growth')).toBeCloseTo(branch === 'guarantees' ? 0 : 1.5);
     expect(contribution(q, 'generalitat_surplus')).toBeCloseTo(-0.01); // Lending -0.03, High taxes +0.02.
   });
 

@@ -75,7 +75,7 @@ on-arrival: {!
             G.registerLaw(Q, {id:"university_tuition_agreement", title:"University should not be a privilege",
                 fiscal_ticks:12,
                 description:"Public funding replaces a 30% reduction in university tuition fees.",
-                targets:{welfare_index_growth:0.05, social_dissent_eq:-1, generalitat_surplus:-0.01, gdp_impulse:0.07}});
+                targets:{welfare_index_growth:1.25, social_dissent_eq:-1, generalitat_surplus:-0.01, gdp_impulse:0.07}});
             if ((Q.cat_coalition || []).concat(Q.cat_coalition_support || []).some(function (party) { return controlled.includes(party); }) &&
                 (Q.burdens_start_countdown > 0 || Q.burdens_start_trigger || Q.burdens_goal > 0 && Q.burdens_time > 0))
                 Q.burdens_done += 1;

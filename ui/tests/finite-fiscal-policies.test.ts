@@ -43,6 +43,24 @@ describe('finite fiscal policy adjustments', () => {
     expect(q.generalitat_surplus).toBeCloseTo(-2,10);
   });
 
+  it('applies and gives back the unemployment level across curriculum swaps', () => {
+    // unemployment_recovery is a level held in live_effect: the in-place swap
+    // must leave the applied level there so the engine moves by the difference.
+    const {adapter,q}=neutralPolicyFixture();
+    q.education_policy_main='language'; q.education_policy_secondary='democratic';
+    adapter.goToScene('generalitat_setpolicy');
+    let applied=0;
+    const month=()=>{ tick(q); applied+=laws.mod(q,'unemployment_recovery'); };
+    for(let i=0;i<12;i++) month();
+    expect(applied).toBeCloseTo(0,10);
+    q.education_policy_main='vocational'; q.education_policy_secondary='science';
+    adapter.goToScene('generalitat_setpolicy'); month();
+    expect(applied).toBeCloseTo(.30+.10*.5,10);
+    q.education_policy_main='language'; q.education_policy_secondary='democratic';
+    adapter.goToScene('generalitat_setpolicy'); month();
+    expect(applied).toBeCloseTo(0,10);
+  });
+
   it.each([3,24,36])('reconciles curriculum focus changes at age %s without restarting benefits', age => {
     const {adapter,q}=neutralPolicyFixture();
     q.education_policy_main='language'; q.education_policy_secondary='democratic';
@@ -59,7 +77,7 @@ describe('finite fiscal policy adjustments', () => {
       const policy=q.active_mods.education_school_policy;
       expect(policy.ticks_active).toBe(age);
       expect(policy.def.electoral_transfers).toEqual([{marker:'preserved'}]);
-      expect(policy.live_effect.welfare_index_growth).toBeCloseTo(.1*Math.min(age/12,1));
+      expect(policy.live_effect.welfare_index_growth).toBeCloseTo(2.5*Math.min(age/12,1));
       expect(policy.live_effect.generalitat_surplus).toBe(0);
       adapter.goToScene('generalitat_setpolicy');
       expect(q.generalitat_surplus).toBeCloseTo(-2-.04*maturity,10);
@@ -70,7 +88,7 @@ describe('finite fiscal policy adjustments', () => {
     for(let i=age;i<40;i++) tick(q);
     expect(q.generalitat_surplus).toBeCloseTo(-2-.2775,10);
     expect(q.active_mods.education_school_policy.active).toBe(true);
-    expect(laws.mod(q,'welfare_index_growth')).toBeCloseTo(.075,10);
+    expect(laws.mod(q,'welfare_index_growth')).toBeCloseTo(1.875,10);
     laws.deactivateLaw(q,'education_school_policy');
     expect(q.generalitat_surplus).toBeCloseTo(-2,10);
   });
@@ -122,7 +140,7 @@ describe('finite fiscal policy adjustments', () => {
     for(let i=0;i<84;i++) tick(q);
     expect(q.generalitat_surplus).toBeCloseTo(opening-1,10);
     expect(q.active_mods.housing_public_stock.active).toBe(true);
-    expect(laws.mod(q,'welfare_index_growth')).toBeCloseTo(.14,10);
+    expect(laws.mod(q,'welfare_index_growth')).toBeCloseTo(3,10);
     expect(q.active_mods.housing_public_stock.live_effect.generalitat_surplus).toBe(0);
   });
 

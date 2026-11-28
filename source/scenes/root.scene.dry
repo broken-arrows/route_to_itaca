@@ -951,10 +951,10 @@ on-arrival: {!
     'PP_min': -0.3, 'PSOE_min': 0.225, 'Podemos': 0.3, 'Cs': 0.075
   };
 
-  Q.WELFARE_SPENDING_BY_GEN = {
-    'CiU': -0.55, 'CDC_ERC': -0.18,
-    'ART155': -0.60, 'JxCat': -0.10, 'PSC': 0.40, 'Comuns': 0.55,
-    'ERC': 0.25, 'CUP': 0.35, 'Cs': -0.10,
+  Q.WELFARE_LEVEL_BY_GEN = {
+    'CiU': -2.5, 'CDC_ERC': -1,
+    'ART155': -3, 'JxCat': -0.5, 'PSC': 2, 'Comuns': 2.5,
+    'ERC': 1, 'CUP': 1.5, 'Cs': -0.5,
     'player': 0.0
   };
 

@@ -1354,8 +1354,8 @@ on-arrival: {!
             colour:"green", icon:"img/economy_icon.svg", bnl_branch:Q.bnl_icf_branch, ramp_ticks:6,
             description:cooperative ? "Dedicated ICF finance supports cooperatives and social-economy enterprises alongside existing SME lending." :
                 "Expanded public guarantees improve business access to investment finance alongside existing SME lending.",
-            targets:cooperative ? {gdp_growth:0.04, unemployment_recovery:0.01, welfare_index_growth:0.06, generalitat_surplus:-0.02, gdp_impulse:0.24} :
-                {gdp_growth:0.12, unemployment_recovery:0.02, generalitat_surplus:-0.02, gdp_impulse:0.24}});
+            targets:cooperative ? {gdp_growth:0.04, unemployment_recovery:0.10, welfare_index_growth:1.5, generalitat_surplus:-0.02, gdp_impulse:0.24} :
+                {gdp_growth:0.12, unemployment_recovery:0.20, generalitat_surplus:-0.02, gdp_impulse:0.24}});
         if (["erc", "cup"].includes(voterSnapshot.electoral_origin)) {
             var voterOrigin = voterSnapshot.electoral_origin;
             var voterCabinet = voterSnapshot.electoral_cabinet || [];
@@ -1477,7 +1477,7 @@ on-arrival: {!
         if (Q.active_mods && Q.active_mods.healthcare_universal1) Q.active_mods.healthcare_universal1.hidden = true;
         G.registerLaw(Q, {fiscal_ticks:24, id:"healthcare_universal2", title:"True Universal Healthcare Access", colour:"green", icon:"img/health_icon.svg",
             description:"Universal entitlement to publicly funded healthcare has been funded for all residents, regardless of legal status.",
-            targets:{welfare_index_growth:0.05, generalitat_surplus:-0.02, social_dissent_eq:-1, gdp_impulse:0.19}, ramp_ticks:12});
+            targets:{welfare_index_growth:1.25, generalitat_surplus:-0.02, social_dissent_eq:-1, gdp_impulse:0.19}, ramp_ticks:12});
         var electoralOrigin = electoralProposal.electoral_origin || Q.player_party;
         var electoralMinister = electoralOrigin;
         for (var electoralList of ["jxsi", "jxcat"]) if (Q[electoralOrigin + "_in_" + electoralList]) electoralMinister = electoralList;
@@ -1675,7 +1675,7 @@ on-arrival: {!
         G.registerLaw(Q, {id:"territory_metro1", colour:"orange",
             description:"Under construction: completing Barcelona's L9/L10 Metro line.",
             title:"Metro L9/L10", icon:"img/subway_icon.svg",
-            targets:{generalitat_surplus:-0.01, unemployment_recovery:0.01}});
+            targets:{generalitat_surplus:-0.01, unemployment_recovery:0.10}});
         if (!Q.countdowns.includes("territory_metro1")) Q.countdowns.push("territory_metro1");
         Q.territory_metro1_countdown = 48;
         Q.active_mods["territory_metro1"].def.electoral_origin = voterSnapshot.electoral_origin;
@@ -1762,7 +1762,7 @@ on-arrival: {!
         G.registerLaw(Q, {id:"territory_metro2", colour:"orange",
             description:"Under construction: expanding Barcelona's L1 and L3 Metro lines.",
             title:"Metro L1/L3", icon:"img/subway_icon.svg",
-            targets:{generalitat_surplus:-0.01, unemployment_recovery:0.01}});
+            targets:{generalitat_surplus:-0.01, unemployment_recovery:0.10}});
         if (!Q.countdowns.includes("territory_metro2")) Q.countdowns.push("territory_metro2");
         Q.territory_metro2_countdown = 36;
         Q.active_mods["territory_metro2"].def.electoral_origin = voterSnapshot.electoral_origin;
@@ -2092,7 +2092,7 @@ on-arrival: {!
         G.deactivateLaw(Q, "territory_rail1", undefined, true);
         G.registerLaw(Q, {id:"territory_rail1", title:"Lleida-La Pobla Railway", colour:"orange",
             icon:"img/train_icon.svg", description:"Under deployment: revitalization the FGC Lleida-La Pobla line with new trains and improved services.",
-            targets:{generalitat_surplus:-0.005, unemployment_recovery:0.005}});
+            targets:{generalitat_surplus:-0.005, unemployment_recovery:0.05}});
         if (!Q.countdowns.includes("territory_rail1")) Q.countdowns.push("territory_rail1");
         Q.territory_rail1_countdown = 12;
         Q.active_mods["territory_rail1"].def.electoral_origin = voterSnapshot.electoral_origin;
@@ -2177,7 +2177,7 @@ on-arrival: {!
         G.deactivateLaw(Q, "territory_rail2", undefined, true);
         G.registerLaw(Q, {id:"territory_rail2", title:"Tarragona and Girona Train-Trams", colour:"orange",
             icon:"img/train_icon.svg", description:"Under construction: build-out train-tram networks in the Camp de Tarragona and the Girona counties.",
-            targets:{generalitat_surplus:-0.01, unemployment_recovery:0.01}});
+            targets:{generalitat_surplus:-0.01, unemployment_recovery:0.10}});
         if (!Q.countdowns.includes("territory_rail2")) Q.countdowns.push("territory_rail2");
         Q.territory_rail2_countdown = 36;
         Q.active_mods["territory_rail2"].def.electoral_origin = voterSnapshot.electoral_origin;

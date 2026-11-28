@@ -97,8 +97,8 @@ on-arrival: {!
             // spends mediation capacity, with no fiscal or public-pay change.
             G.registerLaw(Q, {id:"metal_collective_agreement", settlement:agreement,
                 title:"Metal-sector collective agreement",
-                targets:agreement == "workers" ? {welfare_index_growth:0.05, social_dissent_eq:-2} :
-                    agreement == "compromise" ? {welfare_index_growth:0.025, social_dissent_eq:-1} : {}});
+                targets:agreement == "workers" ? {welfare_index_growth:1.25, social_dissent_eq:-2} :
+                    agreement == "compromise" ? {welfare_index_growth:0.6, social_dissent_eq:-1} : {}});
             if ((Q.cat_coalition || []).concat(Q.cat_coalition_support || []).some(function (party) { return controlled.includes(party); }) &&
                 (Q.burdens_start_countdown > 0 || Q.burdens_start_trigger || Q.burdens_goal > 0 && Q.burdens_time > 0))
                 Q.burdens_done += 1;

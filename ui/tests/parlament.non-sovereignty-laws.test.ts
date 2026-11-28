@@ -131,7 +131,7 @@ describe('non-sovereignty law pilots', () => {
     const law = scene('parlament/parlament_urbanism.scene.dry');
 
     expect(law).not.toContain('Q.housing_mobilization');
-    expect(law).toContain('welfare_index_growth:0.12');
+    expect(law).toContain('welfare_index_growth:2,');
     expect(law).toContain('social_dissent_eq:-2');
   });
 });

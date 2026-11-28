@@ -105,7 +105,7 @@ on-arrival: {!
             id: "spanish_coalition_investment_" + Q.year + "_" + Q.month,
             title: strong ? "State Investment Programme" : "Limited State Investment Programme", colour: "green", icon: "img/economy_icon.svg",
             description: strong ? "With little debt to forgive, the Gobierno is now in the process of delivering a wide support package through a two-year programme of investment in Catalonia." : "With little debt to forgive, the Gobierno is now delivering a limited two-year investment programme in Catalonia.",
-            targets: {gdp_growth: strong ? 0.10 : 0.05, welfare_index_growth: strong ? 0.08 : 0.04},
+            targets: {gdp_growth: strong ? 0.10 : 0.05, welfare_index_growth: strong ? 2 : 1},
             ramp_ticks: 3, expires: {year: Q.year + 2, month: Q.month}
         });
     }

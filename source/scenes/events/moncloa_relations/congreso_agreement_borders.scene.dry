@@ -164,7 +164,7 @@ on-arrival: {!
     if (strong) Q.competence_borders = true;
 
     var id = "spanish_devolution_immigration";
-    var growth = strong ? 0.01 : 0.005;
+    var growth = strong ? 0.25 : 0.125;
     var old = Q.active_mods && Q.active_mods[id];
     if (!old || !old.active || old.def.targets.welfare_index_growth < growth) {
         var priorGrowth = old && old.active

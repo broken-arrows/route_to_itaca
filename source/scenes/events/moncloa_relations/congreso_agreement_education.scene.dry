@@ -169,7 +169,7 @@ on-arrival: {!
     Q.education_devolution_level = Math.max(Q.education_devolution_level || 0, strong ? 3 : 2);
     if (strong) Q.competence_education = true;
     law("spanish_devolution_education", strong ? "Full Catalan Education Autonomy" : "Expanded Education Powers", "img/education_icon.svg",
-        {welfare_index_growth:strong ? 0.16 : 0.08});
+        {welfare_index_growth:strong ? 3 : 2});
 
     Q.cat_spa_relations = Math.min(100, Q.cat_spa_relations + (strong ? 4 : 2));
     Q.congreso_delivery_result_level = Q.congreso_delivery_level;

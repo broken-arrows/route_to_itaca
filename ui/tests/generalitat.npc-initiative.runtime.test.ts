@@ -782,7 +782,7 @@ describe('NPC initiative responses and enactment', () => {
     propose(f, 'territory_livestock', -1);
     answer(f, 'accept');
     expect(f.q.territory_livestock).toBe(-1);
-    expect(f.q.active_mods.territory_livestock.def.targets.welfare_index_growth).toBe(0.025);
+    expect(f.q.active_mods.territory_livestock.def.targets.welfare_index_growth).toBe(0.6);
   });
 
   it('preserves the ATC baseline and requires the real LGBTI prerequisite', () => {

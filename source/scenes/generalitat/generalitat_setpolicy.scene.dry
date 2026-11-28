@@ -37,12 +37,12 @@ on-arrival: {!
                     G.registerLaw(Q, {fiscal_ticks:12, id:"education_public", title:"Public-Preferential Education",
                     colour:"green", icon:"img/education_icon.svg",
                     description: "In an attempt to achieve most of the original public-only education law intent, public schools and universities cover all education needs for all residents, and efforts have been made to make those top-tier institutions. Nonetheless, some private institutions still exists for those seeking alternatives to the official circuit.",
-                    targets:{welfare_index_growth: 0.45, social_dissent_eq: -0.6, generalitat_surplus: -0.055, gdp_impulse: 0.53 }});
+                    targets:{welfare_index_growth: 2.7, social_dissent_eq: -0.6, generalitat_surplus: -0.055, gdp_impulse: 0.53 }});
                 } else {
                     G.registerLaw(Q, {fiscal_ticks:12, id:"education_public", title:"Public-Only Education",
                     colour:"green", icon:"img/education_icon.svg",
                     description: "In a landmark law in the Parlament, private education has effectively been banned in Catalonia. Public schools and universities cover all education needs for all residents, and efforts have been made to make those top-tier institutions.",
-                    targets:{welfare_index_growth: 0.5, social_dissent_eq: -0.7, generalitat_surplus: -0.055, gdp_impulse: 0.53 }});
+                    targets:{welfare_index_growth: 3.0, social_dissent_eq: -0.7, generalitat_surplus: -0.055, gdp_impulse: 0.53 }});
                 }
                 Q.education_public = true;
             }
@@ -52,7 +52,7 @@ on-arrival: {!
                 G.registerLaw(Q, {fiscal_ticks:12, id:"education_modernization", title:"Modernized Education",
                 colour:"green", icon:"img/education_icon.svg",
                 description: "The public education system has received a modernization revamp, bringing dedicated caretakers for infants with diverse needs, digitalization aids for schools, and targeted training for educators facing the challenges of this century.",
-                targets:{welfare_index_growth: 0.2, social_dissent_eq: -0.5, generalitat_surplus: -0.025, gdp_impulse: 0.24 }});
+                targets:{welfare_index_growth: 2.5, social_dissent_eq: -0.5, generalitat_surplus: -0.025, gdp_impulse: 0.24 }});
             }
         case 1:
             if (!Q.education_expansion) {
@@ -60,7 +60,7 @@ on-arrival: {!
                 G.registerLaw(Q, {fiscal_ticks:12, id:"education_expansion", title:"Expanded Education Funding",
                 colour:"green", icon:"img/education_icon.svg",
                 description: "With extraordinary funding rounds and provisions, teacher-to-infant ratios have been reduced and school buildings have been refurbished.",
-                targets:{welfare_index_growth: 0.15, social_dissent_eq: -0.5, generalitat_surplus: -0.02, gdp_impulse: 0.19 }});
+                targets:{welfare_index_growth: 2.5, social_dissent_eq: -0.5, generalitat_surplus: -0.02, gdp_impulse: 0.19 }});
             }
             if (Q.education_spending < 3 && Q.education_public) {
                 G.deactivateLaw(Q, "education_public", undefined, true);
@@ -115,12 +115,12 @@ on-arrival: {!
                     G.registerLaw(Q, {fiscal_ticks:12, id:"education_privatized", title:"Private & Charter Education System",
                     colour:"red", icon:"img/education_icon.svg",
                     description: "The public education system is effectively a thing of the past. While some public schools exist to comply with the existing Spanish legal code, charter agreements remain the cornerstone of the education circuit, with purely-private schools gaining terrain each year.",
-                    targets:{welfare_index_growth:-0.8, social_dissent_eq:5, generalitat_surplus: 0.08, gdp_impulse: -0.77 }});
+                    targets:{welfare_index_growth:-7.1, social_dissent_eq:5, generalitat_surplus: 0.08, gdp_impulse: -0.77 }});
                 } else {
                     G.registerLaw(Q, {fiscal_ticks:12, id:"education_privatized", title:"De-facto Privatized Education System",
                     colour:"red", icon:"img/education_icon.svg",
                     description: "The public education system is effectively a thing of the past. While some guarantees for universal education access still exist via charter schools and education grants, the fact is that the most families and individuals have to bear the weight of schooling.",
-                    targets:{welfare_index_growth:-0.9, social_dissent_eq:5, generalitat_surplus: 0.10, gdp_impulse: -0.96 }});
+                    targets:{welfare_index_growth:-8, social_dissent_eq:5, generalitat_surplus: 0.10, gdp_impulse: -0.96 }});
                 }
                 Q.education_privatized = true;
             }
@@ -150,7 +150,7 @@ on-arrival: {!
                 G.registerLaw(Q, {fiscal_ticks:12, id:"education_ppp", title:"Extended Charter Education System",
                 colour:"red", icon:"img/education_icon.svg",
                 description: "Public spending in education has been reduced to record lows. Now, the system relies more than ever on charter schools and private family spending.",
-                targets:{welfare_index_growth:-0.2, social_dissent_eq:2, generalitat_surplus: 0.025, gdp_impulse: -0.24 }});
+                targets:{welfare_index_growth:-2.5, social_dissent_eq:2, generalitat_surplus: 0.025, gdp_impulse: -0.24 }});
                 Q.education_ppp = true;
             }
         case -1:
@@ -159,7 +159,7 @@ on-arrival: {!
                 colour:"red", icon:"img/education_icon.svg",
                 description: "Education spending has been cut, lowering the number of teachers hired and the resources received by schools in the public system.",
                 // Alongside Health and public pay, preserves inherited opening austerity.
-                targets:{welfare_index_growth:-0.02, social_dissent_eq:0.5, generalitat_surplus: 0.02, gdp_impulse: -0.19 }});
+                targets:{welfare_index_growth:-2.5, social_dissent_eq:0.5, generalitat_surplus: 0.02, gdp_impulse: -0.19 }});
                 Q.education_cuts = true;
             }
             if(Q.education_privatized) {
@@ -192,12 +192,12 @@ on-arrival: {!
                     G.registerLaw(Q, {fiscal_ticks:12, id:"healthcare_public", title:"Public-Preferential Healthcare",
                     colour:"green", icon:"img/health_icon.svg",
                     description: "In trying to preserve as much as the original law's intent, public hospitals and clinics cover all the range of health needs. Nonetheless, some minor private clinics and hospitals do still exist for those seeking alternatives to the public system.",
-                    targets:{welfare_index_growth: 0.2, social_dissent_eq: -4, generalitat_surplus: -0.06, gdp_impulse: 0.58 }});
+                    targets:{welfare_index_growth: 2.4, social_dissent_eq: -4, generalitat_surplus: -0.06, gdp_impulse: 0.58 }});
                 } else {
                     G.registerLaw(Q, {fiscal_ticks:12, id:"healthcare_public", title:"Public-Only Healthcare",
                     colour:"green", icon:"img/health_icon.svg",
                     description: "While some private clinics still exist for things like plastic surgery, healthcare coverage has been taken almost entirely out of private hands. Public hospitals and clinics cover all the range of health needs.",
-                    targets:{welfare_index_growth: 0.25, social_dissent_eq: -5, generalitat_surplus: -0.065, gdp_impulse: 0.62 }});
+                    targets:{welfare_index_growth: 3.0, social_dissent_eq: -5, generalitat_surplus: -0.065, gdp_impulse: 0.62 }});
                 }
                 Q.healthcare_public = true;
             }
@@ -207,7 +207,7 @@ on-arrival: {!
                 G.registerLaw(Q, {fiscal_ticks:12, id:"healthcare_dental", title:"Dental Coverage",
                 colour:"green", icon:"img/health_icon.svg",
                 description: "The Public Healthcare system has been expanded to include dental coverage. To make that happen, some private dentists have been converted into public services, while new clinics have been built specially for this purpose, guaranteeing everyone equal access to dental health.",
-                targets:{welfare_index_growth: 0.15, social_dissent_eq: -2, generalitat_surplus: -0.03, gdp_impulse: 0.29 }});
+                targets:{welfare_index_growth: 2.5, social_dissent_eq: -2, generalitat_surplus: -0.03, gdp_impulse: 0.29 }});
             }
         case 1:
             if (!Q.healthcare_expansion) {
@@ -215,7 +215,7 @@ on-arrival: {!
                 G.registerLaw(Q, {fiscal_ticks:12, id:"healthcare_expansion", title:"Expanded Healthcare Funding",
                 colour:"green", icon:"img/health_icon.svg",
                 description: "Extra funding has been allocated to expand the numbers of doctors and nurses, and to provide more and better health services through the public system, now including dedicated and better equipped mental health spaces.",
-                targets:{welfare_index_growth: 0.2, social_dissent_eq: -3, generalitat_surplus: -0.025, unemployment_recovery: 0.02, gdp_impulse: 0.24 }});
+                targets:{welfare_index_growth: 2.5, social_dissent_eq: -3, generalitat_surplus: -0.025, unemployment_recovery: 0.2, gdp_impulse: 0.24 }});
             }
             if (Q.healthcare_spending < 3 && Q.healthcare_public) {
                 G.deactivateLaw(Q, "healthcare_public", undefined, true);
@@ -270,12 +270,12 @@ on-arrival: {!
                     G.registerLaw(Q, {fiscal_ticks:12, id:"healthcare_privatized", title:"PPP Healthcare System",
                     colour:"red", icon:"img/health_icon.svg",
                     description: "The Constitutional Court has upheld private provision without requiring any publicly operated hospitals or clinics. The ministry finances guaranteed basic coverage through private providers, while broader services still depend heavily on private insurance or payments by patients.",
-                    targets:{welfare_index_growth:-0.5, social_dissent_eq:10, generalitat_surplus: 0.1, gdp_impulse: -0.96 }});
+                    targets:{welfare_index_growth:-5.7, social_dissent_eq:10, generalitat_surplus: 0.1, gdp_impulse: -0.96 }});
                 } else {
                     G.registerLaw(Q, {fiscal_ticks:12, id:"healthcare_privatized", title:"De-facto Private Healthcare",
                     colour:"red", icon:"img/health_icon.svg",
                     description: "The Catalan Public Health service has been de-facto dismantled. Some provisions exist for the Generalitat to finance some procedures through private clinics, but not only there are no longer any publicly-operated health centers, in practice the vast majority of procedures are mostly paid by individual patients.",
-                    targets:{welfare_index_growth:-0.7, social_dissent_eq:12, generalitat_surplus: 0.12, gdp_impulse: -1.15 }});
+                    targets:{welfare_index_growth:-8, social_dissent_eq:12, generalitat_surplus: 0.12, gdp_impulse: -1.15 }});
                 }
                 Q.healthcare_privatized = true;
             }
@@ -305,7 +305,7 @@ on-arrival: {!
                 G.registerLaw(Q, {fiscal_ticks:12, id:"healthcare_copaid", title:"Co-paid Health Scheme",
                 colour:"red", icon:"img/health_icon.svg",
                 description: "Non-urgent health procedures now need to be partially paid by the patient, allowing public spending to be further reduced.",
-                targets:{welfare_index_growth:-0.15, social_dissent_eq:4, generalitat_surplus: 0.03, gdp_impulse: -0.29 }});
+                targets:{welfare_index_growth:-2.5, social_dissent_eq:4, generalitat_surplus: 0.03, gdp_impulse: -0.29 }});
                 Q.healthcare_copaid = true;
             }
         case -1:
@@ -313,7 +313,7 @@ on-arrival: {!
                 G.registerLaw(Q, {fiscal_ticks:12, id:"healthcare_cuts", title:"Healthcare Spending Cut",
                 colour:"red", icon:"img/health_icon.svg",
                 description: "Budget for Healthcare spending has been cut across the board, leading to worse working conditions, longer queues and waiting times, and overall degraded service for all those relying in the public health system.",
-                targets:{welfare_index_growth:-0.04, social_dissent_eq:1, generalitat_surplus: 0.025, gdp_impulse: -0.24 }});
+                targets:{welfare_index_growth:-2.5, social_dissent_eq:1, generalitat_surplus: 0.025, gdp_impulse: -0.24 }});
                 Q.healthcare_cuts = true;
             }
             if(Q.healthcare_privatized) {
@@ -345,19 +345,19 @@ on-arrival: {!
         {id:"public_salary_cuts", applies:Q.public_salary_level < 0,
             title:"Public-Sector Pay Cuts", colour:"red",
             description:"Pay restraint and suspended double-payments have resulted in reduced salaries across the Generalitat's public workforce.",
-            targets:{welfare_index_growth:-0.02, social_dissent_eq:0.5, generalitat_surplus:0.02, gdp_impulse:-0.19}},
+            targets:{welfare_index_growth:-1.5, social_dissent_eq:0.5, generalitat_surplus:0.02, gdp_impulse:-0.19}},
         {id:"public_salary_deep_cuts", applies:Q.public_salary_level == -2,
             title:"Severe Public-Sector Pay Reductions", colour:"red",
             description:"Additional reductions to Generalitat-controlled supplements and compensation place a further burden on public employees.",
-            targets:{welfare_index_growth:-0.04, social_dissent_eq:1, generalitat_surplus:0.025, gdp_impulse:-0.24}},
+            targets:{welfare_index_growth:-1.5, social_dissent_eq:1, generalitat_surplus:0.025, gdp_impulse:-0.24}},
         {id:"public_salary_improvement", applies:Q.public_salary_level > 0,
             title:"Improved Public-Sector Pay", colour:"green",
             description:"Negotiated improvements to public-service workers have been approved.",
-            targets:{welfare_index_growth:0.06, social_dissent_eq:-0.5, generalitat_surplus:-0.02, gdp_impulse:0.19}},
+            targets:{welfare_index_growth:1.5, social_dissent_eq:-0.5, generalitat_surplus:-0.02, gdp_impulse:0.19}},
         {id:"public_salary_expansion", applies:Q.public_salary_level == 2,
             title:"Broad Public-Sector Pay Improvements", colour:"green",
             description:"Further improvements to Generalitat-overseen public workers have led to a betterment of conditions across the board.",
-            targets:{welfare_index_growth:0.08, social_dissent_eq:-1, generalitat_surplus:-0.025, gdp_impulse:0.24}}
+            targets:{welfare_index_growth:1.5, social_dissent_eq:-1, generalitat_surplus:-0.025, gdp_impulse:0.24}}
     ];
     salaryPolicies.forEach(function (policy) {
         if (!policy.applies) {
@@ -382,10 +382,10 @@ on-arrival: {!
     // Tourism has one current package; union preference is hidden preparation
     // for future mobilisation events, with no standing macroeconomic reward.
     var tourismTargets = {
-        "-2":{gdp_growth:-0.20, welfare_index_growth:0.18, social_dissent_eq:-3},
-        "-1":{gdp_growth:-0.08, welfare_index_growth:0.10, social_dissent_eq:-1.5},
-        "1":{gdp_growth:0.15, welfare_index_growth:-0.15, social_dissent_eq:2},
-        "2":{gdp_growth:0.18, welfare_index_growth:-0.35, social_dissent_eq:4}
+        "-2":{gdp_growth:-0.20, welfare_index_growth:2, social_dissent_eq:-3},
+        "-1":{gdp_growth:-0.08, welfare_index_growth:1, social_dissent_eq:-1.5},
+        "1":{gdp_growth:0.15, welfare_index_growth:-1, social_dissent_eq:2},
+        "2":{gdp_growth:0.18, welfare_index_growth:-2.5, social_dissent_eq:4}
     };
     var tourism = (Q.active_mods || {}).bnl_tourism;
     if (Q.bnl_tourism_level == 0) G.deactivateLaw(Q, "bnl_tourism", undefined, true);
@@ -414,15 +414,15 @@ on-arrival: {!
                 "Energy and territorial planning are coordinating a broader renewable rollout under the Climate Change Law.",
                 "Renewables have priority across energy and land-use projects all across departments and ministries."],
             icon:"img/leaf_icon.svg", ramp:6,
-            targets:[{}, {gdp_growth:0.005, welfare_index_growth:0.015, generalitat_surplus:-0.002},
-                {gdp_growth:0.01, welfare_index_growth:0.03, generalitat_surplus:-0.004, gdp_impulse:0.05},
-                {gdp_growth:0.015, welfare_index_growth:0.045, generalitat_surplus:-0.006, gdp_impulse:0.07}]},
+            targets:[{}, {gdp_growth:0.005, welfare_index_growth:0.4, generalitat_surplus:-0.002},
+                {gdp_growth:0.01, welfare_index_growth:0.75, generalitat_surplus:-0.004, gdp_impulse:0.05},
+                {gdp_growth:0.015, welfare_index_growth:1.1, generalitat_surplus:-0.006, gdp_impulse:0.07}]},
         {id:"territory_livestock", level:Q.territory_livestock,
             title:["", "Agricultural Policy"], icon:"img/leaf_icon.svg",
-            targets:{"-2":{gdp_growth:0.04, welfare_index_growth:0.05, generalitat_surplus:-0.006, gdp_impulse:0.07},
-                "-1":{gdp_growth:0.02, welfare_index_growth:0.025, generalitat_surplus:-0.003, gdp_impulse:0.04},
-                "1":{welfare_index_growth:-0.035, social_dissent_eq:1},
-                "2":{welfare_index_growth:-0.07, social_dissent_eq:2}}},
+            targets:{"-2":{gdp_growth:0.04, welfare_index_growth:1.25, generalitat_surplus:-0.006, gdp_impulse:0.07},
+                "-1":{gdp_growth:0.02, welfare_index_growth:0.6, generalitat_surplus:-0.003, gdp_impulse:0.04},
+                "1":{welfare_index_growth:-0.9, social_dissent_eq:1},
+                "2":{welfare_index_growth:-1.75, social_dissent_eq:2}}},
         {id:"territory_water", level:Q.territory_water,
             title:["", "Water Management and Drought Preparedness", "Public Water Facilities", "Public Water Supply and Management"],
             description:["", "Water installations and collection systems have been refurbished, and new plans for water crisis management have been put in place.",
@@ -430,16 +430,16 @@ on-arrival: {!
                 "Supply and management of water resources has mostly been transferred away from private operators across Catalonia."],
             icon:"img/water_icon.svg",
             targets:[{},
-                {welfare_index_growth:0.02, generalitat_surplus:-0.003, gdp_impulse:0.04},
-                {gdp_growth:0.01, welfare_index_growth:0.05, generalitat_surplus:-0.015, gdp_impulse:0.18},
-                {gdp_growth:0.02, welfare_index_growth:0.07, generalitat_surplus:-0.02, gdp_impulse:0.24}]},
+                {welfare_index_growth:0.5, generalitat_surplus:-0.003, gdp_impulse:0.04},
+                {gdp_growth:0.01, welfare_index_growth:1.25, generalitat_surplus:-0.015, gdp_impulse:0.18},
+                {gdp_growth:0.02, welfare_index_growth:1.75, generalitat_surplus:-0.02, gdp_impulse:0.24}]},
         {id:"territory_tmobilitat", level:Q.territory_tmobilitat,
             title:["", "T-Mobilitat", "Catalonia-Wide T-mobilitat"],
             description:["", "A unified, contactless ticketing system for public transportation has been deployed in the Barcelona metropolitan area.",
                 "Electronic ticketing technology and operation has been under public control, and has been deployed all around Catalonia."],
             icon:"img/territory_icon.svg",
-            targets:[{}, {gdp_growth:0.01, welfare_index_growth:0.03, generalitat_surplus:-0.005, gdp_impulse:0.06},
-                {gdp_growth:0.025, welfare_index_growth:0.06, generalitat_surplus:-0.015, gdp_impulse:0.18}]}
+            targets:[{}, {gdp_growth:0.01, welfare_index_growth:0.75, generalitat_surplus:-0.005, gdp_impulse:0.06},
+                {gdp_growth:0.025, welfare_index_growth:1.5, generalitat_surplus:-0.015, gdp_impulse:0.18}]}
     ];
     for (var policy of territoryPackages) {
         var previous = (Q.active_mods || {})[policy.id];
@@ -478,23 +478,23 @@ on-arrival: {!
     if (Q.bnl_icf_level >= 1 && !(Q.active_mods || {}).bnl_icf1) {
         G.registerLaw(Q, {fiscal_ticks:12, id:"bnl_icf1", title:"Expanded Public Lending", colour:"green", icon:"img/economy_icon.svg",
             description:"The ICF now offers improved access to credit for the self-employed and small business.",
-            ramp_ticks:6, targets:{gdp_growth:0.08, unemployment_recovery:0.02, generalitat_surplus:-0.01, gdp_impulse:0.12}});
+            ramp_ticks:6, targets:{gdp_growth:0.08, unemployment_recovery:0.15, generalitat_surplus:-0.01, gdp_impulse:0.12}});
     }
     if (Q.bnl_inspection_level >= 1 && !(Q.active_mods || {}).bnl_inspection1) {
         G.registerLaw(Q, {fiscal_ticks:12, id:"bnl_inspection1", title:"Strengthened labour inspections", colour:"green", icon:"img/labour_icon.svg",
             description:"Additional inspectors and enforcement resources have been deployed.",
-            ramp_ticks:6, targets:{welfare_index_growth:0.06, social_dissent_eq:-1, generalitat_surplus:-0.01, gdp_impulse:0.10}});
+            ramp_ticks:6, targets:{welfare_index_growth:1.5, social_dissent_eq:-1, generalitat_surplus:-0.01, gdp_impulse:0.10}});
     }
     if (Q.bnl_inspection_level >= 2 && !(Q.active_mods || {}).bnl_inspection2) {
         G.registerLaw(Q, {fiscal_ticks:12, id:"bnl_inspection2", title:"Intensify enforcement against persistent labour violations", colour:"green", icon:"img/labour_icon.svg",
             description:"Additional inspectors and enforcement resources address labour-law violations.",
-            ramp_ticks:6, targets:{welfare_index_growth:0.06, social_dissent_eq:-1, generalitat_surplus:-0.01, gdp_impulse:0.10}});
+            ramp_ticks:6, targets:{welfare_index_growth:1.5, social_dissent_eq:-1, generalitat_surplus:-0.01, gdp_impulse:0.10}});
     }
     if (Q.bnl_inspection_level >= 2 && (Q.active_mods || {}).bnl_inspection1) Q.active_mods.bnl_inspection1.hidden = true;
     if (Q.healthcare_universal_level >= 1 && !(Q.active_mods || {}).healthcare_universal1) {
         G.registerLaw(Q, {fiscal_ticks:12, id:"healthcare_universal1", title:"Broader Healthcare Access", colour:"green", icon:"img/health_icon.svg",
             description:"Healthcare access has been expanded, with better rural reach and improved administrative protocols, erasing many of the previously existing barriers.",
-            targets:{welfare_index_growth:0.05, generalitat_surplus:-0.01, social_dissent_eq:-1, gdp_impulse:0.10}, ramp_ticks:6});
+            targets:{welfare_index_growth:1.25, generalitat_surplus:-0.01, social_dissent_eq:-1, gdp_impulse:0.10}, ramp_ticks:6});
     }
     if (Q.healthcare_sexual_level >= 1 && !(Q.active_mods || {}).healthcare_reproductive) {
         G.registerLaw(Q, {fiscal_ticks:12, id:"healthcare_reproductive", title:"Guaranteed Abortion and Reproductive Healthcare Access", colour:"green", icon:"img/health_icon.svg",
@@ -525,12 +525,12 @@ on-arrival: {!
         Q.active_mods.institutional_alignment.hidden = true;
     }
     var curriculumProfiles = {
-        language:{name:"Catalan-language protection",targets:{welfare_index_growth:0.05, generalitat_surplus:-0.01, social_dissent_eq:-1, cat_spa_relations:-0.10}},
-        democratic:{name:"Democratic schooling and coeducation",targets:{welfare_index_growth:0.05, generalitat_surplus:-0.01, social_dissent_eq:-1}},
-        humanities:{name:"Humanities and cultural education",targets:{gdp_growth:0.05, welfare_index_growth:0.04, generalitat_surplus:-0.01}},
-        science:{name:"Science and digital skills",targets:{gdp_growth:0.10, unemployment_recovery:0.02, generalitat_surplus:-0.02}},
-        vocational:{name:"Vocational training and industry integration",targets:{gdp_growth:0.08, unemployment_recovery:0.04, welfare_index_growth:0.02, generalitat_surplus:-0.02}},
-        segregation:{name:"Anti-segregation methods",targets:{unemployment_recovery:0.02, welfare_index_growth:0.10, generalitat_surplus:-0.03, social_dissent_eq:-2}}
+        language:{name:"Catalan-language protection",targets:{welfare_index_growth:1.25, generalitat_surplus:-0.01, social_dissent_eq:-1, cat_spa_relations:-0.10}},
+        democratic:{name:"Democratic schooling and coeducation",targets:{welfare_index_growth:1.25, generalitat_surplus:-0.01, social_dissent_eq:-1}},
+        humanities:{name:"Humanities and cultural education",targets:{gdp_growth:0.05, welfare_index_growth:1, generalitat_surplus:-0.01}},
+        science:{name:"Science and digital skills",targets:{gdp_growth:0.10, unemployment_recovery:0.10, generalitat_surplus:-0.02}},
+        vocational:{name:"Vocational training and industry integration",targets:{gdp_growth:0.08, unemployment_recovery:0.30, welfare_index_growth:0.5, generalitat_surplus:-0.02}},
+        segregation:{name:"Anti-segregation methods",targets:{unemployment_recovery:0.10, welfare_index_growth:2.5, generalitat_surplus:-0.03, social_dissent_eq:-2}}
     };
     var main = Q.education_policy_main, secondary = Q.education_policy_secondary;
     if (curriculumProfiles[main] && curriculumProfiles[secondary]) {
@@ -557,8 +557,13 @@ on-arrival: {!
                 policy.def = definition;
                 delete policy.colour;
                 policy.hidden = false;
+                // The unemployment level already applied stays recorded, so the
+                // engine moves by the difference on its next economic month.
+                var heldUnemployment = policy.live_effect.unemployment_recovery;
                 policy.live_effect = {};
                 for (var target of Object.keys(targets)) policy.live_effect[target] = targets[target] * Math.min(policy.ticks_active / 12, 1);
+                if (heldUnemployment) policy.live_effect.unemployment_recovery = heldUnemployment;
+                else delete policy.live_effect.unemployment_recovery;
                 if (definition.fiscal_ticks != null) policy.live_effect.generalitat_surplus = 0;
             } else {
                 definition.fiscal_ticks = 24;

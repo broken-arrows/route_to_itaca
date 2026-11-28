@@ -1336,7 +1336,7 @@
   //     colour: "green",               // gray | orange | red | green
   //     description: "Limits rent increases for protected tenants.",
   //     targets: {
-  //       welfare_index_growth: 0.15,    // added into welfare_delta each tick
+  //       welfare_index_growth: 0.15,    // points of the welfare target while active
   //       gdp_growth:          -0.10,    // added into gdp_target each tick
   //       social_dissent_eq:   -3.0,     // added into dissent equilibrium
   //     },
@@ -1401,8 +1401,8 @@
   // | --------------------- | ----------------------------------------------- | ---------------------------------------------------------------- | ------------ | ------------ | ------------ |
   // | gdp_growth            | gdp_target (then AR-blended, damped ~28-72%)    | noise σ=0.28; colour ≤±0.3 each; qe_strip=-0.4; indy_drag ≤-1.2  | ±0.05–0.15   | ±0.15–0.35   | ±0.35–0.8    |
   // | gdp_impulse           | gdp_target, only inside the fiscal window       | finite fiscal laws only; repeal mirrors the settled share once   | sizing rule  | below        |              |
-  // | unemployment_recovery | u_delta directly                                | natural u_delta ≈ -0.9 to +0.6/tick cat_engine.js                | ±0.02–0.08   | ±0.08–0.2    | ±0.2–0.4     |
-  // | welfare_index_growth  | welfare_delta, pre-cap                          | delta capped to [-1.2, +0.8]/tick cat_engine.js                  | ±0.05–0.15   | ±0.15–0.4    | ±0.4–0.8     |
+  // | unemployment_recovery | LEVEL (points) held while active; repeal returns it | growth: recession up to 1.5/pt, recovery up to 2.25/pt (annual) | ±0.05–0.15   | ±0.15–0.4    | ±0.4–0.8     |
+  // | welfare_index_growth  | LEVEL (points) of the welfare target            | closes 4% (cut) / 2% (rebuild) of the gap a month; colour ≤±3     | ±0.5–1.5     | ±1.5–4       | ±4–8         |
   // | generalitat_surplus   | FINITE TOTAL adjustment (see below)              | no party drift; cycle .1 x gap change + .1 x its change 12 months later; noise sigma=.05 | +/-.03-.10   | +/-.10-.30   | +/-.30-.80   |
   // | cat_spa_relations     | cat_spa_drift                                   | normal ±0.15; ART155 shock=-2.0; noise σ=0.6 cat_engine.js       | ±0.1–0.3     | ±0.3–0.8     | ±0.8–2.0     |
   // | independence_trust    | trust_drift                                     | normal +0.06; ART155 penalty=-1.8; noise σ=0.4 cat_engine.js     | ±0.1–0.3     | ±0.3–0.8     | ±0.8–1.8     |
@@ -1436,8 +1436,14 @@
     ) {
       deactivateLaw(Q, lawDef.id);
     }
-    // A repealed law's pending growth reversal outlives its re-enactment.
+    // A repealed law's pending growth reversal outlives its re-enactment, and
+    // its current level carries over so the new entry is not counted twice.
     const pendingReversal = Q.active_mods[lawDef.id]?.gdp_reversal;
+    const heldLevels = {};
+    for (const key of LEVEL_TARGETS) {
+      const held = Q.active_mods[lawDef.id]?.live_effect?.[key];
+      if (held) heldLevels[key] = held;
+    }
     Q.mod_log = Q.mod_log || [];
     Q.active_mods[lawDef.id] = {
       def: lawDef,
@@ -1446,7 +1452,7 @@
       ticks_active: 0,
       // live_effect is recomputed every tick by resolveMods(); UI reads this
       // to show "current contribution" per target without recalculating.
-      live_effect: {},
+      live_effect: heldLevels,
     };
     if (pendingReversal)
       Q.active_mods[lawDef.id].gdp_reversal = pendingReversal;
@@ -1512,6 +1518,11 @@
     });
   }
 
+  // Targets that are levels held while a law is active: mod() returns the
+  // month's CHANGE of their sum (each call consumes it, so call it once per
+  // economic month).
+  const LEVEL_TARGETS = new Set(["unemployment_recovery"]);
+
   // Sums the live, ramp-scaled contribution of every active law for one
   // target key. Called from inside the tick formulas below.
   function mod(Q, targetKey) {
@@ -1539,6 +1550,22 @@
         const contrib = (settling ? impulse * ramp : 0) + reversal;
         total += contrib;
         entry.live_effect.gdp_impulse = contrib;
+        continue;
+      }
+      if (LEVEL_TARGETS.has(targetKey)) {
+        // A level held while the law is active: return this month's change
+        // of it. live_effect keeps the level now applied, so a repeal (or a
+        // law gone inactive) gives back exactly what it holds.
+        const raw = def.targets ? def.targets[targetKey] : undefined;
+        const prev = entry.live_effect[targetKey] || 0;
+        if (raw === undefined && !prev) continue;
+        const scale =
+          def.ramp_ticks > 0
+            ? clamp(entry.ticks_active / def.ramp_ticks, 0, 1)
+            : 1;
+        const now = entry.active && raw !== undefined ? raw * scale : 0;
+        entry.live_effect[targetKey] = now;
+        total += now - prev;
         continue;
       }
       if (!entry.active) continue;
@@ -1818,9 +1845,24 @@
 
   // Macro responses shared by the Catalan series and the derived Spanish one
   // (step 7b), so both stay on the same formulas.
-  // Monthly unemployment change caused by growth:
-  function unemploymentFromGrowth(gdp_m, recover) {
-    return gdp_m < 0 ? -gdp_m * 0.3 : -gdp_m * recover;
+  // Monthly unemployment change caused by growth. A recession costs jobs at
+  // full strength up to `full_below`, fading to `fades_to` of it at `at`: the
+  // jobs left in a deep slump are the core ones (2009: GDP ~-4%, unemployment
+  // 9 -> 16). `unemployment` is the rate before this month's change.
+  const RECESSION_JOB_LOSS = {
+    max: 1.5,
+    full_below: 15,
+    fades_to: 0.2,
+    at: 25,
+  };
+  function unemploymentFromGrowth(gdp_m, recover, unemployment) {
+    if (gdp_m >= 0) return -gdp_m * recover;
+    const r = RECESSION_JOB_LOSS;
+    return (
+      -gdp_m *
+      r.max *
+      clamp((r.at - unemployment) / (r.at - r.full_below), r.fades_to, 1)
+    );
   }
   // Social dissent equilibrium caused by unemployment and welfare:
   function dissentPressure(unemployment, welfare) {
@@ -1834,14 +1876,28 @@
   // Spain's structural unemployment gap over Catalonia, the value root.start
   // gives spa_unemp_offset; the rest of that offset is derived (step 7b).
   const SPA_UNEMP_STRUCTURAL_OFFSET = 5.0;
-  // Madrid's monthly welfare policy in the Spanish series, by gob_key;
-  // PP_abs applies while the PP Gobierno holds an absolute majority.
+  // Madrid's welfare policy by gob_key: a level (points), bounded like the
+  // Generalitat's colour, not a monthly push. The Spanish target gets all of
+  // it, the Catalan target madrid_share of it (pensions, benefits and State
+  // decrees reach Catalans too). PP_abs applies while the PP Gobierno holds an
+  // absolute majority.
   const SPA_WELFARE_BY_GOB = {
-    PP_abs: -0.45,
-    PP_min: -0.1,
-    PSOE_min: 0.15,
-    Podemos: 0.3,
-    Cs: -0.05,
+    PP_abs: -4,
+    PP_min: -1,
+    PSOE_min: 1.5,
+    Podemos: 3,
+    Cs: -0.5,
+  };
+  // Welfare target (points) and the monthly share of the gap it closes: cuts
+  // bite faster than rebuilding (user). base/unemp/unemp_ref are calibrated
+  // on the recorded IRL-like and random batches.
+  const WELFARE_TARGET = {
+    base: 70,
+    unemp: 0.8,
+    unemp_ref: 10,
+    madrid_share: 0.5,
+    cut_rate: 0.04,
+    rebuild_rate: 0.02,
   };
   // Podemos channeling relaxes toward a target set by Spanish dissent: a
   // logistic step from `floor` (calm Spain: Podemos keeps a core it channels)
@@ -1949,13 +2005,12 @@
       clamp((Q.unemployment - 10) / 10, 0.2, 1.5) *
       (Q.GEN_UNEMP_MOD[gen_key] || 1.0) *
       (Q.GOB_UNEMP_MOD[gob_key] || 1.0);
-    const law_mod_unemp = mod(Q, "unemployment_recovery"); // <-- policy hook
-    // Below 10%, net employment-policy gains taper from full strength to
-    // one fifth at zero. Job losses and recession effects are not softened.
-    const policy_recovery_scale = clamp(0.2 + Q.unemployment * 0.08, 0.2, 1);
-    const law_unemp_effect =
-      law_mod_unemp > 0 ? law_mod_unemp * policy_recovery_scale : law_mod_unemp;
-    const u_delta = unemploymentFromGrowth(gdp_m, recover) - law_unemp_effect;
+    // Laws hold unemployment down by a level (points; positive lowers it):
+    // this is the month's change of that level, consumed once per economic
+    // month (a level, unlike a flow, needs no taper near zero).
+    const law_unemp_effect = runEconomy ? mod(Q, "unemployment_recovery") : 0; // <-- policy hook
+    const u_delta =
+      unemploymentFromGrowth(gdp_m, recover, Q.unemployment) - law_unemp_effect;
     if (runEconomy) {
       Q.unemployment = clamp(Q.unemployment + u_delta, 0, 36);
       Q.unemployment_change = getArrowBadUp(prev_unemployment, Q.unemployment);
@@ -2114,20 +2169,36 @@
     }
 
     // 4. WELFARE
-    const spending_pressure = Q.WELFARE_SPENDING_BY_GEN[gen_key] || 0;
-    const gdp_welfare_boost = gdp_m * 0.1;
-    const law_mod_welfare_growth = mod(Q, "welfare_index_growth"); // <-- policy hook
+    // Welfare moves toward a moving target: base + the government's colour
+    // level + law levels + part of Madrid's level - unemployment above a
+    // reference. Cuts bite at cut_rate of the gap a month, rebuilding is
+    // slower; scene shocks fade back toward the target the same way.
+    const welfare_colour = (Q.WELFARE_LEVEL_BY_GEN || {})[gen_key] || 0;
+    const welfare_laws = mod(Q, "welfare_index_growth"); // <-- policy hook
+    const madrid_welfare =
+      gob_key === "PP_min" && Q.pp_congreso_s >= Q.congreso_s_majority
+        ? SPA_WELFARE_BY_GOB.PP_abs
+        : SPA_WELFARE_BY_GOB[gob_key] || 0;
+    const welfare_target =
+      WELFARE_TARGET.base +
+      welfare_colour +
+      welfare_laws +
+      WELFARE_TARGET.madrid_share * madrid_welfare -
+      WELFARE_TARGET.unemp *
+        Math.max(0, Q.unemployment - WELFARE_TARGET.unemp_ref);
+    const welfare_noise = runEconomy ? gaussianRandom(Q, 0, 0.2) : 0;
     if (runEconomy) {
-      let welfare_delta =
-        spending_pressure +
-        gdp_welfare_boost +
-        law_mod_welfare_growth +
-        gaussianRandom(Q, 0, 0.2);
-      welfare_delta =
-        welfare_delta > 0
-          ? Math.min(welfare_delta, 0.8)
-          : Math.max(welfare_delta, -1.2);
-      Q.welfare_index = clamp(Q.welfare_index + welfare_delta, 20, 100);
+      const rate =
+        welfare_target < Q.welfare_index
+          ? WELFARE_TARGET.cut_rate
+          : WELFARE_TARGET.rebuild_rate;
+      Q.welfare_index = clamp(
+        Q.welfare_index +
+          rate * (welfare_target - Q.welfare_index) +
+          welfare_noise,
+        20,
+        100,
+      );
     }
 
     // 5. CAT-SPA RELATIONS
@@ -2265,6 +2336,7 @@
         unemploymentFromGrowth(
           (Q.gdp_growth + Q.spa_gdp_offset) / 12,
           spa_recover,
+          prev_unemployment + spa_before.unemp,
         ) -
         0.2 * law_unemp_effect;
       Q.spa_unemp_offset =
@@ -2273,16 +2345,22 @@
           0,
           36,
         ) - Q.unemployment;
-      const madrid_welfare =
-        gob_key === "PP_min" && Q.pp_congreso_s >= Q.congreso_s_majority
-          ? SPA_WELFARE_BY_GOB.PP_abs
-          : SPA_WELFARE_BY_GOB[gob_key] || 0;
+      // Spanish welfare follows the same rule toward its own target: 20% of
+      // the Generalitat's levels plus all of Madrid's, with the month's noise.
+      const spa_welfare_target =
+        welfare_target -
+        0.8 * (welfare_colour + welfare_laws) +
+        (1 - WELFARE_TARGET.madrid_share) * madrid_welfare;
+      const spa_welfare_now = prev_welfare + spa_before.welfare;
+      const spa_welfare_rate =
+        spa_welfare_target < spa_welfare_now
+          ? WELFARE_TARGET.cut_rate
+          : WELFARE_TARGET.rebuild_rate;
       Q.spa_welfare_offset =
         clamp(
-          Q.welfare_index +
-            spa_before.welfare -
-            0.8 * (spending_pressure + law_mod_welfare_growth) +
-            madrid_welfare,
+          spa_welfare_now +
+            spa_welfare_rate * (spa_welfare_target - spa_welfare_now) +
+            welfare_noise,
           20,
           100,
         ) - Q.welfare_index;
