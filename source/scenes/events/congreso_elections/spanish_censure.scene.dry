@@ -17,6 +17,7 @@ on-arrival: {!
     Q.censure_negotiating = false;
     Q.censure_player_vote = 'abstain';
     Q.censure_previous_agreement = null;
+    Q.censure_voting = false;
     // TODO: Cases for the PP, Cs, and VOX
 !}
 role: event
@@ -34,7 +35,7 @@ you're allowed to make a wish once you do so! ✨
 
 @proposal
 new-page: true
-go-to: choices
+go-to: choices if censure_voting = false; vote if censure_voting = true
 on-arrival: {!
     var motion = Q.censure_current;
     Q.censure_can_mediate = false;
@@ -146,25 +147,26 @@ go-to: congreso_coalition_negotiation if censure_negotiating; proposal if not ce
 @support
 title: Vote YES
 view-if: censure_player_seats > 0
-on-arrival: censure_player_vote = 'yes'
-go-to: vote
+on-arrival: censure_player_vote = 'yes'; censure_voting = true;
+go-to: proposal
 
 @abstain
 title: Abstain from voting
 view-if: censure_player_seats > 0
-on-arrival: censure_player_vote = 'abstain'
-go-to: vote
+on-arrival: censure_player_vote = 'abstain'; censure_voting = true;
+go-to: proposal
 
 @oppose
 title: Vote NO
 view-if: censure_player_seats > 0
-on-arrival: censure_player_vote = 'no'
-go-to: vote
+on-arrival: censure_player_vote = 'no'; censure_voting = true;
+go-to: proposal
 
 @observe
 title: And so, the Congreso votes
 view-if: censure_player_seats = 0
-go-to: vote
+on-arrival: censure_voting = true
+go-to: proposal
 
 @vote
 on-arrival: {!

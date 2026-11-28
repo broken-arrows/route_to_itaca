@@ -111,6 +111,80 @@ describe('Broken commitments', () => {
     advance(); expect(q.burdens_restart_countdown).toBe(22);
   });
 
+  it('a policy break serves the 24-month recovery even when the year is fulfilled', () => {
+    const { a, q } = setup();
+    Object.assign(q, { player_party: 'erc', player_in_jxsi: false, player_in_jxcat: false,
+      year: 2013, month: 3, week: 1, roadmap_year: 0,
+      cat_coalition: ['erc'], cat_coalition_support: [], cat_coalition_abstain: [], cat_caretaker_gov: false,
+      education_minister_party: 'erc', education_spending: 0, government_budget: 5,
+      burdens_goal: 4, burdens_done: 4, burdens_time: 2, burdens_broken: 0 });
+    delete q.burdens_restart_countdown;
+    const advance = () => {
+      const before = q.time;
+      let frame = a.goToScene('debug_card.pass_time');
+      for (let guard = 0; q.time === before && guard < 300; guard++) {
+        const choices = frame.choices.map((c,i)=>({...c,index:i})).filter(c=>c.canChoose);
+        const choice = choices.find(c=>c.id==='post_event') || choices.find(c=>c.id==='root') || choices[0];
+        if (!choice) throw Error(`No continuation at ${frame.sceneId}`);
+        frame = a.choose(choice.index);
+      }
+      expect(q.time).toBe(before + 1);
+    };
+    a.goToScene('generalitat_education_card.education_cuts');
+    expect(q.education_spending).toBe(-1);
+    expect(q.burdens_broken).toBe(true);
+    advance(); expect(q.burdens_restart_countdown).toBe(23);
+    // The year closes fulfilled: a fresh window opens, the recovery keeps counting.
+    advance(); expect(q.burdens_time).toBe(12); expect(q.burdens_restart_countdown).toBe(22);
+    expect(q.countdowns).toContain('burdens_restart');
+  });
+
+  it('privatization restarts a running recovery at 24 months; an ordinary cut does not', () => {
+    const { a, q } = setup();
+    for (const p of q.parties) q[p + '_parlament_s'] = 0;
+    Object.assign(q, { player_party: 'erc', player_in_jxsi: false, player_in_jxcat: false,
+      cat_coalition: ['erc'], cat_coalition_support: [], cat_coalition_abstain: [], cat_caretaker_gov: false,
+      education_minister_party: 'erc', education_spending: -1, government_budget: 5, party_resources: 5,
+      erc_parlament_s: 70, parlament_s_majority: 68,
+      year: 2013, month: 3, week: 1, roadmap_year: 0,
+      burdens_goal: 4, burdens_done: 0, burdens_time: 0, burdens_broken: 1,
+      burdens_restart_countdown: 10, burdens_restart_trigger: false });
+    if (!q.countdowns.includes('burdens_restart')) q.countdowns.push('burdens_restart');
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      a.goToScene('generalitat_education_card.education_cuts');
+      expect(q.education_spending).toBe(-2);
+      expect(q.burdens_restart_countdown).toBe(10);
+      a.goToScene('generalitat_education_card.education_privatize');
+      a.goToScene('parlament_exec_education_privatize');
+      a.goToScene('parlament_exec_education_privatize.vote_yes');
+      if (q.education_spending !== -3) a.goToScene('parlament_exec_education_privatize.vote');
+      if (q.education_spending !== -3) a.goToScene('parlament_exec_education_privatize.on_yes');
+    } finally { errors.mockRestore(); }
+    expect(q.education_spending).toBe(-3);
+    expect(q.burdens_restart_countdown).toBeUndefined();
+    const before = q.time;
+    let frame = a.goToScene('debug_card.pass_time');
+    for (let guard = 0; q.time === before && guard < 300; guard++) {
+      const choices = frame.choices.map((c,i)=>({...c,index:i})).filter(c=>c.canChoose);
+      const choice = choices.find(c=>c.id==='post_event') || choices.find(c=>c.id==='root') || choices[0];
+      if (!choice) throw Error(`No continuation at ${frame.sceneId}`);
+      frame = a.choose(choice.index);
+    }
+    expect(q.burdens_restart_countdown).toBe(23);
+  });
+
+  it.each(['parlament_normal_diss', 'snap_election', 'plebiscite_election'])('%s clears broken burdens and its recovery', scene => {
+    const { a, q } = setup();
+    Object.assign(q, { burdens_goal: 4, burdens_time: 0, burdens_broken: 1, burdens_restart_countdown: 10, burdens_restart_trigger: false });
+    if (!q.countdowns.includes('burdens_restart')) q.countdowns.push('burdens_restart');
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try { a.goToScene(scene); } finally { errors.mockRestore(); }
+    expect(q.burdens_broken).toBeFalsy();
+    expect(q.burdens_restart_countdown).toBeUndefined();
+    expect(q.countdowns).not.toContain('burdens_restart');
+  });
+
   it('the actual roadmap event removes Congreso support from ERC and the live CiU successor', () => {
     const { a, q } = setup();
     Object.assign(q, { player_party: 'erc', parlament_current_ciu: 'dl', erc_congreso_catalunya_support: 15,

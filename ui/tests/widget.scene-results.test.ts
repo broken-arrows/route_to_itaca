@@ -169,7 +169,10 @@ describe('scene result widgets in both interfaces', () => {
     }
     const answers = { rows: ['YES', 'YES/NO', 'NO', 'Turnout'].map(label => ({ label, shareFrom: label })) };
     const shares = { YES: 50, 'YES/NO': 5, NO: 20, Turnout: 75 };
-    for (const root of [mount(ResultBars, { props: { ...answers, q: shares }, global: { plugins: [i18n] } }).element, classic('result-bars', answers, shares)]) {
+    const old = classic('result-bars', answers, shares);
+    expect([...old.querySelectorAll<HTMLElement>('.scene-result-lane > div')].map(bar => bar.style.width)).toEqual(['100%', '10%', '40%']);
+    expect(old.querySelector<HTMLElement>('.scene-turnout-track > div')?.style.width).toBe('75%');
+    for (const root of [mount(ResultBars, { props: { ...answers, q: shares }, global: { plugins: [i18n] } }).element, old]) {
       for (const row of answers.rows) expect(root.textContent).toContain(translated(row.label));
     }
   });

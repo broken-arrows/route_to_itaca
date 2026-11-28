@@ -225,6 +225,10 @@
     el.style.columnGap = ".75em";
     el.style.rowGap = ".7em";
     el.style.alignItems = "center";
+
+    var leadingShare = rows.reduce(function (highest, row) {
+      return row.label === "Turnout" ? highest : Math.max(highest, row.width);
+    }, 0);
     rows.forEach(function (row) {
       if (row.label === "Turnout") {
         var turnout = sceneNode(
@@ -268,22 +272,23 @@
         "grid-column:2;position:relative;min-width:0;",
       );
       lane.className = "scene-result-lane";
+      var barWidth = leadingShare > 0 ? (row.width / leadingShare) * 100 : 0;
       sceneNode(
         lane,
         "div",
         null,
         "height:2em;border-radius:0 3px 3px 0;width:" +
-          row.width +
+          barWidth +
           "%;background:" +
           row.colour,
       );
-      if (row.value !== null && row.width > 12)
+      if (row.value !== null && barWidth > 12)
         sceneNode(
           lane,
           "span",
           row.value,
           "position:absolute;top:0;white-space:nowrap;line-height:2em;left:0;width:" +
-            row.width +
+            barWidth +
             "%;text-align:center;color:white;",
         );
       sceneNode(
@@ -291,9 +296,9 @@
         "span",
         row.share +
           "%" +
-          (row.value !== null && row.width <= 12 ? " (" + row.value + ")" : ""),
+          (row.value !== null && barWidth <= 12 ? " (" + row.value + ")" : ""),
         "position:absolute;top:0;white-space:nowrap;line-height:2em;left:calc(" +
-          row.width +
+          barWidth +
           "% + .4em);",
       );
     });

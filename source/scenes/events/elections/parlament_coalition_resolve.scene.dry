@@ -52,8 +52,8 @@ on-arrival: {!
         cabinet.indexOf(playerList) >= 0;
     var playerSupports = support.indexOf(Q.player_party) >= 0 ||
         support.indexOf(playerList) >= 0;
+    Q.burdens_broken = 0;
     if (playerInCabinet) {
-        Q.burdens_broken = 0;
         G.setText(Q, "position_disp", G.text("Generalitat"));
     } else if (playerSupports) {
         G.setText(Q, "position_disp", G.text("<span style='font-style: italic'>Government Support</span>"));
@@ -141,7 +141,9 @@ on-arrival: {!
     Q.burdens_time = 0;
     Q.burdens_start_trigger = false;
     Q.burdens_start_countdown = 0;
-    Q.countdowns = Q.countdowns.filter(function (id) { return id != "burdens_start"; });
+    delete Q.burdens_restart_countdown;
+    Q.burdens_restart_trigger = false;
+    Q.countdowns = Q.countdowns.filter(function (id) { return id != "burdens_start" && id != "burdens_restart"; });
     if (playerInCabinet) {
         Q.burdens_start_countdown = 1;
         if (!Q.countdowns.includes("burdens_start")) Q.countdowns.push("burdens_start");

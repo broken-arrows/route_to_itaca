@@ -288,11 +288,14 @@ on-arrival: {!
         Q.government_budget += 2;
         Q.healthcare_spending = -3;
         Q.burdens_broken = true;
+        // A new betrayal restarts the 24-month recovery.
+        delete Q.burdens_restart_countdown;
+        Q.burdens_restart_trigger = false;
         if (!Q.healthcare_privatized_ruling) {
             if (!Q.countdowns.includes("constitutional_healthcare_privatization")) Q.countdowns.push("constitutional_healthcare_privatization");
             Q.constitutional_healthcare_privatization_countdown = 6;
         }
-        var voterPolicies = [{demographics:{retired:2,ind:2,unemployed:2.2,young:1.2,middle:1}, provinces:{barcelona:1,girona:1.1,lleida:1.1,tarragona:1.05}, routes:(null), sign:-1, congreso:(0.1), barcelona:(0.2)},{demographics:Q.player_party == "cup" ? {buss:0.12} : {buss:0.35}, provinces:{barcelona:1,girona:1,lleida:1,tarragona:1}, routes:([["ciu",0.65],["cs",0.35]]), sign:1, congreso:(0.006), barcelona:(0.012)}];
+        var voterPolicies = [{demographics:{retired:6,ind:6,unemployed:6.6,young:3.6,middle:3}, provinces:{barcelona:1,girona:1.1,lleida:1.1,tarragona:1.05}, routes:(null), sign:-1, congreso:(0.3), barcelona:(0.6)},{demographics:Q.player_party == "cup" ? {buss:0.12} : {buss:0.35}, provinces:{barcelona:1,girona:1,lleida:1,tarragona:1}, routes:([["ciu",0.65],["cs",0.35]]), sign:1, congreso:(0.006), barcelona:(0.012)}];
 
         // Policy voters: explicit demographic/province transfers, with ministry responsibility 80/20.
         var voterOrigin = Q.player_party;

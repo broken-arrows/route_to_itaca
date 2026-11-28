@@ -40,11 +40,14 @@ on-arrival: {!
         if (record.status == "pending_budget" || record.status == "applied") record.status = "retired";
         G.deactivateLaw(Q, "coalition_pending_" + record.kind, undefined, true);
     }
+    Q.burdens_broken = 0;
     Q.burdens_goal = 0;
     Q.burdens_time = 0;
     Q.burdens_start_countdown = 0;
     Q.burdens_start_trigger = false;
-    Q.countdowns = Q.countdowns.filter(function (id) { return id != "burdens_start"; });
+    delete Q.burdens_restart_countdown;
+    Q.burdens_restart_trigger = false;
+    Q.countdowns = Q.countdowns.filter(function (id) { return id != "burdens_start" && id != "burdens_restart"; });
 
     // ── repeat-election fatigue and blame ──────────────────────────────────
     // Each failed formation round costs every list some turnout. The party

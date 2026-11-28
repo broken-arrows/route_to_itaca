@@ -153,12 +153,15 @@ on-arrival: {!
     }
     G.setText(Q, "position_disp", (belongs(Q.player_party, Q.cat_coalition) ? G.text("Generalitat") : G.text("<span style='font-style: italic'>Opposition</span>")));
     if (!belongs(Q.player_party, Q.cat_coalition)) {
+        Q.burdens_broken = 0;
         Q.burdens_time = 0;
         Q.burdens_goal = 0;
         Q.burdens_pending_points = 0;
         Q.burdens_start_trigger = false;
         Q.burdens_start_countdown = 0;
-        Q.countdowns = Q.countdowns.filter(function(id) { return id != "burdens_start"; });
+        delete Q.burdens_restart_countdown;
+        Q.burdens_restart_trigger = false;
+        Q.countdowns = Q.countdowns.filter(function(id) { return id != "burdens_start" && id != "burdens_restart"; });
     }
     for (var record of Q.coalition_indy_commitments || []) {
         if (removed.includes(record.target) || removed.includes(vehicle)) record.status = "retired";

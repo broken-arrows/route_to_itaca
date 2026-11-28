@@ -6209,5 +6209,16 @@
   "We are definitely bringing more funds, but the Left faction and the Republican Core are not especially happy about using this strategy.": null,
   "While the original Podemos \"circles\" are promised that their autonomy will remain untouched, the fact is that {podemos_leader}, following the reforms introduced by Íñigo Errejón, is set now to enjoy wider powers, especially over electoral strategy. We'll have to see if this is enough to move the needle next time at the ballot boxes...": null,
   "With the Generalitat's debt spiraling up, its credit ratings falling by every metric, and the public deficit still not under control, the {spanish_coalition_disp} has announced further conditions for continued financing through the FLA. This is quite a blow to the efforts made by the current {cat_coalition_disp}, and especially for {clause1}{clause2} of Economy {economy_minister}, who will effectively be forced to implement further austerity measures throughout the board.": null,
-  "To be filled by coalition partners": "A determinar pels socis de coalició"
+  "To be filled by coalition partners": "A determinar pels socis de coalició",
+  "· 150+ new people with custom tooltips.": "· Més de 150 noves persones amb indicadors de funció propis.",
+  "· Fixes to government burdens and public services privatization paths.": "· S'han arreglat problemes amb les esdeveniments relacionats amb la privatizació de serveis públics.",
+  "· Fixes to the Referendum law and other votes.": "· S'han arreglats problemes existents amb la Llei de Referèndum i altres vots.",
+  "{burdens_restart_countdown} {clause1}{clause2} to recover": null,
+  "{burdens_time} {clause1}{clause2} left": null,
+  "ERC is not the largest potential cabinet party. ": null,
+  "Even with the CUP's support there is no majority to elect this cabinet. ": null,
+  "The pragmatics within our party currently enjoy a position of strength, and are currently skeptical in thinking this may be the best course of action. ": null,
+  "We'll be going back to the 2000's formula. {clause1}{clause2}": null,
+  "We'll lead a new Tripartite coalition. {clause1}{clause2}": null,
+  "Without a clear pro-independence majority in the Parlament, Speaker of the House {speaker} does not feel now is the right time for this.": null
 }
