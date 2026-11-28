@@ -152,6 +152,7 @@ on-arrival: {!
 go-to: environmental_tax_proposal
 
 @environmental_tax_vote
+new-page: true
 subtitle: [? if not parlament_energy_tax_deal_party and (parlament_energy_tax_can_approach_cup or parlament_energy_tax_can_approach_psc or parlament_energy_tax_can_approach_erc or parlament_energy_tax_can_approach_convergence or parlament_energy_tax_can_approach_icv): Who needs their support anyway? ?]
 on-arrival: {!
     var playerProposal = Q.coming_from_parlament;

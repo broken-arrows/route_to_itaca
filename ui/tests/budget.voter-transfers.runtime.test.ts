@@ -196,6 +196,40 @@ describe('Delivered coalition concessions use the same voter rules', () => {
     conserve(q, before);
   });
 
+  it('a CiU spending concession costs the left as the same card cut would, but not CiU', () => {
+    const { adapter, q } = setup('erc', ['erc', 'ciu'], {
+      generalitat_surplus: -1, education_spending: 1, coalition_affairs_concession_target: '',
+    });
+    visit(adapter, 'generalitat_coalition_card.concessions_ciu');
+    expect(q.education_spending).toBe(0);
+    expect(q.ciu_relations).toBe(88);
+    expect(q.cup_relations).toBe(78);
+    expect(q.icv_relations).toBe(77);
+    expect(q.psc_relations).toBe(78);
+    expect(q.erc_relations).toBe(80);
+  });
+
+  it('an extraordinary-austerity concession costs the left more than a single cut', () => {
+    const { adapter, q } = setup('erc', ['erc', 'ciu', 'cup'], {
+      generalitat_surplus: -1, education_spending: -2, healthcare_spending: -2, public_salary_level: -2,
+      coalition_affairs_concession_target: '', cup_parlament_s: 10,
+    });
+    visit(adapter, 'generalitat_coalition_card.concessions_ciu');
+    expect(q.economy_cuts).toBe(1);
+    expect(q.cup_relations).toBe(74);
+    expect(q.icv_relations).toBe(77);
+    expect(q.psc_relations).toBe(78);
+  });
+
+  it('proposing Education privatization costs CUP, the federal left and PSC heavily', () => {
+    const { adapter, q } = setup('erc', ['erc'], { education_spending: -2 });
+    visit(adapter, 'generalitat_education_card.education_privatize');
+    expect(q.education_privatization_introduced).toBe(true);
+    expect(q.cup_relations).toBe(65);
+    expect(q.icv_relations).toBe(70);
+    expect(q.psc_relations).toBe(74);
+  });
+
   it('a CiU tax concession reaches taxpayers while untouched demographics receive nothing', () => {
     const { adapter, q } = setup('erc', ['erc', 'ciu'], { coalition_affairs_concession_target: '' });
     const before = support(q);

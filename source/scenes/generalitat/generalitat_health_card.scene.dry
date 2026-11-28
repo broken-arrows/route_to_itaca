@@ -438,11 +438,11 @@ on-arrival: {!
         if (!controlledParties.includes(Q.parlament_current_ciu) && Number.isFinite(Q[Q.parlament_current_ciu + "_relations"]) && Q.parlament_current_ciu != "pdcat")
             Q[Q.parlament_current_ciu + "_relations"] -= 1 * (coalitionPartners.includes(Q.parlament_current_ciu) ? 2 : 1);
         if (!controlledParties.includes("psc") && Number.isFinite(Q.psc_relations))
-            Q.psc_relations -= 4 * (coalitionPartners.includes("psc") ? 2 : 1);
+            Q.psc_relations -= 6 * (coalitionPartners.includes("psc") ? 2 : 1);
         if (!controlledParties.includes(Q.parlament_current_icv) && Number.isFinite(Q[Q.parlament_current_icv + "_relations"]))
-            Q[Q.parlament_current_icv + "_relations"] -= 5 * (coalitionPartners.includes(Q.parlament_current_icv) ? 2 : 1);
+            Q[Q.parlament_current_icv + "_relations"] -= 10 * (coalitionPartners.includes(Q.parlament_current_icv) ? 2 : 1);
         if (!controlledParties.includes("cup") && Number.isFinite(Q.cup_relations))
-            Q.cup_relations -= 6 * (coalitionPartners.includes("cup") ? 2 : 1);
+            Q.cup_relations -= 15 * (coalitionPartners.includes("cup") ? 2 : 1);
         if (!controlledParties.includes("ppc") && Number.isFinite(Q.ppc_relations))
             Q.ppc_relations += ((Q.cat_coalition || []).includes("cs") ? 1 : -1) * (coalitionPartners.includes("ppc") ? 2 : 1);
         if (!controlledParties.includes("cs") && Number.isFinite(Q.cs_relations))

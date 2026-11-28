@@ -5775,7 +5775,7 @@
   "The domino effect of such a ruling is not going to be a small one: {clause1}{clause2}{consultation_trial_president} is now legally forced to step down, something not seen since the times of the Second Republic. ": null,
   "The Education Ministry adapt and prepare schools and other ministry-controlled spaces to ensure voting is available to everyone": null,
   "The funding gap is too large for the PSC to accept this budget.": null,
-  "The Health Ministry will adapt and prepare health centres and other ministry-controlled spaces f to ensure voting is available to everyone": null,
+  "The Health Ministry will adapt and prepare health centres and other ministry-controlled spaces to ensure voting is available to everyone": null,
   "the L1/L3 expansion": null,
   "the L9/L10": null,
   "the Lleida-La Pobla railway": null,
@@ -6220,5 +6220,7 @@
   "The pragmatics within our party currently enjoy a position of strength, and are currently skeptical in thinking this may be the best course of action. ": null,
   "We'll be going back to the 2000's formula. {clause1}{clause2}": null,
   "We'll lead a new Tripartite coalition. {clause1}{clause2}": null,
-  "Without a clear pro-independence majority in the Parlament, Speaker of the House {speaker} does not feel now is the right time for this.": null
+  "Without a clear pro-independence majority in the Parlament, Speaker of the House {speaker} does not feel now is the right time for this.": null,
+  "{burdens_restart_countdown} {clause1}{clause2} left": null,
+  "The Education Ministry will adapt and prepare schools and other ministry-controlled spaces to ensure voting is available to everyone": null
 }

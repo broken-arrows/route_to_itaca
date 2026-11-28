@@ -153,6 +153,7 @@ on-arrival: {!
 go-to: climate_change_proposal
 
 @climate_change_vote
+new-page: true
 subtitle: [? if not parlament_climate_change_deal_party and (parlament_climate_change_can_approach_cup or parlament_climate_change_can_approach_psc or parlament_climate_change_can_approach_erc or parlament_climate_change_can_approach_convergence or parlament_climate_change_can_approach_icv): Who needs their support anyway? ?]
 on-arrival: {!
     // TODO: Even more radical version for CUP?

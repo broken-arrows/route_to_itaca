@@ -33,6 +33,7 @@ go-to: resolve
 @protest
 title: Vehemently protest against this!
 subtitle: Not something that [+ npc_government_party +] will like, but at least we will make our position clear.
+view-if: not npc_government_is_preparation
 choose-if: npc_government_can_protest
 unavailable-subtitle: It's not like they are in government because of us, so there's little we can do.
 on-arrival: npc_government_response = "protest"
@@ -50,6 +51,7 @@ go-to: resolve
 @stop
 title: Persuade them against this
 subtitle: We can try to sway [+ npc_government_party +] to abandon this path, at least for now. \[-[+ npc_government_stop_cost +] resources\]
+view-if: not npc_government_is_preparation
 choose-if: npc_government_can_stop
 unavailable-subtitle: [+ npc_government_stop_blocker +]
 on-arrival: npc_government_response = "stop"
@@ -177,8 +179,8 @@ on-arrival: {!
         }
         if (consultationReady)
             add(consultationHolder, consultationField, consultationTarget, G.text("prepare extraordinary polling places for the upcoming non-binding consultation"),
-                consultationMinistry == "education" ? G.text("The Education Ministry adapt and prepare schools and other ministry-controlled spaces to ensure voting is available to everyone") :
-                    G.text("The Health Ministry will adapt and prepare health centres and other ministry-controlled spaces f to ensure voting is available to everyone"),
+                consultationMinistry == "education" ? G.text("The Education Ministry will adapt and prepare schools and other ministry-controlled spaces to ensure voting is available to everyone") :
+                    G.text("The Health Ministry will adapt and prepare health centres and other ministry-controlled spaces to ensure voting is available to everyone"),
                 1000, "neutral", "consultation_preparation");
         for (var service of [["education_minister_party", "education_spending", "education", "education"], ["health_minister_party", "healthcare_spending", "healthcare", "health"]]) {
             var level = Q[service[1]];
@@ -366,11 +368,13 @@ on-arrival: {!
     Q.npc_government_can_protest = false;
     Q.npc_government_stop_cost = 2;
     Q.npc_government_is_cut = !!initiative && initiative.kind == "cut";
+    // Our own consultation: protesting or blocking its polling places makes no sense.
+    Q.npc_government_is_preparation = !!initiative && initiative.kind == "consultation_preparation";
     // Initiatives serving the player's voters: welcomed in the event and credited towards governing burdens.
     function servesVoters(initiative) {
         var field = initiative.field, next = initiative.to;
         return initiative.profile == "services" && next > initiative.from || initiative.kind == "access" || initiative.kind == "inspection" ||
-            initiative.kind == "sexual" || initiative.kind == "digital" || initiative.kind == "atc" || initiative.kind == "icf" || initiative.kind == "curriculum" ||
+            initiative.kind == "sexual" || initiative.kind == "digital" || initiative.kind == "atc" || initiative.kind == "icf" || initiative.kind == "curriculum" || initiative.kind == "consultation_preparation" ||
             field == "territory_renewables" || field == "territory_water" || field == "territory_tmobilitat" ||
             field == "bnl_tourism_level" && next < initiative.from;
     }
@@ -428,13 +432,13 @@ on-arrival: {!
             return cabinet.includes(party) || support.includes(party);
         });
         var relations = Q[responseParty + "_relations"];
-        Q.npc_government_can_protest = valid && Number.isFinite(relations);
+        Q.npc_government_can_protest = valid && !Q.npc_government_is_preparation && Number.isFinite(relations);
         Q.npc_government_stop_cost = Q.difficulty > 0 ? (relations >= 65 ? 1 : 2 ) : (relations >= 55 ? 1 : 2 );
         if (Q.npc_government_can_influence) {
             G.setText(Q, "npc_government_stop_blocker", (!Number.isFinite(relations) || relations < 55 ? G.text("We don't have good enough relations with {npc_government_party}", {
                 npc_government_party: G.nameText("party", Q.npc_government_party)
             }) : (Q.party_resources < Q.npc_government_stop_cost ? G.text("Not enough resources.") : G.literalText(""))));
-            Q.npc_government_can_stop = valid && Q.npc_government_stop_blocker == "";
+            Q.npc_government_can_stop = valid && !Q.npc_government_is_preparation && Q.npc_government_stop_blocker == "";
             G.setText(Q, "npc_government_alternative_blocker", (owners.economy_minister_party != initiative.party ? G.text("(???)") : (!initiative.acceptsTax ? G.text("{party} is against further tax increases.", {
                 party: G.nameText("party", responseParty)
             }) : (Q.tax_policy_level >= 2 ? G.text("Regional taxes are already at their maximum level.") : (!canBudget ? G.text("This year's budget has already been discussed...") : G.literalText(""))))));
@@ -510,6 +514,8 @@ on-arrival: {!
                     (Q.burdens_start_countdown > 0 || Q.burdens_start_trigger || Q.burdens_goal > 0 && Q.burdens_time > 0)) Q.burdens_done += 1;
             } else if (initiative.kind == "consultation_preparation") {
                 Q[field] = next;
+                if (controlled.some(function (party) { return cabinet.includes(party); }) &&
+                    (Q.burdens_start_countdown > 0 || Q.burdens_start_trigger || Q.burdens_goal > 0 && Q.burdens_time > 0)) Q.burdens_done += 1;
             } else {
                 var packageKey = {bnl_tourism_level:"bnl_tourism_electoral_routes",bnl_union_level:"bnl_union_electoral_routes",
                     territory_livestock:"territory_livestock_electoral_routes"}[field];

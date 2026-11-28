@@ -564,11 +564,18 @@ describe('NPC ideology, portfolios and agreements', () => {
       education_minister_party: 'ciu', parlament_non_binding_consultations: true, consultation_pending: true });
     const random = vi.spyOn(f.adapter.engine.gameLib as unknown as typeof gameLib, 'random').mockReturnValue(0.1);
     expect(due(f)).toMatchObject({ party: 'ciu', field: 'consultation_education_preparations', to: 2, weight: 1000 });
+    // Our own consultation: welcomed, and neither protest nor persuasion is offered or accepted.
+    const frame = f.adapter.goToScene(scene);
+    expect(f.q.npc_government_welcome).toBe(true);
+    expect(frame.choices.find(c => c.id === `${scene}.accept`)?.title).toBe('A welcome initiative!');
+    expect(frame.choices.some(c => c.id === `${scene}.protest` || c.id === `${scene}.stop`)).toBe(false);
+    expect(f.q.npc_government_can_protest).toBe(false);
+    expect(f.q.npc_government_can_stop).toBe(false);
     answer(f, 'accept');
     expect(f.q.consultation_education_preparations).toBe(2);
     expect(f.q.consultation_health_preparations).toBe(0);
     expect(f.q.party_resources).toBe(4);
-    expect(f.q.burdens_done).toBe(0);
+    expect(f.q.burdens_done).toBe(1);
     expect(due(f)?.kind).not.toBe('consultation_preparation');
     random.mockRestore();
     f.adapter.goToScene('nonbinding_consultation');

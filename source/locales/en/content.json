@@ -5750,7 +5750,7 @@
   "The domino effect of such a ruling is not going to be a small one: {clause1}{clause2}{consultation_trial_president} is now legally forced to step down, something not seen since the times of the Second Republic. ": "The domino effect of such a ruling is not going to be a small one: {clause1}{clause2}{consultation_trial_president} is now legally forced to step down, something not seen since the times of the Second Republic. ",
   "The Education Ministry adapt and prepare schools and other ministry-controlled spaces to ensure voting is available to everyone": "The Education Ministry adapt and prepare schools and other ministry-controlled spaces to ensure voting is available to everyone",
   "The funding gap is too large for the PSC to accept this budget.": "The funding gap is too large for the PSC to accept this budget.",
-  "The Health Ministry will adapt and prepare health centres and other ministry-controlled spaces f to ensure voting is available to everyone": "The Health Ministry will adapt and prepare health centres and other ministry-controlled spaces f to ensure voting is available to everyone",
+  "The Health Ministry will adapt and prepare health centres and other ministry-controlled spaces to ensure voting is available to everyone": "The Health Ministry will adapt and prepare health centres and other ministry-controlled spaces to ensure voting is available to everyone",
   "the L1/L3 expansion": "the L1/L3 expansion",
   "the L9/L10": "the L9/L10",
   "the Lleida-La Pobla railway": "the Lleida-La Pobla railway",
@@ -6208,5 +6208,7 @@
   "The pragmatics within our party currently enjoy a position of strength, and are currently skeptical in thinking this may be the best course of action. ": "The pragmatics within our party currently enjoy a position of strength, and are currently skeptical in thinking this may be the best course of action. ",
   "We'll be going back to the 2000's formula. {clause1}{clause2}": "We'll be going back to the 2000's formula. {clause1}{clause2}",
   "We'll lead a new Tripartite coalition. {clause1}{clause2}": "We'll lead a new Tripartite coalition. {clause1}{clause2}",
-  "Without a clear pro-independence majority in the Parlament, Speaker of the House {speaker} does not feel now is the right time for this.": "Without a clear pro-independence majority in the Parlament, Speaker of the House {speaker} does not feel now is the right time for this."
+  "Without a clear pro-independence majority in the Parlament, Speaker of the House {speaker} does not feel now is the right time for this.": "Without a clear pro-independence majority in the Parlament, Speaker of the House {speaker} does not feel now is the right time for this.",
+  "{burdens_restart_countdown} {clause1}{clause2} left": "{burdens_restart_countdown} {clause1}{clause2} left",
+  "The Education Ministry will adapt and prepare schools and other ministry-controlled spaces to ensure voting is available to everyone": "The Education Ministry will adapt and prepare schools and other ministry-controlled spaces to ensure voting is available to everyone"
 }

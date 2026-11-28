@@ -102,6 +102,40 @@ on-arrival: {!
             Q.economy_cuts > electoralBefore.economy_cuts ||
             Q.tax_policy_level < electoralBefore.tax_policy_level &&
                 (Q.player_party == "cup" || electoralBefore.tax_policy_level > 0)) Q.burdens_broken = true;
+        // The left reacts to concession austerity as to the same cut made from a ministry card;
+        // the party that asked for the concession does not.
+        var concessionTarget = Q.coalition_affairs_concession_target || Q.parlament_current_ciu;
+        var concessionControlled = [Q.player_party].concat(Q.player_in_jxsi ? ["jxsi"] : [], Q.player_in_jxcat ? ["jxcat"] : []);
+        var concessionPartners = (Q.cat_coalition || []).slice();
+        for (var concessionList of ["jxsi", "jxcat"]) {
+            if (concessionPartners.includes(concessionList)) {
+                for (var concessionParty of Q.parties || []) {
+                    if (Q[concessionParty + "_in_" + concessionList]) concessionPartners.push(concessionParty);
+                }
+            }
+        }
+        var concessionReactions = {erc:0, psc:0, icv:0, cup:0};
+        for (var concessionField of ["education_spending", "healthcare_spending"]) {
+            if (Q[concessionField] < electoralBefore[concessionField]) {
+                var concessionRaised = electoralBefore[concessionField] > 0;
+                concessionReactions.erc -= concessionRaised ? 2 : 1;
+                concessionReactions.psc -= concessionRaised ? 2 : 1;
+                concessionReactions.icv -= concessionRaised ? 3 : 2;
+                concessionReactions.cup -= 2;
+            }
+        }
+        if (Q.public_salary_level < electoralBefore.public_salary_level) {
+            concessionReactions.erc -= 1; concessionReactions.psc -= 1; concessionReactions.icv -= 2; concessionReactions.cup -= 1;
+        }
+        if (Q.economy_cuts > electoralBefore.economy_cuts) {
+            concessionReactions.erc -= 2; concessionReactions.psc -= 2; concessionReactions.icv -= 3; concessionReactions.cup -= 3;
+        }
+        for (var concessionKey of Object.keys(concessionReactions)) {
+            var concessionReactor = concessionKey == "icv" ? Q.parlament_current_icv : concessionKey;
+            if (!concessionReactions[concessionKey] || concessionReactor == concessionTarget ||
+                concessionControlled.includes(concessionReactor) || !Number.isFinite(Q[concessionReactor + "_relations"])) continue;
+            Q[concessionReactor + "_relations"] += concessionReactions[concessionKey] * (concessionPartners.includes(concessionReactor) ? 2 : 1);
+        }
         var electoralCabinet = [];
         for (var electoralParty of Q.cat_coalition || []) {
             if (electoralParty == "ciu") electoralParty = Q.parlament_current_ciu || "ciu";

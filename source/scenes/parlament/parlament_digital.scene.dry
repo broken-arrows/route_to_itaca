@@ -176,6 +176,7 @@ on-arrival: {!
 go-to: digital_proposal
 
 @digital_vote
+new-page: true
 subtitle: [? if not parlament_digital_deal_party and (parlament_digital_can_approach_cup or parlament_digital_can_approach_psc or parlament_digital_can_approach_erc or parlament_digital_can_approach_convergence or parlament_digital_can_approach_icv): Who needs their support anyway? ?]
 on-arrival: {!
     var playerProposal = Q.coming_from_parlament;

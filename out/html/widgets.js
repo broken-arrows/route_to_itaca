@@ -401,7 +401,7 @@
             );
             seal.src = row.icon;
             seal.alt = "";
-            presidency = sceneNode(header, "div");
+            presidency = sceneNode(header, "div", null, "flex:1 1 auto;min-width:0;");
           }
           var line = sceneNode(
             presidency,
@@ -436,7 +436,8 @@
         );
         icon.src = row.icon;
         icon.alt = "";
-        var detail = sceneNode(block, "div");
+        // Fill the row: Firefox under-measures shrink-to-fit glossary names and wraps them.
+        var detail = sceneNode(block, "div", null, "flex:1 1 auto;min-width:0;");
         sceneNode(detail, "strong", sceneLabel(row.label));
         if (row.party) {
           sceneNode(detail, "span", " (");

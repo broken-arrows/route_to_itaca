@@ -158,6 +158,7 @@ on-arrival: {!
 go-to: commerce_proposal
 
 @commerce_vote
+new-page: true
 subtitle: [? if not parlament_comerce_deal_party and (parlament_comerce_can_approach_cup or parlament_comerce_can_approach_psc or parlament_comerce_can_approach_erc or parlament_comerce_can_approach_convergence or parlament_comerce_can_approach_icv): Who needs their support anyway? ?]
 on-arrival: {!
     var playerProposal = Q.coming_from_parlament;
