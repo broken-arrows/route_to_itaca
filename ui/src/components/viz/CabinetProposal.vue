@@ -13,7 +13,7 @@ const base = import.meta.env.BASE_URL;
     <img :src="base + rows[0].icon" alt="">
     <div>
       <div v-for="row in rows.slice(0, 2)" :key="row.id" :class="row.id">
-        <strong>{{ row.label }}</strong> <span class="person" v-html="html(row.name)" />
+        <strong>{{ row.label }}</strong> <span class="person" :class="{ pending: row.pending }" v-html="html(row.name)" />
         <span v-if="row.party"> (<span v-html="html(row.party)" />)</span>
       </div>
     </div>
@@ -21,7 +21,7 @@ const base = import.meta.env.BASE_URL;
   <dl class="cabinet-proposal">
     <div v-for="row in rows.slice(2)" :key="row.id">
       <dt><img :src="base + row.icon" alt="">{{ label(row.label) }}</dt>
-      <dd><span v-html="html(row.name)" /> <span v-if="row.party">(<span v-html="html(row.party)" />)</span></dd>
+      <dd><span :class="{ pending: row.pending }" v-html="html(row.name)" /> <span v-if="row.party">(<span v-html="html(row.party)" />)</span></dd>
     </div>
   </dl>
 </template>
@@ -37,5 +37,6 @@ dd { margin: 0; align-self: center; }
 .president, .vp { white-space: nowrap; }
 .president .person { font-weight: bold; }
 .vp { font-size: .9em; }
+.pending { font-style: italic; }
 @media (max-width: 480px) { .cabinet-proposal > div { grid-template-columns: 1fr; } dd { padding-left: 30px; } }
 </style>

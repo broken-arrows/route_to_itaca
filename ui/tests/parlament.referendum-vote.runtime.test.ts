@@ -22,9 +22,9 @@ describe('CSQP in the disconnection-law vote breakdowns', () => {
       player_party: 'cup', parlament_current_ciu: 'cdc', cdc_roadmap: 2,
       erc_roadmap: 2, jxsi_formed: true, jxsi_dissolved: false,
       jxsi_parlament_s: 74, cup_parlament_s: 10, csqp_parlament_s: 9,
-      psc_parlament_s: scene === 'vote' ? 16 : 0,
-      cs_parlament_s: scene === 'vote' ? 20 : 36, ppc_parlament_s: 6,
-      csqp_leader: leader, psc_leader: 'Miquel Iceta',
+      psc_parlament_s: 16,
+      cs_parlament_s: 20, ppc_parlament_s: 6,
+      csqp_leader: leader, psc_leader: 'Montserrat Tura',
     });
 
     adapter.goToScene(`parlament_referendum.${scene}`);
@@ -34,6 +34,9 @@ describe('CSQP in the disconnection-law vote breakdowns', () => {
     const outcome = outcomes.find((outcome: any) => outcome.kind === kind);
     expect(outcome.parties).toContainEqual({ label: 'CSQP' });
     expect(outcomes.filter((outcome: any) => outcome.parties.some((party: any) => party.label === 'CSQP'))).toHaveLength(1);
-    expect(outcomes.find((outcome: any) => outcome.kind === 'not-present').votes).toBe(42);
+    expect(outcomes.find((outcome: any) => outcome.kind === 'not-present').votes).toBe(26);
+    const abstentions = outcomes.find((row: any) => row.kind === 'abstain');
+    expect(abstentions.parties).toContainEqual({ label: 'PSC' });
+    expect(abstentions.votes).toBe(kind === 'abstain' ? 25 : 16);
   });
 });

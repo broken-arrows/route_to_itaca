@@ -307,17 +307,17 @@ on-arrival: {!
     }
 
     if (Q.psc_leader == "Àngel Ros" || Q.psc_leader == "Núria Parlon") {
-        Q.parlament_referendum_no += Q.psc_parlament_s;
+        Q.parlament_disconnection_no += Q.psc_parlament_s;
         add_if_seated(no_parties, "PSC", Q.psc_parlament_s);
     } else if (Q.psc_leader == "Montserrat Tura") {
-        Q.parlament_referendum_abst += Q.psc_parlament_s;
+        Q.parlament_disconnection_abst += Q.psc_parlament_s;
         add_if_seated(abstain_parties, "PSC", Q.psc_parlament_s);
     } else {
         if (Q.ciu_parlament_s > 0 || (Q.erc_roadmap <= 1 && Q.erc_parlament_s > 0)) {
-            Q.parlament_referendum_no += Q.psc_parlament_s;
+            Q.parlament_disconnection_no += Q.psc_parlament_s;
             add_if_seated(no_parties, "PSC", Q.psc_parlament_s);
         } else {
-            Q.parlament_referendum_notpresent += Q.psc_parlament_s;
+            Q.parlament_disconnection_notpresent += Q.psc_parlament_s;
             add_if_seated(not_present_parties, "PSC", Q.psc_parlament_s);
         }
     }

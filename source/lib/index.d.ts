@@ -31,7 +31,7 @@ export interface GameLib {
   }>;
   sceneResultBars(q: Record<string, unknown>, rows: SceneBarSpec[], groupBelow?: number): SceneBar[];
   proposedCabinetRows(q: Record<string, unknown>): Array<{
-    id: string; label: string; icon: string; name: string; party: string;
+    id: string; label: string; icon: string; name: string; party: string; pending: boolean;
   }>;
   /** Immediate response followed by finite monthly pressure; same id replaces its tail. */
   applyPoliticalEffect(q: Record<string, unknown>, definition: {

@@ -128,6 +128,19 @@ describe('scene result widgets in both interfaces', () => {
     }
   });
 
+  it('renders unassigned cabinet offices as italic, translated plain text in both shells', () => {
+    const q = { parlament_coalition_proposal_president_name: 'Neus Munté', parlament_coalition_proposal_president: 'ciu', parlament_coalition_proposal_vp_name: 'To be filled by coalition partners', parlament_coalition_proposal_vp: null, parlament_coalition_proposal_economy_name: 'To be filled by coalition partners', parlament_coalition_proposal_economy: null };
+    i18n.global.locale.value = 'ca';
+    vi.stubGlobal('ClassicI18n', { t: (key: string, fallback: string) => i18n.global.te(key) ? i18n.global.t(key) : fallback, content: (value: string) => value });
+    const vue = mount(CabinetProposal, { props: { q }, global: { plugins: [i18n] } }).element;
+    for (const [root, pending] of [[vue, '.pending'], [classic('cabinet-proposal', {}, q), 'em']] as const) {
+      const placeholders = [...root.querySelectorAll(pending)].map(el => el.textContent);
+      expect(placeholders).toEqual(['A determinar pels socis de coalició', 'A determinar pels socis de coalició']);
+      expect(root.textContent).not.toContain('<span');
+      expect(root.textContent).not.toContain('To be filled');
+    }
+  });
+
   it('reuses faction qdisplay classifications in both shells', () => {
     const q = { player_party: 'erc', erc_left_strength: 60, erc_left_dissent: 2 };
     const rows = (gameLib as any).brief.factions(q);

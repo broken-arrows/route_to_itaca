@@ -256,16 +256,17 @@
         );
         return;
       }
-      var block = sceneNode(
-        el,
-        "div",
-        null,
-        "display:contents;",
-      );
+      var block = sceneNode(el, "div", null, "display:contents;");
       var label = sceneText(block, row.label);
       label.className = "scene-result-label";
-      label.style.cssText = "grid-column:1;white-space:nowrap;align-self:center;line-height:1.25;";
-      var lane = sceneNode(block, "div", null, "grid-column:2;position:relative;min-width:0;");
+      label.style.cssText =
+        "grid-column:1;white-space:nowrap;align-self:center;line-height:1.25;";
+      var lane = sceneNode(
+        block,
+        "div",
+        null,
+        "grid-column:2;position:relative;min-width:0;",
+      );
       lane.className = "scene-result-lane";
       sceneNode(
         lane,
@@ -404,7 +405,11 @@
             "white-space:nowrap;" + (row.id === "vp" ? "font-size:.9em;" : ""),
           );
           var title = sceneNode(line, "strong", row.label + " ");
-          sceneText(row.id === "president" ? title : line, row.name);
+          var nameParent = row.id === "president" ? title : line;
+          sceneText(
+            row.pending ? sceneNode(nameParent, "em") : nameParent,
+            row.name,
+          );
           if (row.party) {
             sceneNode(line, "span", " (");
             sceneText(line, row.party);
@@ -434,7 +439,7 @@
           sceneNode(detail, "span", ")");
         }
         sceneNode(detail, "br");
-        sceneText(detail, row.name);
+        sceneText(row.pending ? sceneNode(detail, "em") : detail, row.name);
       });
     },
     "tension-rows": function (el, Q) {

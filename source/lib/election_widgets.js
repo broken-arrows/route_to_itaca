@@ -1917,6 +1917,9 @@
         icon: "img/" + office[2],
         name: String(Q[key + "_name"] || ""),
         party: String(Q[key] || ""),
+        // Explicitly unassigned (null, as setnames tests it): name is the
+        // "To be filled…" placeholder; renderers italicise it.
+        pending: Q[key] === null,
       };
     });
   }

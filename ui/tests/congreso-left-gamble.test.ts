@@ -165,11 +165,13 @@ describe('Congreso left gamble', () => {
     expect(choice(list, 'congreso_coalition_psoe_cs.wtf')?.canChoose).toBe(true);
   });
 
-  it('lets a December walk-away with nothing open keep the entry', () => {
-    const { adapter, q, frame } = enter(december2015);
-    const list = choose(adapter, choose(adapter, frame, 'congreso_coalition.left_gamble'), 'congreso_coalition_left_offer.failure');
-    expect(q.congreso_left_gamble_tried).toBeFalsy();
-    expect(choice(list, 'congreso_coalition.left_gamble')).toBeDefined();
+  it.each(['erc', 'cup'])('closes the December offer for %s even when no move was open', (player) => {
+    const { adapter, q, frame } = enter({ ...december2015, player_party: player });
+    const offer = choose(adapter, frame, 'congreso_coalition.left_gamble');
+    expect(offer.choices.filter(c => c.canChoose).map(c => c.id)).toEqual(['congreso_coalition_left_offer.failure']);
+    const list = choose(adapter, offer, 'congreso_coalition_left_offer.failure');
+    expect(q.congreso_left_gamble_tried).toBe(true);
+    expect(choice(list, 'congreso_coalition.left_gamble')).toBeUndefined();
     expect(choice(list, 'congreso_coalition_psoe_cs.wtf')?.canChoose).toBe(true);
   });
 

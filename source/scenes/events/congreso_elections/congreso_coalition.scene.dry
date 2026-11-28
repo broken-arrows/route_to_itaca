@@ -10,7 +10,6 @@ on-arrival: {!
     Q.congreso_left_gamble_offered = false;
     Q.congreso_left_gamble_can_attempt = false;
     Q.congreso_left_gamble_succeeds = false;
-    Q.congreso_left_gamble_choosable = false;
     Q.congreso_left_offer_erc_arith = false;
     Q.congreso_left_offer_compromis_arith = false;
     Q.congreso_left_offer_compromis_possible = false;
@@ -531,7 +530,6 @@ on-arrival: {!
         Q.congreso_left_gamble_succeeds = Q.congreso_left_gamble_can_attempt && Q.congreso_left_offer_erc_arith
             && (Q.psc_relations || 0) >= terms.psc && allyRelations >= terms.ally
             && Q[Q.parlament_current_icv + '_leader'] != 'Arcadi Oliveres' && !(Q.podemos_ideology || '').includes('Confederalism');
-        Q.congreso_left_gamble_choosable = Q.congreso_left_gamble_can_attempt || Q.congreso_left_offer_compromis_possible;
         Q.congreso_left_offer_pending = true;
     }
 
