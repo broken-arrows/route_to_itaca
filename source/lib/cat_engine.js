@@ -1873,6 +1873,194 @@
     return unemp_contrib + (100 - welfare) * 0.35;
   }
 
+  // Static colour and local tables
+  const GEN_MAP = {
+    ciu: "CiU",
+    cdc: "CDC_ERC",
+    dl: "CDC_ERC",
+    pdcat: "CDC_ERC",
+    unio: "CiU",
+    erc: "ERC",
+    jxcat: "JxCat",
+    junts: "JxCat",
+    jxsi: "CDC_ERC",
+    psc: "PSC",
+    icv: "Comuns",
+    csqp: "Comuns",
+    cecp: "Comuns",
+    ecp: "Comuns",
+    cup: "CUP",
+    art155: "ART155",
+    cs: "Cs",
+    pp: "Cs", // no PP Generalitat profile; closest unionist centre-right one
+    player: "player",
+  };
+
+  // TODO Add Cs coalitions + Grand coalition PSOE-PP
+
+  const GOB_MAP = {
+    pp: "PP_min",
+    psoe: "PSOE_min",
+    podemos: "Podemos",
+    up: "Podemos",
+    sumar: "Podemos",
+    iu: "Podemos",
+    cs: "Cs",
+  };
+
+  const CAT_SPA_DRIFT = {
+    "PP_min,CiU": -0.08,
+    "PP_min,CDC_ERC": -0.35,
+    "PP_min,ART155": 0.0,
+    "PP_min,JxCat": -0.2,
+    "PP_min,PSC": +0.05,
+    "PP_min,ERC": -0.22,
+    "PSOE_min,CiU": +0.12,
+    "PSOE_min,CDC_ERC": +0.02,
+    "PSOE_min,ART155": 0.0,
+    "PSOE_min,JxCat": +0.18,
+    "PSOE_min,PSC": +0.35,
+    "PSOE_min,Comuns": +0.28,
+    "PSOE_min,ERC": +0.22,
+    "PSOE_min,CUP": -0.05,
+    "Podemos,CUP": 0.0,
+    "Podemos,ERC": +0.25,
+    "Podemos,Comuns": +0.45,
+    "Podemos,PSC": +0.35,
+    "Podemos,JxCat": +0.05,
+    "Podemos,CDC_ERC": 0.1,
+  };
+
+  // Party colour (GDP/unemployment tables) is only confidence and management:
+  // what a government does to the economy comes from its own policies and laws.
+  const GEN_GDP_ABS = {
+    CiU: -0.2,
+    CDC_ERC: -0.1,
+    ART155: -0.3,
+    JxCat: -0.15,
+    PSC: 0.125,
+    Comuns: 0.1,
+    ERC: 0.025,
+    CUP: -0.125,
+    Cs: -0.05,
+    player: 0.0,
+  };
+
+  const GOB_GDP_ABS = {
+    PP_min: -0.3,
+    PSOE_min: 0.225,
+    Podemos: 0.3,
+    Cs: 0.075,
+  };
+
+  const WELFARE_LEVEL_BY_GEN = {
+    CiU: -2.5,
+    CDC_ERC: -1,
+    ART155: -3,
+    JxCat: -0.5,
+    PSC: 2,
+    Comuns: 2.5,
+    ERC: 1,
+    CUP: 1.5,
+    Cs: -0.5,
+    player: 0.0,
+  };
+
+  const GEN_UNEMP_MOD = {
+    CiU: 1.0,
+    CDC_ERC: 0.9975,
+    ART155: 0.95,
+    JxCat: 0.9875,
+    PSC: 1.04375,
+    Comuns: 1.05,
+    ERC: 1.025,
+    CUP: 0.9625,
+    Cs: 0.99375,
+    player: 1.0,
+  };
+
+  const GOB_UNEMP_MOD = {
+    PP_min: 0.9875,
+    PSOE_min: 1.025,
+    Podemos: 1.0375,
+    Cs: 1.0125,
+  };
+
+  const GEN_DISSENT_MOD = {
+    CiU: 4,
+    CDC_ERC: 1,
+    ART155: 8,
+    JxCat: 2,
+    PSC: -6,
+    Comuns: -8,
+    ERC: -3,
+    CUP: -4,
+    Cs: 5,
+    player: 0,
+  };
+
+  const GOB_DISSENT_MOD = {
+    PP_min: 6,
+    PSOE_min: -5,
+    Podemos: -8,
+    Cs: 3,
+  };
+
+  const LOCAL_BCN_MATRICES = {
+    BCN_MEAN_REVERSION_SPEED: 0.012,
+
+    // Flat number per party. ICR parties (ciu/cdc/dl/jxcat/junts) all share the "ciu" key.
+    BCN_BASELINE: {
+      bcomu: 29.0,
+      ciu: 12.5,
+      erc: 11.0,
+      psc: 16.5,
+      cs: 13.5,
+      cup: 7.0,
+      pp: 10.5,
+      primaries: 0.0,
+    },
+
+    // [d_im, d_it, d_sd, d_welfare, d_cat_spa, d_unemployment, podemos_pulse]
+    BCN_SENSITIVITY: {
+      bcomu: [0.02, 0.0, 0.22, -0.1, 0.0, 0.05, 0.1],
+      ciu: [0.08, 0.15, -0.1, 0.05, 0.05, -0.05, -0.05],
+      erc: [0.15, 0.15, 0.05, -0.05, 0.05, 0.05, 0.04],
+      psc: [0.0, -0.15, -0.05, 0.18, -0.3, -0.05, -0.05],
+      cs: [0.08, -0.05, -0.05, 0.05, -0.1, -0.05, -0.02],
+      cup: [0.08, -0.1, 0.12, -0.1, -0.05, 0.1, 0.08],
+      pp: [-0.12, -0.05, -0.05, 0.05, 0.2, -0.05, -0.04],
+      primaries: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+    },
+  };
+  const ENGINE_TABLES = {
+    GEN_MAP,
+    GOB_MAP,
+    CAT_SPA_DRIFT,
+    GEN_GDP_ABS,
+    GOB_GDP_ABS,
+    WELFARE_LEVEL_BY_GEN,
+    GEN_UNEMP_MOD,
+    GOB_UNEMP_MOD,
+    GEN_DISSENT_MOD,
+    GOB_DISSENT_MOD,
+    LOCAL_BCN_MATRICES,
+  };
+  function engineTable(Q, name) {
+    const table = ENGINE_TABLES[name];
+    const override = Q.engine_table_overrides?.[name];
+    if (!override) return table;
+    const merged = { ...table };
+    for (const [key, value] of Object.entries(override)) {
+      const base = table[key];
+      const nested =
+        base && typeof base === "object" && value && typeof value === "object";
+      merged[key] =
+        nested && !Array.isArray(value) ? { ...base, ...value } : value;
+    }
+    return merged;
+  }
+
   // Spain's structural unemployment gap over Catalonia, the value root.start
   // gives spa_unemp_offset; the rest of that offset is derived (step 7b).
   const SPA_UNEMP_STRUCTURAL_OFFSET = 5.0;
@@ -1957,16 +2145,24 @@
     // Capture old signals first so the monthly reaction is visible to voters.
     const politicalEffects = advancePoliticalEffects(Q);
 
-    const gen_key = getGovKey(Q.cat_coalition, Q.GEN_MAP, "CiU");
-    const gob_key = getGovKey(Q.spanish_coalition, Q.GOB_MAP, "PP_min");
+    const gen_key = getGovKey(
+      Q.cat_coalition,
+      engineTable(Q, "GEN_MAP"),
+      "CiU",
+    );
+    const gob_key = getGovKey(
+      Q.spanish_coalition,
+      engineTable(Q, "GOB_MAP"),
+      "PP_min",
+    );
 
     // 1. GDP GROWTH
     const struc =
       (Q.STRUCTURAL_GDP
         ? Q.STRUCTURAL_GDP[Q.year]
         : STRUCTURAL_GDP_DEFAULT[Q.year]) ?? 2.0; // ?? so a 0.0 year stays 0
-    const gob_mod_gdp = Q.GOB_GDP_ABS[gob_key] || 0;
-    const gen_mod_gdp = Q.GEN_GDP_ABS[gen_key] || 0;
+    const gob_mod_gdp = engineTable(Q, "GOB_GDP_ABS")[gob_key] || 0;
+    const gen_mod_gdp = engineTable(Q, "GEN_GDP_ABS")[gen_key] || 0;
     const spa_adj = (Q.cat_spa_relations - 38.0) * 0.015;
     const indy_drag =
       -Math.max(
@@ -2003,8 +2199,8 @@
     const recover =
       1.5 *
       clamp((Q.unemployment - 10) / 10, 0.2, 1.5) *
-      (Q.GEN_UNEMP_MOD[gen_key] || 1.0) *
-      (Q.GOB_UNEMP_MOD[gob_key] || 1.0);
+      (engineTable(Q, "GEN_UNEMP_MOD")[gen_key] || 1.0) *
+      (engineTable(Q, "GOB_UNEMP_MOD")[gob_key] || 1.0);
     // Laws hold unemployment down by a level (points; positive lowers it):
     // this is the month's change of that level, consumed once per economic
     // month (a level, unlike a flow, needs no taper near zero).
@@ -2173,7 +2369,8 @@
     // level + law levels + part of Madrid's level - unemployment above a
     // reference. Cuts bite at cut_rate of the gap a month, rebuilding is
     // slower; scene shocks fade back toward the target the same way.
-    const welfare_colour = (Q.WELFARE_LEVEL_BY_GEN || {})[gen_key] || 0;
+    const welfare_colour =
+      (engineTable(Q, "WELFARE_LEVEL_BY_GEN") || {})[gen_key] || 0;
     const welfare_laws = mod(Q, "welfare_index_growth"); // <-- policy hook
     const madrid_welfare =
       gob_key === "PP_min" && Q.pp_congreso_s >= Q.congreso_s_majority
@@ -2207,7 +2404,8 @@
 
     function getCatSpaDrift(gob_key, gen_key) {
       const key = `${gob_key},${gen_key}`;
-      if (Q.CAT_SPA_DRIFT[key] !== undefined) return Q.CAT_SPA_DRIFT[key];
+      const drift = engineTable(Q, "CAT_SPA_DRIFT")[key];
+      if (drift !== undefined) return drift;
       if (gob_key === "PP_min") return -0.15;
       if (gob_key === "PSOE_min") return +0.1;
       if (gob_key === "Podemos") return +0.15;
@@ -2291,8 +2489,8 @@
         : Q.independence_trust;
 
     // 7. SOCIAL DISSENT
-    const gob_mod_diss = Q.GOB_DISSENT_MOD[gob_key] || 0;
-    const gen_mod_diss = Q.GEN_DISSENT_MOD[gen_key] || 0;
+    const gob_mod_diss = engineTable(Q, "GOB_DISSENT_MOD")[gob_key] || 0;
+    const gen_mod_diss = engineTable(Q, "GEN_DISSENT_MOD")[gen_key] || 0;
     const channeling_discount = (Q.podemos_channeling || 0) * 12.0;
     const law_mod_dissent_eq = mod(Q, "social_dissent_eq"); // <-- policy hook
 
@@ -2329,7 +2527,7 @@
       Q.spa_gdp_offset =
         spa_before.gdp +
         (1 - ar) * (-0.8 * (gen_mod_gdp + law_mod_gdp) - spa_before.gdp);
-      const gen_unemp_mod = Q.GEN_UNEMP_MOD[gen_key] || 1.0;
+      const gen_unemp_mod = engineTable(Q, "GEN_UNEMP_MOD")[gen_key] || 1.0;
       const spa_recover =
         (recover / gen_unemp_mod) * (1 + 0.2 * (gen_unemp_mod - 1));
       const spa_u_delta =
@@ -2346,11 +2544,17 @@
           36,
         ) - Q.unemployment;
       // Spanish welfare follows the same rule toward its own target: 20% of
-      // the Generalitat's levels plus all of Madrid's, with the month's noise.
+      // the Generalitat's levels plus all of Madrid's, and Spain's own
+      // unemployment without its structural gap (as Spanish dissent reads
+      // it), with the month's noise.
+      const spa_cyclical_unemployment =
+        Q.unemployment + Q.spa_unemp_offset - SPA_UNEMP_STRUCTURAL_OFFSET;
       const spa_welfare_target =
-        welfare_target -
-        0.8 * (welfare_colour + welfare_laws) +
-        (1 - WELFARE_TARGET.madrid_share) * madrid_welfare;
+        WELFARE_TARGET.base +
+        0.2 * (welfare_colour + welfare_laws) +
+        madrid_welfare -
+        WELFARE_TARGET.unemp *
+          Math.max(0, spa_cyclical_unemployment - WELFARE_TARGET.unemp_ref);
       const spa_welfare_now = prev_welfare + spa_before.welfare;
       const spa_welfare_rate =
         spa_welfare_target < spa_welfare_now
@@ -2405,8 +2609,6 @@
       Q.podemos_channeling || 0,
     ];
 
-    const d_dissent = Q.social_dissent - prev_dissent;
-    const d_welfare = Q.welfare_index - prev_welfare;
     const d_cat_spa = Q.cat_spa_relations - prev_cat_spa;
 
     const matrices = PARLAMENT_MATRICES;
@@ -2415,6 +2617,38 @@
 
     const traceEnabled = Q.parlament_vote_trace_enabled === true;
     const responsibility = getParlamentResponsibility(Q);
+    // Economic record: voters judge the Generalitat on welfare and
+    // unemployment LEVELS. Each cabinet (keyed on its families, so renames
+    // keep it) starts at 0 and settles toward the level target, so inherited
+    // damage is blamed gradually; Parlament votes move with the record's change.
+    const record_cabinet = [
+      ...new Set(
+        (Array.isArray(Q.cat_coalition) ? Q.cat_coalition : []).flatMap(
+          (p) =>
+            coalitionFamilies(Q, p) || [
+              familyOf(p, Q.pdcat_split, Q.unio_split),
+            ],
+        ),
+      ),
+    ]
+      .sort()
+      .join("+");
+    const record_before =
+      Q.parlament_economic_record?.cabinet === record_cabinet &&
+      Number.isFinite(Q.parlament_economic_record.value)
+        ? Q.parlament_economic_record.value
+        : 0;
+    const record_target =
+      Q.welfare_index -
+      PARLAMENT_ECONOMIC_RECORD.welfare_ref -
+      PARLAMENT_ECONOMIC_RECORD.unemp *
+        (Q.unemployment - PARLAMENT_ECONOMIC_RECORD.unemp_ref);
+    const d_record =
+      PARLAMENT_ECONOMIC_RECORD.rate * (record_target - record_before);
+    Q.parlament_economic_record = {
+      cabinet: record_cabinet,
+      value: record_before + d_record,
+    };
     const activeParties = parlamentActiveParties(Q, PROVINCES, DEMOS);
     const ercProfile = ERC_ELECTORAL_PROFILES.get(Q.erc_leader);
     const ercMatrix = ercProfile?.matrix;
@@ -2523,9 +2757,7 @@
           {
             province: prov,
             demographic: demo,
-            dWelfare: d_welfare,
-            dUnemployment: Q.unemployment - prev_unemployment,
-            dDissent: d_dissent,
+            dRecord: d_record,
             scale: nl_d.welfare * nl_p.welfare,
           },
           carriers,
@@ -2927,7 +3159,7 @@
     prev_cat_spa,
     prev_unemployment,
   ) {
-    const bcnMatrices = Q.LOCAL_BCN_MATRICES;
+    const bcnMatrices = engineTable(Q, "LOCAL_BCN_MATRICES");
     if (!bcnMatrices) return;
 
     const BCN_PARTIES = Q.parties_bcn;
@@ -3158,6 +3390,28 @@
     borrowed_votes: [0.7, 0.03],
   };
 
+  // Catalan Congreso turnout
+  const CATALUNYA_TURNOUT = {
+    base: 67,
+    polarisation: 9,
+    vox_full: 12,
+    rate: 0.12,
+    weights: {
+      psoe: 1.3,
+      psc: 1.3,
+      podemos: 1.2,
+      iu: 1.2,
+      cs: 1.0,
+      vox: 1.0,
+      pp: 0.9,
+      nsuma: 0.9,
+      ciu: 0.7,
+      erc: 0.7,
+      cup: 0.6,
+      fr: 0.6,
+    },
+  };
+
   const REGIONAL_RATES = {
     valencia: {
       ...P,
@@ -3250,6 +3504,15 @@
 
   function coeffKey(p) {
     return CANONICAL[p] || p;
+  }
+
+  // Turnout target of the Catalunya constituency (% of the electorate).
+  function catalanCongresoTurnoutTarget(Q) {
+    const T = CATALUNYA_TURNOUT;
+    const valid = 100 - sup(Q, ABSTAIN, "rest");
+    const share = valid > 0 ? (100 * sup(Q, "vox", "rest")) / valid : 0;
+    const threat = clamp(share / T.vox_full, 0, 1);
+    return T.base + T.polarisation * threat;
   }
 
   // First key in `candidates` that is live (support > 0) in c, else fallback.
@@ -3829,10 +4092,11 @@
         }
 
         // Borrowed votes: Congreso independence voters trade with PSC, the
-        // Podemos carrier and abstention, pro rata, toward the Parlament share.
+        // Podemos carrier, pro rata, toward the Parlament share. Abstention is
+        // the turnout rule's (below), so the two do not fight over it.
         const [ratio, rate] = rates.borrowed_votes;
         const indy = fams.filter((p) => CARD_INDEPENDENCE_PARTIES.has(p));
-        const others = [psoeF, podF, ABSTAIN].filter(has);
+        const others = [psoeF, podF].filter(has);
         const total = (list) => list.reduce((sum, p) => sum + sup(Q, p, c), 0);
         const indyTotal = total(indy);
         const otherTotal = total(others);
@@ -3850,6 +4114,26 @@
               if (amount > 0) transfer(other, party, amount);
               else transfer(party, other, -amount);
             }
+          }
+        }
+
+        // Turnout: abstention closes a share of its gap to the target each
+        // month; PSC and the Podemos list mobilise better, independence
+        // voters stay home more often.
+        const T = CATALUNYA_TURNOUT;
+        const turnoutMove =
+          T.rate *
+          (sup(Q, ABSTAIN, c) - (100 - catalanCongresoTurnoutTarget(Q)));
+        const voters = fams.filter((p) => p !== ABSTAIN);
+        const weight = (p) => T.weights[coeffKey(p)] ?? 1;
+        const share = (p) =>
+          turnoutMove > 0 ? sup(Q, p, c) * weight(p) : sup(Q, p, c) / weight(p);
+        const shareTotal = voters.reduce((sum, p) => sum + share(p), 0);
+        if (shareTotal > 0) {
+          for (const p of voters) {
+            const amount = (Math.abs(turnoutMove) * share(p)) / shareTotal;
+            if (turnoutMove > 0) transfer(ABSTAIN, p, amount);
+            else transfer(p, ABSTAIN, amount);
           }
         }
       }
@@ -4297,8 +4581,21 @@
   // Source-specific alternatives are initial gameplay weights, not fitted
   // historical voter-transition estimates. Unavailable or responsible families
   // are excluded before normalization; each route remains separately visible.
+  // Government accountability reads the cabinet's economic record: a target
+  // of welfare above welfare_ref minus unemp × unemployment above unemp_ref
+  // (points), approached at `rate` a tick from 0 for each new cabinet; each
+  // point of record change moves `transfer` of the responsible families'
+  // support (× the cell's welfare scale) to their routes.
+  const PARLAMENT_ECONOMIC_RECORD = {
+    welfare_ref: 65,
+    unemp: 0.4,
+    unemp_ref: 15,
+    rate: 0.04,
+    transfer: 0.18,
+  };
+  // CiU losses lean to ERC, and some of its Unió-type voters to PSC/Cs (user).
   const PARLAMENT_ACCOUNTABILITY_ROUTES = {
-    icr: { abs: 0.42, il: 0.24, cup: 0.14, fl: 0.1, psc: 0.06, cs: 0.04 },
+    icr: { abs: 0.34, il: 0.3, cup: 0.1, fl: 0.1, psc: 0.1, cs: 0.06 },
     il: { abs: 0.35, cup: 0.27, icr: 0.22, fl: 0.14, psc: 0.02 },
     cup: { abs: 0.4, il: 0.35, fl: 0.2, icr: 0.05 },
     psc: { abs: 0.32, fl: 0.36, cs: 0.2, il: 0.08, ppc: 0.04 },
@@ -4439,10 +4736,8 @@
         .map((f) => carriers[f])
         .filter(Boolean),
     );
-    const signal =
-      (context.dWelfare || 0) -
-      0.4 * (context.dUnemployment || 0) -
-      0.2 * (context.dDissent || 0);
+    // The tick's change of the cabinet's economic record (vote allocation).
+    const signal = context.dRecord || 0;
     const ercProfile = ERC_ELECTORAL_PROFILES.get(Q.erc_leader);
     const ercEconomy =
       ercEconomicTarget(ercProfile, context.province, context.demographic) &&
@@ -4452,11 +4747,14 @@
       if (!carriers[source]) continue;
       let response = signal;
       if (source === "il" && ercEconomy) {
-        response += (ercEconomy.welfare || 0) * (context.dWelfare || 0);
+        response += (ercEconomy.welfare || 0) * signal;
         if (ercEconomy.government && ercInGeneralitat(Q))
           response *= 1 + ercEconomy.government;
       }
-      const magnitude = Math.abs(response) * 0.045 * (context.scale ?? 1);
+      const magnitude =
+        Math.abs(response) *
+        PARLAMENT_ECONOMIC_RECORD.transfer *
+        (context.scale ?? 1);
       if (!magnitude) continue;
       const routes = { ...PARLAMENT_ACCOUNTABILITY_ROUTES[source] };
       if (

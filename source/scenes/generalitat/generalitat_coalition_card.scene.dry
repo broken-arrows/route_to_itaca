@@ -387,7 +387,7 @@ on-arrival: {!
     var canTax = Q.tax_policy_level >= -2 && Q.tax_policy_level < 2;
     var spendingChance = Q.generalitat_surplus < 0 ? 0.3 : 0.7;
     spendingChance += (Q.social_dissent - 50) / 200;
-    spendingChance += (50 - Q.welfare_index) / 200;
+    spendingChance += (60 - Q.welfare_index) / 200;
     spendingChance = Math.max(0.1, Math.min(0.9, spendingChance));
 
     if (canSpend && (!canTax || G.random(Q) < spendingChance)) {

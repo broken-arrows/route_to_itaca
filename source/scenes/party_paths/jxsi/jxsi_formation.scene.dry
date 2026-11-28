@@ -208,14 +208,12 @@ on-arrival: {!
         Q["jxsi_parlament_" + c + "_retired_support"] += Q[Q.parlament_current_ciu + "_parlament_" + c + "_retired_support"] + Q["erc_parlament_" + c + "_retired_support"] + 1.5;
         Q["jxsi_parlament_" + c + "_rural_support"] += Q[Q.parlament_current_ciu + "_parlament_" + c + "_rural_support"] + Q["erc_parlament_" + c + "_rural_support"] + 0.75;
         if (Q.jxsi_formation_num == 40) {
-            // Anti-ciu, indy vote goes to CUP
-            Q["cup_parlament_" + c + "_buss_support"] += 0.5;
-            Q["cup_parlament_" + c + "_ind_support"] += 2;
-            Q["cup_parlament_" + c + "_middle_support"] += 3;
-            Q["cup_parlament_" + c + "_unemployed_support"] += 4;
-            Q["cup_parlament_" + c + "_young_support"] += 4;
-            Q["cup_parlament_" + c + "_retired_support"] += 0.5;
-            Q["cup_parlament_" + c + "_rural_support"] += 1.75;
+            // Anti-ciu, indy vote goes to CUP (70%; the rest stays home)
+            const cupShare = 0.7;
+            for (const [d, amount] of [["buss", 0.5], ["ind", 2], ["middle", 3], ["unemployed", 4], ["young", 4], ["retired", 0.5], ["rural", 1.75]]) {
+                Q["cup_parlament_" + c + "_" + d + "_support"] += amount * cupShare;
+                Q["abstain_parlament_" + c + "_" + d + "_support"] += amount * (1 - cupShare);
+            }
         } else {
             Q["jxsi_parlament_" + c + "_buss_support"] += 0.5;
             Q["jxsi_parlament_" + c + "_ind_support"] += 2;
@@ -223,7 +221,7 @@ on-arrival: {!
             Q["jxsi_parlament_" + c + "_unemployed_support"] += 4;
             Q["jxsi_parlament_" + c + "_young_support"] += 4;
             Q["jxsi_parlament_" + c + "_retired_support"] += 0.5;
-            Q["cup_parlament_" + c + "_rural_support"] += 1.75;
+            Q["jxsi_parlament_" + c + "_rural_support"] += 1.75;
         }
         Q["erc_parlament_" + c + "_buss_support"] = 0;
         Q["erc_parlament_" + c + "_ind_support"] = 0;
@@ -375,14 +373,12 @@ on-arrival: {!
         Q["jxsi_parlament_" + c + "_retired_support"] += Q[Q.parlament_current_ciu + "_parlament_" + c + "_retired_support"] + Q["erc_parlament_" + c + "_retired_support"] + 1.5;
         Q["jxsi_parlament_" + c + "_rural_support"] += Q[Q.parlament_current_ciu + "_parlament_" + c + "_rural_support"] + Q["erc_parlament_" + c + "_rural_support"] + 0.75;
         if (Q.jxsi_formation_num == 40) {
-            // Anti-ciu, indy vote goes to CUP
-            Q["cup_parlament_" + c + "_buss_support"] += 0.5;
-            Q["cup_parlament_" + c + "_ind_support"] += 2;
-            Q["cup_parlament_" + c + "_middle_support"] += 3;
-            Q["cup_parlament_" + c + "_unemployed_support"] += 4;
-            Q["cup_parlament_" + c + "_young_support"] += 4;
-            Q["cup_parlament_" + c + "_retired_support"] += 0.5;
-            Q["cup_parlament_" + c + "_rural_support"] += 1.75;
+            // Anti-ciu, indy vote goes to CUP (70%; the rest stays home)
+            const cupShare = 0.7;
+            for (const [d, amount] of [["buss", 0.5], ["ind", 2], ["middle", 3], ["unemployed", 4], ["young", 4], ["retired", 0.5], ["rural", 1.75]]) {
+                Q["cup_parlament_" + c + "_" + d + "_support"] += amount * cupShare;
+                Q["abstain_parlament_" + c + "_" + d + "_support"] += amount * (1 - cupShare);
+            }
         } else {
             Q["jxsi_parlament_" + c + "_buss_support"] += 0.5;
             Q["jxsi_parlament_" + c + "_ind_support"] += 2;

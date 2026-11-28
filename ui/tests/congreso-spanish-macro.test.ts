@@ -77,17 +77,25 @@ const sup = (q: Q, p: string, c: string) => q[`${p}_congreso_${c}_support`] || 0
 // Total support moved between two otherwise identical games.
 const distance = (a: Q, b: Q, c: string) =>
   parties(a, c).reduce((sum, p) => sum + Math.abs(sup(a, p, c) - sup(b, p, c)), 0);
-const shift = (table: Record<string, number>, amount: number) => {
-  for (const key of Object.keys(table)) table[key] += amount;
+// The colour tables are engine constants: a game moves one through
+// Q.engine_table_overrides, every leader key set to the same level.
+const GEN_KEYS = ['CiU', 'CDC_ERC', 'ART155', 'JxCat', 'PSC', 'Comuns', 'ERC', 'CUP', 'Cs', 'player'];
+const GOB_KEYS = ['PP_min', 'PSOE_min', 'Podemos', 'Cs'];
+const COLOUR_TABLES = ['GEN_GDP_ABS', 'GOB_GDP_ABS', 'GEN_DISSENT_MOD', 'GOB_DISSENT_MOD', 'WELFARE_LEVEL_BY_GEN'];
+const shift = (q: Q, table: string, level: number) => {
+  const keys = table.startsWith('GOB_') ? GOB_KEYS : GEN_KEYS;
+  q.engine_table_overrides = { ...q.engine_table_overrides, [table]: Object.fromEntries(keys.map(k => [k, level])) };
 };
 
 const regions = (q: Q) => q.congreso_constituencies.filter((c: string) => c !== 'catalunya');
 
-// Three otherwise identical games, 24 months after one table changes in two of them.
+// Three otherwise identical games (colour tables pinned to 0), 24 months after
+// one table changes in two of them.
 function compare(change: (generalitat: Q, gobierno: Q) => void) {
   const base = opening();
   const generalitat = clone(base);
   const gobierno = clone(base);
+  for (const q of [base, generalitat, gobierno]) for (const table of COLOUR_TABLES) shift(q, table, 0);
   change(generalitat, gobierno);
   tick(base, 24);
   tick(generalitat, 24);
@@ -121,8 +129,8 @@ const independence = (q: Q) => {
 describe('Congreso Spanish macro', () => {
   it('damps a Generalitat-only GDP change outside Catalunya, while a Gobierno one passes through', () => {
     const run = compare((generalitat, gobierno) => {
-      shift(generalitat.GEN_GDP_ABS, 1);
-      shift(gobierno.GOB_GDP_ABS, 1);
+      shift(generalitat, 'GEN_GDP_ABS', 1);
+      shift(gobierno, 'GOB_GDP_ABS', 1);
     });
     expectDampedOutsideCatalunya(run, 0.3);
     // Spain's offset removes 80% of the Generalitat term and none of the Gobierno one.
@@ -133,15 +141,15 @@ describe('Congreso Spanish macro', () => {
   it('damps a Generalitat-only dissent change outside Catalunya, while a Gobierno one passes through', () => {
     expectDampedOutsideCatalunya(
       compare((generalitat, gobierno) => {
-        shift(generalitat.GEN_DISSENT_MOD, 5);
-        shift(gobierno.GOB_DISSENT_MOD, 5);
+        shift(generalitat, 'GEN_DISSENT_MOD', 5);
+        shift(gobierno, 'GOB_DISSENT_MOD', 5);
       }),
       0.3,
     );
   });
 
   it('keeps 20% of the Generalitat welfare colour level in the Spanish welfare series', () => {
-    const { base, generalitat } = compare(generalitat => shift(generalitat.WELFARE_LEVEL_BY_GEN, 5));
+    const { base, generalitat } = compare(generalitat => shift(generalitat, 'WELFARE_LEVEL_BY_GEN', 5));
     const catalan = generalitat.welfare_index - base.welfare_index;
     const spain = spanish(generalitat, 'welfare_index', 'spa_welfare_offset') - spanish(base, 'welfare_index', 'spa_welfare_offset');
     expect(catalan).toBeGreaterThan(1);

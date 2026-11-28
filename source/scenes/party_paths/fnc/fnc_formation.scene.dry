@@ -9,6 +9,7 @@ on-arrival: {!
     if (!Number.isFinite(Q.fnc_relations))
         Q.fnc_relations = Number.isFinite(Q.pxc_relations) ? Q.pxc_relations : 0;
     Q.fnc_formed = true;
+    Q.fnc_roadmap = 3;
     Q.pxc_dissolved = true;
     for (var c of Q.parlament_constituencies) {
         for (var d of Q.parlament_demographics) {

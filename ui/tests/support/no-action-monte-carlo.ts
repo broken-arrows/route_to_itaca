@@ -432,16 +432,22 @@ export function runNoActionLocalSimulation(options: NoActionRunOptions): LocalNo
     for (const [party, support] of Object.entries(options.localBarcelonaSupportOverrides ?? {})) {
       q[`${party}_local_barcelona_support`] = support;
     }
-    const localMatrices = q.LOCAL_BCN_MATRICES as {
-      BCN_SENSITIVITY?: Record<string, number[]>;
-    } | undefined;
-    for (const [party, sensitivity] of Object.entries(
-      options.localBarcelonaSensitivityOverrides ?? {},
-    )) {
-      if (!localMatrices?.BCN_SENSITIVITY?.[party]) {
+    // Barcelona sensitivities are an engine constant; override per party.
+    const sensitivityOverrides = options.localBarcelonaSensitivityOverrides ?? {};
+    for (const party of Object.keys(sensitivityOverrides)) {
+      if (!(q.parties_bcn as string[] | undefined)?.includes(party)) {
         throw new Error(`Missing Barcelona sensitivity vector for ${party}`);
       }
-      localMatrices.BCN_SENSITIVITY[party] = [...sensitivity];
+    }
+    if (Object.keys(sensitivityOverrides).length) {
+      q.engine_table_overrides = {
+        ...q.engine_table_overrides,
+        LOCAL_BCN_MATRICES: {
+          BCN_SENSITIVITY: Object.fromEntries(
+            Object.entries(sensitivityOverrides).map(([party, vector]) => [party, [...vector]]),
+          ),
+        },
+      };
     }
 
     const historicalStructuralEvents: string[] = [];

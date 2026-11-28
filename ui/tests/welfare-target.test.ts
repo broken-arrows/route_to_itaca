@@ -28,8 +28,11 @@ const pair = (a: Record<string, any>, b: Record<string, any>) => [setup(a), setu
 const tickBoth = (a: any, b: any, n = 1) => {
   for (let i = 0; i < n; i++) { a.lib.engineTick(a.q); b.lib.engineTick(b.q); }
 };
-const shiftColour = (q: Record<string, any>, by: number) => {
-  for (const key of Object.keys(q.WELFARE_LEVEL_BY_GEN)) q.WELFARE_LEVEL_BY_GEN[key] += by;
+// The colour table is an engine constant; a game moves it through
+// Q.engine_table_overrides (every leader key at the same level).
+const GEN_KEYS = ['CiU', 'CDC_ERC', 'ART155', 'JxCat', 'PSC', 'Comuns', 'ERC', 'CUP', 'Cs', 'player'];
+const setColour = (q: Record<string, any>, level: number) => {
+  q.engine_table_overrides = { WELFARE_LEVEL_BY_GEN: Object.fromEntries(GEN_KEYS.map(k => [k, level])) };
 };
 
 describe('welfare target', () => {
@@ -47,7 +50,8 @@ describe('welfare target', () => {
 
   it('colour moves the target by its level', () => {
     const [a, b] = pair({ welfare_index: 30 }, { welfare_index: 30 });
-    shiftColour(b.q, 2);
+    setColour(a.q, 0);
+    setColour(b.q, 2);
     tickBoth(a, b);
     expect(b.q.welfare_index - a.q.welfare_index).toBeCloseTo(0.02 * 2, 8);
   });
@@ -81,16 +85,27 @@ describe('welfare target', () => {
     expect(b.q.welfare_index - a.q.welfare_index).toBeCloseTo(0.02 * 0.5 * (3 - 1.5), 8);
   });
 
+  it("Spanish welfare reads Spain's unemployment without its structural gap", () => {
+    // Same Catalan economy; Spain sits 10 points further above its structural
+    // gap in B. The Catalan target ignores it, the Spanish one loses 0.8 a point.
+    const [a, b] = pair({ welfare_index: 30, spa_welfare_offset: 0, spa_unemp_offset: 5 }, { welfare_index: 30, spa_welfare_offset: 0, spa_unemp_offset: 15 });
+    tickBoth(a, b);
+    expect(b.q.welfare_index).toBeCloseTo(a.q.welfare_index, 8);
+    const above = (q: Record<string, any>) => Math.max(0, q.unemployment + q.spa_unemp_offset - 5 - 10);
+    const spanish = (q: Record<string, any>) => q.welfare_index + q.spa_welfare_offset;
+    expect(above(b.q) - above(a.q)).toBeGreaterThan(5);
+    expect(spanish(b.q) - spanish(a.q)).toBeCloseTo(-0.02 * 0.8 * (above(b.q) - above(a.q)), 8);
+  });
+
   it('a shock fades at the cut rate', () => {
     const [a, b] = pair({ welfare_index: 90 }, { welfare_index: 95 });
     tickBoth(a, b, 12);
     expect(b.q.welfare_index - a.q.welfare_index).toBeCloseTo(5 * 0.96 ** 12, 6);
   });
 
-  it('reads a missing colour table as 0', () => {
-    const { q, lib } = setup({ welfare_index: 60 });
-    delete q.WELFARE_LEVEL_BY_GEN;
-    lib.engineTick(q);
-    expect(Number.isFinite(q.welfare_index)).toBe(true);
+  it('ignores a stale colour table saved by an old game', () => {
+    const [a, b] = pair({ welfare_index: 60 }, { welfare_index: 60, WELFARE_LEVEL_BY_GEN: Object.fromEntries(GEN_KEYS.map(k => [k, 30])) });
+    tickBoth(a, b);
+    expect(b.q.welfare_index).toBe(a.q.welfare_index);
   });
 });

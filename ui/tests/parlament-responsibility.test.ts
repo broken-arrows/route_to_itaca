@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { gameLib } from '../src/game-bindings';
 
-const context = { province: 'barcelona', demographic: 'middle', dWelfare: -2, dUnemployment: 0, dDissent: 0 };
+const context = { province: 'barcelona', demographic: 'middle', dRecord: -2 };
 function state(cabinet = ['erc']) {
   const parties = ['ciu', 'erc', 'cup', 'psc', 'icv', 'cs', 'ppc'];
   return {
@@ -22,16 +22,16 @@ describe('Generalitat electoral responsibility', () => {
     expect(erc.find(t => t.to === 'cup')!.amount).toBeGreaterThan(erc.find(t => t.to === 'psc')!.amount);
     expect(ppc.every(t => t.from === 'ppc')).toBe(true);
     expect(ppc.find(t => t.to === 'cs')!.amount).toBeGreaterThan(ppc.find(t => t.to === 'psc')!.amount);
-    expect(erc.reduce((n, t) => n + t.amount, 0)).toBeCloseTo(.09);
+    expect(erc.reduce((n, t) => n + t.amount, 0)).toBeCloseTo(.36);
   });
   it('gives credit for improvement and never rewards a cabinet partner as an opposition alternative', () => {
     const q = state(['erc', 'ciu']);
     const losses = gameLib.buildParlamentResponsibilityTransfers(q, context);
     expect(losses.every(t => !['il', 'icr'].includes(t.to))).toBe(true);
-    expect(losses.reduce((n, t) => n + t.amount, 0)).toBeCloseTo(.09);
-    const gains = gameLib.buildParlamentResponsibilityTransfers(q, { ...context, dWelfare: 2 });
+    expect(losses.reduce((n, t) => n + t.amount, 0)).toBeCloseTo(.36);
+    const gains = gameLib.buildParlamentResponsibilityTransfers(q, { ...context, dRecord: 2 });
     expect(gains).toEqual(losses.map(t => ({ ...t, from: t.to, to: t.from })));
-    expect(gameLib.buildParlamentResponsibilityTransfers(q, { ...context, dWelfare: 0 })).toEqual([]);
+    expect(gameLib.buildParlamentResponsibilityTransfers(q, { ...context, dRecord: 0 })).toEqual([]);
   });
   it('limits support/abstention blame and preserves the electorate after shared settlement', () => {
     const q = state(['ciu']); q.cat_coalition_support = ['ppc']; q.cat_coalition_abstain = ['psc'];

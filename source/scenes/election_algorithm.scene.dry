@@ -699,7 +699,18 @@ for (var p of Q.parties_bcn) {
 
 
 // ── 2. RED BELT SCORES ────────────────────────────────────────────────────────
-var rb = Q.RB_DEFAULTS;
+// Local red-belt weights
+var rb = {
+      "cs_im_coeff":              0.70,
+      "cs_spa_coeff":             0.50,
+      "cs_diss_coeff":            0.20,
+      "erc_trust_coeff":          1.20,
+      "erc_im_coeff":             0.60,
+      "erc_no_outreach_penalty":  10.0,
+      "comuns_diss_coeff":        0.60,
+      "comuns_pp_scale":          15.0,
+      "comuns_welf_coeff":        0.40,
+};
 var im  = Q.independence_movement || 50;
 var it  = Q.independence_trust    || 28;
 var sd  = Q.social_dissent        || 50;
@@ -724,7 +735,7 @@ var erc_rb = _cl(
 var comuns_rb = _cl(
     _cl(sd - 20, 0, 50) * rb.comuns_diss_coeff
     + _cl(pp * rb.comuns_pp_scale, 0, 25)
-    + _cl(50 - wi, 0, 30) * rb.comuns_welf_coeff
+    + _cl(60 - wi, 0, 30) * rb.comuns_welf_coeff
     + (Q.comuns_redbelt_mod || 0),
     0, 40);
 
@@ -741,13 +752,29 @@ Q.comuns_local_redbelt = comuns_rb;
 Q.cup_local_redbelt    = cup_rb;
 
 // ── 3. INTERIOR SCORES ───────────────────────────────────────────────────────
-var intr = Q.INT_DEFAULTS;
+// Local interior weights
+var intr = {
+    // Ciu decay
+      "decay_base":          8.0,
+      "decay_corr_coeff":   20.0,  
+      "decay_welf_coeff":   0.60,
+      "decay_pdcat_bonus":   8.0,   
+      "decay_unio_bonus":    5.0,   
+    // Contenders interior
+      "erc_trust_coeff":    0.75,
+      "erc_im_coeff":       0.30,
+      "erc_build_bonus":    28.0,
+      "erc_base_bonus":      5.0,
+      "cup_imtrust_coeff":  0.60,
+      "cup_diss_coeff":     0.50,
+      "holdout_base":      95.0,
+};
 var icrMod = Q[_activeIcr + "_interior_mod"] || 0;
 
 var ciu_decay = _cl(
     intr.decay_base
     + (Q.corruption_events_ciu || 0) * intr.decay_corr_coeff
-    + _cl(50 - wi, 0, 30) * intr.decay_welf_coeff
+    + _cl(60 - wi, 0, 30) * intr.decay_welf_coeff
     + (Q.pdcat_split ? intr.decay_pdcat_bonus : 0)
     + (Q.unio_split  ? intr.decay_unio_bonus  : 0),
     0, 100);

@@ -101,7 +101,7 @@ export interface GameLib {
   getParlamentResponsibility(Q: Record<string, unknown>): Record<string, number>;
   buildParlamentResponsibilityTransfers(
     Q: Record<string, unknown>,
-    context: { province: string; demographic: string; dWelfare: number; dUnemployment: number; dDissent: number; scale?: number },
+    context: { province: string; demographic: string; dRecord: number; scale?: number },
   ): Array<{ mechanism: string; from: string; to: string; amount: number }>;
   governmentTooltip(
     institution: 'generalitat' | 'gobierno' | 'ajuntament',
