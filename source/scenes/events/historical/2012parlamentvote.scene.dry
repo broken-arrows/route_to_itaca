@@ -71,7 +71,7 @@ With this, the key points of the text are set.
 
 @decadeend
 title: Within this decade, we shall vote
-on-arrival: parlament2012si = 0; roadmap_year = 2020; si_relations -= 5; ciu_relations -= 2; cup_relations -= 5; erc_relations -=2; psc_relations += 2; independence_trust -= 5;
+on-arrival: parlament2012si = 0; roadmap_year = 0; si_relations -= 5; ciu_relations -= 2; cup_relations -= 5; erc_relations -=2; psc_relations += 2; independence_trust -= 5;
 
 
 *... and urges the government to make the necessary preparations for a consultation to take place within this decade.*

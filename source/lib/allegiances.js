@@ -754,9 +754,14 @@
   );
 
   registerPeople(["angels_chacon"], function (Q) {
-    var list = [];
-    if (!Q.unio_split) list.push({ colour: "ciu", label: "CiU" });
-    if (Q.pdcat_formed) list.push({ colour: "pdcat", label: "PDeCAT" });
+    var federation = { colour: "ciu", label: "CiU" };
+    if (Q.unio_split) federation.note = "former";
+    var list = [federation];
+    if (Q.pdcat_formed) {
+      list.push({ colour: "pdcat", label: "PDeCAT" });
+    } else {
+      list.push({ colour: "#464646", label: "indp." });
+    }
     return list;
   });
 

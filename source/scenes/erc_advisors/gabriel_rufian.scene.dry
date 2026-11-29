@@ -40,7 +40,6 @@ on-arrival: {!
         Q.erc_advisor_action = {target:"erc_reachout", actions:Q.month_actions || 0, timer:Q["erc_reachout_timer"] || 0, visits:this.state.visits["erc_reachout"] || 0};
         Q.last_advisor_action = 1;
         Q.advisor_action_timer = 6;
-        Q["erc_reachout_timer"] = 0;
     }
 !}
 go-to: erc_reachout if erc_advisor_action; root if not erc_advisor_action

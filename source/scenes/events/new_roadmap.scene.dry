@@ -1,7 +1,7 @@
 title: A new roadmap deadline for [+ player_party +]
 new-page: true
 tags: event
-view-if: broken_roadmap_expires_trigger or (roadmap_year = 0 and year > 2012)
+view-if: roadmap_year = 0 and year > 2012 and not broken_roadmap
 role: event
 
 = A new roadmap deadline for [+ player_party +]
@@ -11,7 +11,6 @@ We have no current deadline for our [? if player_party = "erc" : [+ erc_roadmap 
 - @next_two_years
 - @next_four_years
 - @next_election
-- @decade_end
 
 @next_two_years
 title: This cannot wait, we'll achieve our goals in the coming couple years!
@@ -51,6 +50,7 @@ on-arrival: {!
 We've promised to fulfill our roadmap to independence within this legislature. Let's hope we did not overpromise...
 
 @decade_end
+# TBD: for now unlisted: a 2020 deadline can never break before the game ends. Kept so saves parked here still load.
 title: There's no rush, we will do it within this decade
 view-if: year < 2017
 on-arrival: {!

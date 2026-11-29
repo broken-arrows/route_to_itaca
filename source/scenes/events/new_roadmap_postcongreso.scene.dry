@@ -1,4 +1,4 @@
-title: A new roadmap for ​[+ player_party +]?
+title: A new roadmap
 tags: event
 view-if: new_roadmap_congreso_trigger and (player_party = "erc" or player_party = parlament_current_ciu)
 on-arrival: new_roadmap_congreso_trigger = false
@@ -14,7 +14,7 @@ new-page: true
 new-page: true
 face-image: img/erc/executiva.jpg
 
-= A new roadmap for ​[+ player_party +]?
+= A new roadmap
 
 The recent vote at the Congreso regarding the right to decide for the people of Catalonia has, for all intents and purposes, closed the door to an agreed-upon referendum, at the very least for this legislature, if not until some day somehow the Constitution is reformed.
 

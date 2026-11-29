@@ -23,6 +23,21 @@ describe('gameLib.allegiances', () => {
     expect(A.joan_laporta_i_estruch({ year: 2013, joan_laporta_departed: true })).toContainEqual({ colour: 'erc', label: 'ERC', note: 'former' });
   });
 
+  it('keeps Chacón’s CiU history through the split and her move to PDeCAT', () => {
+    expect(A.angels_chacon({ year: 2012 })).toEqual([
+      { colour: 'ciu', label: 'CiU' },
+      { colour: '#464646', label: 'indp.' },
+    ]);
+    expect(A.angels_chacon({ unio_split: true })).toEqual([
+      { colour: 'ciu', label: 'CiU', note: 'former' },
+      { colour: '#464646', label: 'indp.' },
+    ]);
+    expect(A.angels_chacon({ unio_split: true, pdcat_formed: true })).toEqual([
+      { colour: 'ciu', label: 'CiU', note: 'former' },
+      { colour: 'pdcat', label: 'PDeCAT' },
+    ]);
+  });
+
   it('is wired through the game lib as a map of functions', () => {
     expect(A && typeof A).toBe('object');
     expect(typeof A.artur_mas).toBe('function');

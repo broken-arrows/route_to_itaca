@@ -2,7 +2,7 @@ title: International Relations
 new-page: true
 tags: erc_party
 view-if: erc_international_timer <= 0
-on-arrival: month_actions += 1 if not erc_advisor_action or difficulty >= 0; erc_international_timer += 6;
+on-arrival: month_actions += 1 if not erc_advisor_action or difficulty >= 0; erc_international_timer += 6 if not erc_advisor_action;
 card-image: img/erc/international.jpg
 face-image: img/erc/international.jpg
 max-visits: 25

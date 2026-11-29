@@ -28,6 +28,35 @@ function resolveCoalition(overrides: Record<string, unknown>) {
 }
 
 describe('Parlament coalition resolution', () => {
+  it.each([
+    ['ciu', 'Jordi Baiget', 'm'],
+    ['cdc', 'Jordi Baiget', 'm'],
+    ['dl', 'Jordi Baiget', 'm'],
+    ['pdcat', 'Àngels Chacón', 'f'],
+  ])('appoints the Business and Labour nominee for %s', (party, name, gender) => {
+    const adapter = DendryAdapter.fromJSONText(gameText);
+    adapter.beginGame([1, 2, 3, 4]);
+    adapter.goToScene('root.start_menu');
+    adapter.goToScene('root.start');
+    const q = adapter.qualities;
+    Object.assign(q, {
+      year: 2016,
+      parlament_coalition_majority_party: party,
+      parlament_coalition_majority_s: 70,
+      [`${party}_leader`]: 'Artur Mas',
+      [`${party}_leader_gender`]: 'm',
+      [`${party}_parlament_s`]: 70,
+    });
+
+    const proposal = adapter.goToScene('parlament_coalition_majority');
+    expect(q.parlament_coalition_proposal_bnl_name).toBe(name);
+    const confirm = proposal.choices.findIndex(choice => choice.id === 'parlament_coalition_resolve');
+    expect(confirm).toBeGreaterThanOrEqual(0);
+    adapter.choose(confirm);
+    expect(q.parlament_coalition_resolution_valid).toBe(true);
+    expect([q.bnl_minister, q.bnl_minister_gender, q.bnl_minister_party]).toEqual([name, gender, party]);
+  });
+
   it('requires separate laws for exceptional Education and Health transitions', () => {
     const adapter = DendryAdapter.fromJSONText(gameText);
     adapter.beginGame([1, 2, 3, 4]);

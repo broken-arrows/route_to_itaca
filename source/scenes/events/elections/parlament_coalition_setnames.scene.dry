@@ -435,14 +435,14 @@ on-arrival: {!
         case "ciu":
         case "cdc":
         case "dl":
-        case "pdcat":
-            Q.parlament_coalition_proposal_bnl_name = "Àngels Chacón";
-            Q.parlament_coalition_proposal_bnl_gender = "f";
-            break;
         case "jxcat":
         case "junts":
             Q.parlament_coalition_proposal_bnl_name = "Jordi Baiget";
             Q.parlament_coalition_proposal_bnl_gender = "m";
+            break;
+        case "pdcat":
+            Q.parlament_coalition_proposal_bnl_name = "Àngels Chacón";
+            Q.parlament_coalition_proposal_bnl_gender = "f";
             break;
         case "jxsi":
         case "erc":

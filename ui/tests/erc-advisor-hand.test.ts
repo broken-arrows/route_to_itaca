@@ -21,6 +21,11 @@ describe('ERC advisor actions keep the borrowed card in hand', () => {
     { advisor: 'carme_forcadell', flag: 'carme_forcadell_advisor', option: 'open_rally', card: 'erc_rally' },
     { advisor: 'junqueras', flag: 'oriol_junqueras_advisor', option: 'open_disunity', card: 'erc_disunity' },
     { advisor: 'marta_rovira', flag: 'marta_rovira_advisor', option: 'open_cup', card: 'erc_inter_party' },
+    // Full-card entries: the card's own on-arrival runs, so it must skip its cooldown.
+    { advisor: 'joan_tarda', flag: 'joan_tarda_advisor', option: 'open_reachout', card: 'erc_reachout' },
+    { advisor: 'gabriel_rufian', flag: 'gabriel_rufian_advisor', option: 'open_reachout', card: 'erc_reachout' },
+    { advisor: 'raul_romeva', flag: 'raul_romeva_advisor', option: 'open_international', card: 'erc_international' },
+    { advisor: 'alfred_bosch', flag: 'alfred_bosch_advisor', option: 'open_international', card: 'erc_international' },
   ];
   for (const { advisor, flag, option, card } of cases) {
     it(`${advisor}.${option} leaves ${card} in hand and its timer untouched`, () => {
