@@ -7,7 +7,7 @@
       "colour": "psc",
       "tooltip": {
         "title": "Àngel Ros i Domingo",
-        "img": "img/other_leaders/angel_ros.jpg",
+        "img": "img/other_leaders/angel_ros.webp",
         "ideology": "Centrist Social Democracy, Plurinationalism"
       }
     },
@@ -33,7 +33,7 @@
       "colour": "bcomu",
       "tooltip": {
         "title": "Ada Colau i Ballano",
-        "img": "img/other_leaders/ada_colau.jpg",
+        "img": "img/other_leaders/ada_colau.webp",
         "ideology": "Anti-austerity Left, Plurinationalism"
       }
     },
@@ -43,7 +43,7 @@
       "colour": "bcomu",
       "tooltip": {
         "title": "Jaume Asens i Llodrà",
-        "img": "img/other_leaders/jaume_asens.jpg",
+        "img": "img/other_leaders/jaume_asens.webp",
         "ideology": "Anti-austerity Left, Plurinationalism"
       }
     },
@@ -53,7 +53,7 @@
       "colour": "ppc",
       "tooltip": {
         "title": "Alícia Sánchez-Camacho Pérez",
-        "img": "img/other_leaders/alicia_sanchezcamacho.jpg",
+        "img": "img/other_leaders/alicia_sanchezcamacho.webp",
         "ideology": "Conservatism, Centralism"
       }
     },
@@ -63,7 +63,7 @@
       "colour": "ppc",
       "tooltip": {
         "title": "Xavier García Albiol",
-        "img": "img/other_leaders/xavier_garcia_albiol.jpg",
+        "img": "img/other_leaders/xavier_garcia_albiol.webp",
         "ideology": "Conservatism, Centralism"
       }
     },
@@ -73,7 +73,7 @@
       "colour": "cs",
       "tooltip": {
         "title": "Albert Rivera Díaz",
-        "img": "img/other_leaders/albert_rivera.jpg",
+        "img": "img/other_leaders/albert_rivera.webp",
         "ideology": "Neo-liberalism, Centralism"
       }
     },
@@ -83,7 +83,7 @@
       "colour": "cs",
       "tooltip": {
         "title": "Inés Arrimadas García",
-        "img": "img/other_leaders/ines_arrimadas.jpg",
+        "img": "img/other_leaders/ines_arrimadas.webp",
         "ideology": "Neo-liberalism, Centralism"
       }
     },
@@ -93,7 +93,7 @@
       "colour": "si",
       "tooltip": {
         "title": "Alfons López Tena",
-        "img": "img/other_leaders/alfons_lopeztena.jpg",
+        "img": "img/other_leaders/alfons_lopeztena.webp",
         "ideology": "Centerist regeneration, Unilateralism"
       }
     },
@@ -103,7 +103,7 @@
       "colour": "psoe",
       "tooltip": {
         "title": "Alfredo Pérez Rubalcaba",
-        "img": "img/other_leaders/rubalcaba.jpg",
+        "img": "img/other_leaders/rubalcaba.webp",
         "ideology": "Centrist Social Democracy, Autonomism"
       }
     },
@@ -171,7 +171,7 @@
       "colour": "cdc",
       "tooltip": {
         "title": "Artur Mas i Gavarró",
-        "img": "img/ciu/arturmas.jpg",
+        "img": "img/ciu/arturmas.webp",
         "ideology": "Center-right Liberalism, Pact-Pragmatism"
       }
     },
@@ -181,7 +181,7 @@
       "colour": "cdc",
       "tooltip": {
         "title": "Neus Munté i Fernández",
-        "img": "img/ciu/neusmunte.jpg",
+        "img": "img/ciu/neusmunte.webp",
         "ideology": "Center-right Liberalism, Pact-Pragmatism"
       }
     },
@@ -227,7 +227,7 @@
       "colour": "jxsi",
       "tooltip": {
         "title": "Carles Puigdemont i Casamajó",
-        "img": "img/ciu/carlespuigdemont.jpg",
+        "img": "img/ciu/carlespuigdemont.webp",
         "ideology": "Center-right Liberalism, Unilateralism"
       }
     },
@@ -514,7 +514,7 @@
       "colour": "#b8a12b",
       "tooltip": {
         "title": "David Fernàndez i Ramos",
-        "img": "img/cup/davidfernandez.jpg",
+        "img": "img/cup/davidfernandez.webp",
         "ideology": "Anti-capitalism, Unilateralism"
       }
     },
@@ -524,7 +524,7 @@
       "colour": "#b8a12b",
       "tooltip": {
         "title": "Benet Salellas i Vilar",
-        "img": "img/cup/benetsalellas.jpg",
+        "img": "img/cup/benetsalellas.webp",
         "ideology": "Anti-capitalism, Unilateralism"
       }
     },
@@ -534,7 +534,7 @@
       "colour": "#b8a12b",
       "tooltip": {
         "title": "Dolors Sabater i Puig",
-        "img": "img/cup/dolorssabater.jpg",
+        "img": "img/cup/dolorssabater.webp",
         "ideology": "Anti-capitalism, Unilateralism"
       }
     },
@@ -544,7 +544,7 @@
       "colour": "#b8a12b",
       "tooltip": {
         "title": "Gabriela Serra i Frediani",
-        "img": "img/cup/gabrielaserra.jpg",
+        "img": "img/cup/gabrielaserra.webp",
         "ideology": "Anti-capitalism, Unilateralism"
       }
     },
@@ -554,7 +554,7 @@
       "colour": "#b8a12b",
       "tooltip": {
         "title": "Carles Riera i Albert",
-        "img": "img/cup/carlesriera.jpg",
+        "img": "img/cup/carlesriera.webp",
         "ideology": "Anti-capitalism, Unilateralism"
       }
     },
@@ -564,7 +564,7 @@
       "colour": "#b8a12b",
       "tooltip": {
         "title": "Mireia Vehí i Cantenys",
-        "img": "img/cup/mireiavehi.jpg",
+        "img": "img/cup/mireiavehi.webp",
         "ideology": "Anti-capitalism, Unilateralism"
       }
     },
@@ -574,7 +574,7 @@
       "colour": "#b8a12b",
       "tooltip": {
         "title": "Vidal Aragonés i Chicharro",
-        "img": "img/cup/vidalaragones.png",
+        "img": "img/cup/vidalaragones.webp",
         "ideology": "Anti-capitalism, Unilateralism"
       }
     },
@@ -584,7 +584,7 @@
       "colour": "#b8a12b",
       "tooltip": {
         "title": "Eulàlia Reguant i Cura",
-        "img": "img/cup/eulaliareguant.png",
+        "img": "img/cup/eulaliareguant.webp",
         "ideology": "Anti-capitalism, Unilateralism"
       }
     },
@@ -594,7 +594,7 @@
       "colour": "#b8a12b",
       "tooltip": {
         "title": "Anna Gabriel i Sabaté",
-        "img": "img/cup/annagabriel.jpg",
+        "img": "img/cup/annagabriel.webp",
         "ideology": "Anti-capitalism, Unilateralism"
       }
     },
@@ -604,7 +604,7 @@
       "colour": "#b8a12b",
       "tooltip": {
         "title": "Antonio Baños i Boncompain",
-        "img": "img/cup/antoniobanos.jpg",
+        "img": "img/cup/antoniobanos.webp",
         "ideology": "Anti-capitalism, Unilateralism"
       }
     },
@@ -614,7 +614,7 @@
       "colour": "#b8a12b",
       "tooltip": {
         "title": "Albert Botran i Pahissa",
-        "img": "img/cup/albertbotran.png",
+        "img": "img/cup/albertbotran.webp",
         "ideology": "Anti-capitalism, Unilateralism"
       }
     },
@@ -624,7 +624,7 @@
       "colour": "#b8a12b",
       "tooltip": {
         "title": "Mireia Boya e Busquet",
-        "img": "img/cup/mireiaboya.jpg",
+        "img": "img/cup/mireiaboya.webp",
         "ideology": "Anti-capitalism, Unilateralism"
       }
     },
@@ -698,7 +698,7 @@
       "colour": "psoe",
       "tooltip": {
         "title": "Eduardo Madina Muñoz",
-        "img": "img/other_leaders/madina.jpg",
+        "img": "img/other_leaders/madina.webp",
         "ideology": "Centrist Social Democracy, Republican Autonomism"
       }
     },
@@ -756,7 +756,7 @@
       "colour": "erc",
       "tooltip": {
         "title": "Ernest Maragall i Mira",
-        "img": "img/erc/ernestmaragall.jpg",
+        "img": "img/erc/ernestmaragall.webp",
         "ideology": "Social Democracy, Pragmatic Independence"
       }
     },
@@ -796,7 +796,7 @@
       "colour": "psoe",
       "tooltip": {
         "title": "Felipe González Márquez ",
-        "img": "img/other_leaders/fgonzalez.jpg",
+        "img": "img/other_leaders/fgonzalez.webp",
         "ideology": "Centrist Social Democracy, Autonomism"
       }
     },
@@ -822,7 +822,7 @@
       "colour": "pxc",
       "tooltip": {
         "title": "Josep Anglada i Rius",
-        "img": "img/other_leaders/anglada.jpg",
+        "img": "img/other_leaders/anglada.webp",
         "ideology": "Far-right Nationalism, Centralism"
       }
     },
@@ -832,7 +832,7 @@
       "colour": "fnc",
       "tooltip": {
         "title": "Jordi Casacuberta i Pérez",
-        "img": "img/other_leaders/casacuberta.png",
+        "img": "img/other_leaders/casacuberta.webp",
         "ideology": "Far-right Nationalism, Unilateralism"
       }
     },
@@ -865,7 +865,7 @@
       "colour": "#3e3e3e",
       "tooltip": {
         "title": "Juan Carlos de Borbón y Borbón",
-        "img": "img/other_leaders/juanca.jpg",
+        "img": "img/other_leaders/juanca.webp",
         "ideology": "Monarchism, National Unity"
       }
     },
@@ -875,7 +875,7 @@
       "colour": "#3e3e3e",
       "tooltip": {
         "title": "Felipe de Borbón y Grecia",
-        "img": "img/other_leaders/felipe.jpg",
+        "img": "img/other_leaders/felipe.webp",
         "ideology": "Monarchism, National Unity"
       }
     },
@@ -885,7 +885,7 @@
       "colour": "#0035c2",
       "tooltip": {
         "title": "Felipe d'Anjou",
-        "img": "img/other_leaders/felipe_v.jpg",
+        "img": "img/other_leaders/felipe_v.webp",
         "ideology": "Monarchism, Absolutism"
       }
     },
@@ -895,7 +895,7 @@
       "colour": "#3e3e3e",
       "tooltip": {
         "title": "Francisco Franco Bahamonde",
-        "img": "img/other_leaders/franco.jpg",
+        "img": "img/other_leaders/franco.webp",
         "ideology": "Fascism, National Catholicism"
       }
     },
@@ -912,7 +912,7 @@
       "colour": "erc",
       "tooltip": {
         "title": "Gabriel Rufian i Romero",
-        "img": "img/erc/rufian.png",
+        "img": "img/erc/rufian.webp",
         "ideology": "Left Social Democracy, Independence"
       }
     },
@@ -992,7 +992,7 @@
       "colour": "icv",
       "tooltip": {
         "title": "Joan Herrera i Torres",
-        "img": "img/other_leaders/joan_herrera.jpg",
+        "img": "img/other_leaders/joan_herrera.webp",
         "ideology": "Green Left, Plurinationalism"
       }
     },
@@ -1002,7 +1002,7 @@
       "colour": "cecp",
       "tooltip": {
         "title": "Elisenda Alamany i Gutiérrez",
-        "img": "img/erc/elisendaalamany.jpg",
+        "img": "img/erc/elisendaalamany.webp",
         "ideology": "Left Social Democracy, Independence"
       }
     },
@@ -1012,7 +1012,7 @@
       "colour": "podemos",
       "tooltip": {
         "title": "Albano Dante Fachin Pozzi",
-        "img": "img/other_leaders/albano_dantefachin.jpg",
+        "img": "img/other_leaders/albano_dantefachin.webp",
         "ideology": "Anticapitalism, Independence"
       }
     },
@@ -1022,7 +1022,7 @@
       "colour": "csqp",
       "tooltip": {
         "title": "Arcadi Oliveres i Boadella",
-        "img": "img/other_leaders/arcadi_oliveres.jpg",
+        "img": "img/other_leaders/arcadi_oliveres.webp",
         "ideology": "Anticapitalism, Independence"
       }
     },
@@ -1032,7 +1032,7 @@
       "colour": "icv",
       "tooltip": {
         "title": "Joan Coscubiela i Conesa",
-        "img": "img/other_leaders/joan_coscubiela.jpg",
+        "img": "img/other_leaders/joan_coscubiela.webp",
         "ideology": "Social Democracy, Federalism"
       }
     },
@@ -1042,7 +1042,7 @@
       "colour": "cecp",
       "tooltip": {
         "title": "Xavier Domènech i Sampere",
-        "img": "img/other_leaders/xavier_domenech.jpg",
+        "img": "img/other_leaders/xavier_domenech.webp",
         "ideology": "Anti-austerity Left, Federalism"
       }
     },
@@ -1052,7 +1052,7 @@
       "colour": "csqp",
       "tooltip": {
         "title": "Josep Lluís Franco Rabell",
-        "img": "img/other_leaders/lluis_rabell.jpg",
+        "img": "img/other_leaders/lluis_rabell.webp",
         "ideology": "Anti-austerity Left, Plurinationalism"
       }
     },
@@ -1062,7 +1062,7 @@
       "colour": "si",
       "tooltip": {
         "title": "Joan Laporta i Estruch",
-        "img": "img/erc/laporta.jpg",
+        "img": "img/erc/laporta.webp",
         "ideology": "Centerist regeneration, Independence"
       }
     },
@@ -1072,7 +1072,7 @@
       "colour": "ciu",
       "tooltip": {
         "title": "Jordi Pujol i Soley",
-        "img": "img/ciu/jordipujol.jpg",
+        "img": "img/ciu/jordipujol.webp",
         "ideology": "Center-right Liberalism, Catalan Nationalism"
       }
     },
@@ -1082,7 +1082,7 @@
       "colour": "ciu",
       "tooltip": {
         "title": "Marta Ferrusola i Lladós",
-        "img": "img/ciu/ferrusola.jpg",
+        "img": "img/ciu/ferrusola.webp",
         "ideology": "Center-right Liberalism, Catalan Nationalism"
       }
     },
@@ -1092,7 +1092,7 @@
       "colour": "unio",
       "tooltip": {
         "title": "Josep Antoni Duran i Lleida",
-        "img": "img/ciu/jaduranilleida.jpg",
+        "img": "img/ciu/jaduranilleida.webp",
         "ideology": "Christian Democracy, Pact-Pragmatism"
       }
     },
@@ -1198,7 +1198,7 @@
       "colour": "erc",
       "tooltip": {
         "title": "Lluís Companys i Jover",
-        "img": "img/erc/lluiscompanys.jpg",
+        "img": "img/erc/lluiscompanys.webp",
         "ideology": "Left-wing Republicanism, Catalan Nationalism"
       }
     },
@@ -1240,7 +1240,7 @@
       "colour": "pp",
       "tooltip": {
         "title": "Mariano Rajoy Brey",
-        "img": "img/other_leaders/rajoy.jpg",
+        "img": "img/other_leaders/rajoy.webp",
         "ideology": "Conservatism, Centralism"
       }
     },
@@ -1250,7 +1250,7 @@
       "colour": "pp",
       "tooltip": {
         "title": "José María Aznar López",
-        "img": "img/other_leaders/aznar.jpg",
+        "img": "img/other_leaders/aznar.webp",
         "ideology": "Conservatism, Centralism"
       }
     },
@@ -1261,7 +1261,7 @@
       "colour": "psc",
       "tooltip": {
         "title": "Miquel Iceta i Llorens",
-        "img": "img/other_leaders/miquel_iceta.jpg",
+        "img": "img/other_leaders/miquel_iceta.webp",
         "ideology": "Centrist Social Democracy, Autonomism"
       }
     },
@@ -1272,7 +1272,7 @@
       "colour": "psc",
       "tooltip": {
         "title": "Montserrat Tura i Camafreita",
-        "img": "img/other_leaders/montserrat_tura.jpg",
+        "img": "img/other_leaders/montserrat_tura.webp",
         "ideology": "Social Democracy, Plurinationalism"
       }
     },
@@ -1283,7 +1283,7 @@
       "colour": "psc",
       "tooltip": {
         "title": "Núria Parlon i Gil",
-        "img": "img/other_leaders/nuria_parlon.jpg",
+        "img": "img/other_leaders/nuria_parlon.webp",
         "ideology": "Centrist Social Democracy, Federalism"
       }
     },
@@ -1337,7 +1337,7 @@
       "colour": "erc",
       "tooltip": {
         "title": "Oriol Junqueras i Vies",
-        "img": "img/erc/junqueras.jpg",
+        "img": "img/erc/junqueras.webp",
         "ideology": "Left-wing Republicanism, Independence"
       }
     },
@@ -1347,7 +1347,7 @@
       "colour": "podemos",
       "tooltip": {
         "title": "Pablo Iglesias Turrión",
-        "img": "img/other_leaders/pablo_iglesias.jpg",
+        "img": "img/other_leaders/pablo_iglesias.webp",
         "ideology": "Anti-austerity left, Plurinationalism"
       }
     },
@@ -1357,7 +1357,7 @@
       "colour": "iu",
       "tooltip": {
         "title": "Cayo Lara Moya",
-        "img": "img/other_leaders/cayo_lara.jpg",
+        "img": "img/other_leaders/cayo_lara.webp",
         "ideology": "Left Social Democracy, Federalism"
       }
     },
@@ -1367,7 +1367,7 @@
       "colour": "iu",
       "tooltip": {
         "title": "Alberto Carlos Garzón Espinosa",
-        "img": "img/other_leaders/alberto_garzon.jpg",
+        "img": "img/other_leaders/alberto_garzon.webp",
         "ideology": "Left Social Democracy, Federalism"
       }
     },
@@ -1377,7 +1377,7 @@
       "colour": "mpais",
       "tooltip": {
         "title": "Iñigo Errejón Galván",
-        "img": "img/other_leaders/errejon.jpg",
+        "img": "img/other_leaders/errejon.webp",
         "ideology": "Left Social Democracy, Federalism"
       }
     },
@@ -1387,7 +1387,7 @@
       "colour": "mpais",
       "tooltip": {
         "title": "Manuela Carmena Castrillo",
-        "img": "img/other_leaders/manuela_carmena.jpg",
+        "img": "img/other_leaders/manuela_carmena.webp",
         "ideology": "Anti-austerity left, Federalism"
       }
     },
@@ -1397,7 +1397,7 @@
       "colour": "podemos",
       "tooltip": {
         "title": "Pablo Echenique Robba",
-        "img": "img/other_leaders/echenique.jpg",
+        "img": "img/other_leaders/echenique.webp",
         "ideology": "Anti-austerity left, Federalism"
       }
     },
@@ -1407,7 +1407,7 @@
       "colour": "#24c87e",
       "tooltip": {
         "title": "María Teresa Rodríguez-Rubio Vázquez",
-        "img": "img/other_leaders/teresa_rodriguez.jpg",
+        "img": "img/other_leaders/teresa_rodriguez.webp",
         "ideology": "Anticapitalism, Plurinationalism"
       }
     },
@@ -1418,7 +1418,7 @@
       "colour": "psc",
       "tooltip": {
         "title": "Pasqual Maragall i Mira",
-        "img": "img/other_leaders/pasqual_maragall.jpg",
+        "img": "img/other_leaders/pasqual_maragall.webp",
         "ideology": "Social Democracy, Pragmatic Independence"
       }
     },
@@ -1460,7 +1460,7 @@
       "colour": "psoe",
       "tooltip": {
         "title": "Pedro Sánchez Pérez-Castejón",
-        "img": "img/other_leaders/pedro_sanchez.jpg",
+        "img": "img/other_leaders/pedro_sanchez.webp",
         "ideology": "Centrist Social Democracy, Reformist Autonomism"
       }
     },
@@ -1470,7 +1470,7 @@
       "colour": "psc",
       "tooltip": {
         "title": "Pere Navarro i Morera",
-        "img": "img/other_leaders/pere_navarro.jpg",
+        "img": "img/other_leaders/pere_navarro.webp",
         "ideology": "Centrist Social Democracy, Federalism"
       }
     },
@@ -1652,7 +1652,7 @@
       "colour": "jxsi",
       "tooltip": {
         "title": "Carme Forcadell i Lluís",
-        "img": "img/erc/forcadell.jpg",
+        "img": "img/erc/forcadell.webp",
         "ideology": "Social Democracy, Independence"
       }
     },
@@ -1668,7 +1668,7 @@
       "colour": "jxsi",
       "tooltip": {
         "title": "Raül Romeva i Rueda",
-        "img": "img/erc/romeva.jpg",
+        "img": "img/erc/romeva.webp",
         "ideology": "Social Democracy, Independence"
       }
     },
@@ -1694,7 +1694,7 @@
       "colour": "pp",
       "tooltip": {
         "title": "Soraya Sáenz de Santamaría",
-        "img": "img/other_leaders/soraya.jpg",
+        "img": "img/other_leaders/soraya.webp",
         "ideology": "Conservatism, Centralism"
       }
     },
@@ -1704,7 +1704,7 @@
       "colour": "pp",
       "tooltip": {
         "title": "Pablo Casado Blanco",
-        "img": "img/other_leaders/pablo_casado.jpg",
+        "img": "img/other_leaders/pablo_casado.webp",
         "ideology": "Conservatism, Centralism"
       }
     },
@@ -1721,7 +1721,7 @@
       "colour": "psoe",
       "tooltip": {
         "title": "Susana Díaz Pacheco",
-        "img": "img/other_leaders/susanadiaz.jpg",
+        "img": "img/other_leaders/susanadiaz.webp",
         "ideology": "Centrist Social Democracy, Autonomism"
       }
     },
@@ -1877,7 +1877,7 @@
       "colour": "erc",
       "tooltip": {
         "title": "Alfred Bosch i García",
-        "img": "img/erc/alfredbosch.jpg",
+        "img": "img/erc/alfredbosch.webp",
         "ideology": "Social Democracy, Pragmatic Independence"
       }
     },
@@ -1892,7 +1892,7 @@
       "colour": "erc",
       "tooltip": {
         "title": "Carles Mundó i Blanch",
-        "img": "img/erc/carlesmundo.jpg",
+        "img": "img/erc/carlesmundo.webp",
         "ideology": "Social Democracy, Independence"
       }
     },
@@ -1902,7 +1902,7 @@
       "colour": "erc",
       "tooltip": {
         "title": "Dolors Bassa i Coll",
-        "img": "img/erc/bassa.jpg",
+        "img": "img/erc/bassa.webp",
         "ideology": "Left-wing Republicanism, Independence"
       }
     },
@@ -1916,7 +1916,7 @@
       "colour": "erc",
       "tooltip": {
         "title": "Elisenda Paluzie i Hernández",
-        "img": "img/erc/paluzie.jpg",
+        "img": "img/erc/paluzie.webp",
         "ideology": "Civic Nationalism, Independence"
       }
     },
@@ -1926,7 +1926,7 @@
       "colour": "icv",
       "tooltip": {
         "title": "Joan Josep Nuet i Pujals",
-        "img": "img/erc/joanjosepnuet.jpg",
+        "img": "img/erc/joanjosepnuet.webp",
         "ideology": "Communism, Self-determination"
       }
     },
@@ -1941,7 +1941,7 @@
       "colour": "erc",
       "tooltip": {
         "title": "Joan Tardà i Comas",
-        "img": "img/erc/joantarda.jpg",
+        "img": "img/erc/joantarda.webp",
         "ideology": "Left-wing Republicanism, Independence"
       }
     },
@@ -1955,7 +1955,7 @@
       "colour": "erc",
       "tooltip": {
         "title": "Marta Rovira i Vergés",
-        "img": "img/erc/martarovira.jpg",
+        "img": "img/erc/martarovira.webp",
         "ideology": "Left-wing Republicanism, Independence"
       }
     },
@@ -1970,7 +1970,7 @@
       "colour": "erc",
       "tooltip": {
         "title": "Pere Aragonès i Garcia",
-        "img": "img/erc/aragones.jpg",
+        "img": "img/erc/aragones.webp",
         "ideology": "Social Democracy, Pragmatic Independence"
       }
     },
@@ -1984,7 +1984,7 @@
       "colour": "erc",
       "tooltip": {
         "title": "Roger Torrent i Ramió",
-        "img": "img/erc/rogertorrent.jpg",
+        "img": "img/erc/rogertorrent.webp",
         "ideology": "Social Democracy, Pragmatic Independence"
       }
     },
@@ -1999,7 +1999,7 @@
       "colour": "erc",
       "tooltip": {
         "title": "Sergi Sabrià i Benito",
-        "img": "img/erc/sergisabria.jpg",
+        "img": "img/erc/sergisabria.webp",
         "ideology": "Left-wing Republicanism, Independence"
       }
     },
@@ -2014,7 +2014,7 @@
       "colour": "erc",
       "tooltip": {
         "title": "Teresa Jordà i Roura",
-        "img": "img/erc/jorda.jpg",
+        "img": "img/erc/jorda.webp",
         "ideology": "Left-wing Republicanism, Independence"
       }
     },
@@ -2024,7 +2024,7 @@
       "colour": "unio",
       "tooltip": {
         "title": "Joana Ortega i Alemany",
-        "img": "img/ciu/joanaortega.jpg",
+        "img": "img/ciu/joanaortega.webp",
         "ideology": "Christian Democracy, Pact-Pragmatism"
       }
     },
@@ -2034,7 +2034,7 @@
       "colour": "unio",
       "tooltip": {
         "title": "Ramon Espadaler i Parcerisas",
-        "img": "img/ciu/ramonespadaler.jpg",
+        "img": "img/ciu/ramonespadaler.webp",
         "ideology": "Christian Democracy, Pact-Pragmatism"
       }
     },
@@ -2044,7 +2044,7 @@
       "colour": "unio",
       "tooltip": {
         "title": "Núria de Gispert i Català",
-        "img": "img/ciu/nuriadegispert.jpg",
+        "img": "img/ciu/nuriadegispert.webp",
         "ideology": "Christian Democracy, Pragmatic Independence"
       }
     },
@@ -2054,7 +2054,7 @@
       "colour": "unio",
       "tooltip": {
         "title": "Meritxell Ruiz i Isern",
-        "img": "img/ciu/meritxellruiz.jpg",
+        "img": "img/ciu/meritxellruiz.webp",
         "ideology": "Christian Democracy, Plurinationalism"
       }
     },
@@ -2064,7 +2064,7 @@
       "colour": "cdc",
       "tooltip": {
         "title": "Jordi Turull i Negre",
-        "img": "img/ciu/jorditurull.jpg",
+        "img": "img/ciu/jorditurull.webp",
         "ideology": "Center-right Liberalism, Unilateralism"
       }
     },
@@ -2074,7 +2074,7 @@
       "colour": "cdc",
       "tooltip": {
         "title": "Marta Pascal i Capdevila",
-        "img": "img/ciu/martapascal.jpg",
+        "img": "img/ciu/martapascal.webp",
         "ideology": "Centre-right Liberalism, Pragmatic Independence"
       }
     },
@@ -2084,7 +2084,7 @@
       "colour": "jxcat",
       "tooltip": {
         "title": "Elsa Artadi i Vila",
-        "img": "img/ciu/elsaartadi.jpg",
+        "img": "img/ciu/elsaartadi.webp",
         "ideology": "Center-right Liberalism, Unilateralism"
       }
     },
@@ -2094,7 +2094,7 @@
       "colour": "jxcat",
       "tooltip": {
         "title": "Laura Borràs i Castanyer",
-        "img": "img/ciu/lauraborras.jpg",
+        "img": "img/ciu/lauraborras.webp",
         "ideology": "Center-right Liberalism, Unilateralism"
       }
     },
@@ -2104,7 +2104,7 @@
       "colour": "cdc",
       "tooltip": {
         "title": "Andreu Mas-Colell",
-        "img": "img/ciu/andreumascolell.jpg",
+        "img": "img/ciu/andreumascolell.webp",
         "ideology": "Centre-right Liberalism, Pragmatic Independence"
       }
     },
@@ -2114,7 +2114,7 @@
       "colour": "#464646",
       "tooltip": {
         "title": "Jaume Giró i Ribas",
-        "img": "img/ciu/jaumegiro.jpg",
+        "img": "img/ciu/jaumegiro.webp",
         "ideology": "Center-right Liberalism, Independence"
       }
     },
@@ -2124,7 +2124,7 @@
       "colour": "cdc",
       "tooltip": {
         "title": "Felip Puig i Godes",
-        "img": "img/ciu/felippuig.jpg",
+        "img": "img/ciu/felippuig.webp",
         "ideology": "Centre-right Liberalism, Pragmatic Independence"
       }
     },
@@ -2134,7 +2134,7 @@
       "colour": "cdc",
       "tooltip": {
         "title": "Miquel Buch i Moya",
-        "img": "img/ciu/miquelbuch.jpg",
+        "img": "img/ciu/miquelbuch.webp",
         "ideology": "Centre-right Liberalism, Pragmatic Independence"
       }
     },
@@ -2144,7 +2144,7 @@
       "colour": "cdc",
       "tooltip": {
         "title": "Joaquim Forn i Chiariello",
-        "img": "img/ciu/joaquimforn.jpg",
+        "img": "img/ciu/joaquimforn.webp",
         "ideology": "Center-right Liberalism, Independence"
       }
     },
@@ -2154,7 +2154,7 @@
       "colour": "#464646",
       "tooltip": {
         "title": "Boi Ruiz i Garcia",
-        "img": "img/ciu/boiruiz.jpg",
+        "img": "img/ciu/boiruiz.webp",
         "ideology": "Center-right Liberalism, Plurinationalism"
       }
     },
@@ -2164,17 +2164,17 @@
       "colour": "cdc",
       "tooltip": {
         "title": "Irene Rigau i Oliver",
-        "img": "img/ciu/irenerigau.jpg",
+        "img": "img/ciu/irenerigau.webp",
         "ideology": "Centre-right Liberalism, Pragmatic Independence"
       }
     },
     {
       "id": "clara_ponsati",
       "match": ["Clara Ponsatí", "Clara Ponsatí i Obiols"],
-      "colour": "jxcat",
+      "colour": "jxsi",
       "tooltip": {
         "title": "Clara Ponsatí i Obiols",
-        "img": "img/ciu/claraponsati.jpg",
+        "img": "img/ciu/claraponsati.webp",
         "ideology": "Centrism, Unilateralism"
       }
     },
@@ -2184,7 +2184,7 @@
       "colour": "pdcat",
       "tooltip": {
         "title": "Àngels Chacón i Feixas",
-        "img": "img/ciu/angelschacon.jpg",
+        "img": "img/ciu/angelschacon.webp",
         "ideology": "Centre-right Liberalism, Pragmatic Independence"
       }
     },
@@ -2194,7 +2194,7 @@
       "colour": "cdc",
       "tooltip": {
         "title": "Jordi Baiget i Cantons",
-        "img": "img/ciu/jordibaiget.jpg",
+        "img": "img/ciu/jordibaiget.webp",
         "ideology": "Centre-right Liberalism, Pragmatic Independence"
       }
     },
@@ -2204,7 +2204,7 @@
       "colour": "cdc",
       "tooltip": {
         "title": "Meritxell Borràs i Solé",
-        "img": "img/ciu/meritxellborras.jpg",
+        "img": "img/ciu/meritxellborras.webp",
         "ideology": "Centre-right Liberalism, Pragmatic Independence"
       }
     },
@@ -2214,7 +2214,7 @@
       "colour": "jxcat",
       "tooltip": {
         "title": "Victòria Alsina i Burgués",
-        "img": "img/ciu/victoriaalsina.jpg",
+        "img": "img/ciu/victoriaalsina.webp",
         "ideology": "Center-right Liberalism, Unilateralism"
       }
     },
@@ -2224,7 +2224,7 @@
       "colour": "cdc",
       "tooltip": {
         "title": "Santi Vila i Vicente",
-        "img": "img/ciu/santivila.jpg",
+        "img": "img/ciu/santivila.webp",
         "ideology": "Center-right Liberalism, Pact-Pragmatism"
       }
     },
@@ -2234,7 +2234,7 @@
       "colour": "cdc",
       "tooltip": {
         "title": "Josep Rull i Andreu",
-        "img": "img/ciu/joseprull.jpg",
+        "img": "img/ciu/joseprull.webp",
         "ideology": "Center-right Liberalism, Unilateralism"
       }
     },
@@ -2244,7 +2244,7 @@
       "colour": "cdc",
       "tooltip": {
         "title": "Damià Calvet i Valera",
-        "img": "img/ciu/damiacalvet.jpg",
+        "img": "img/ciu/damiacalvet.webp",
         "ideology": "Centre-right Liberalism, Pragmatic Independence"
       }
     },
@@ -2254,7 +2254,7 @@
       "colour": "cdc",
       "tooltip": {
         "title": "Francesc Homs i Molist",
-        "img": "img/ciu/franceschoms.jpg",
+        "img": "img/ciu/franceschoms.webp",
         "ideology": "Centre-right Liberalism, Pragmatic Independence"
       }
     },
@@ -2264,7 +2264,7 @@
       "colour": "cdc",
       "tooltip": {
         "title": "Lluís Maria Corominas i Díaz",
-        "img": "img/ciu/lluiscorominas.jpg",
+        "img": "img/ciu/lluiscorominas.webp",
         "ideology": "Centre-right Liberalism, Pragmatic Independence"
       }
     },
@@ -2274,7 +2274,7 @@
       "colour": "cdc",
       "tooltip": {
         "title": "Lluís Miquel Recoder i Miralles",
-        "img": "img/ciu/lluismiquelrecoder.jpg",
+        "img": "img/ciu/lluismiquelrecoder.webp",
         "ideology": "Center-right Liberalism, Pact-Pragmatism"
       }
     },
@@ -2284,7 +2284,7 @@
       "colour": "#464646",
       "tooltip": {
         "title": "Francesc Xavier Mena i López",
-        "img": "img/ciu/francescxaviermena.jpg",
+        "img": "img/ciu/francescxaviermena.webp",
         "ideology": "Center-right Liberalism, Plurinationalism"
       }
     },
@@ -2294,7 +2294,7 @@
       "colour": "cdc",
       "tooltip": {
         "title": "Carles Campuzano i Canadés",
-        "img": "img/ciu/carlescampuzano.jpg",
+        "img": "img/ciu/carlescampuzano.webp",
         "ideology": "Social Democracy, Pragmatic Independence"
       }
     },
@@ -2304,7 +2304,7 @@
       "colour": "cdc",
       "tooltip": {
         "title": "Albert Batet i Canadell",
-        "img": "img/ciu/albertbatet.jpg",
+        "img": "img/ciu/albertbatet.webp",
         "ideology": "Centre-right Liberalism, Pragmatic Independence"
       }
     },
@@ -2314,7 +2314,7 @@
       "colour": "cdc",
       "tooltip": {
         "title": "Xavier Trias i Vidal de Llobatera",
-        "img": "img/ciu/xaviertrias.jpg",
+        "img": "img/ciu/xaviertrias.webp",
         "ideology": "Center-right Liberalism, Pact-Pragmatism"
       }
     },
@@ -2324,7 +2324,7 @@
       "colour": "psc",
       "tooltip": {
         "title": "Eva Granados Galiano",
-        "img": "img/other_leaders/eva_granados.jpg",
+        "img": "img/other_leaders/eva_granados.webp",
         "ideology": "Centrist Social Democracy, Federalism"
       }
     },
@@ -2334,7 +2334,7 @@
       "colour": "psc",
       "tooltip": {
         "title": "Antoni Castells i Oliveres",
-        "img": "img/other_leaders/antoni_castells.jpg",
+        "img": "img/other_leaders/antoni_castells.webp",
         "ideology": "Social Democracy, Plurinationalism"
       }
     },
@@ -2344,7 +2344,7 @@
       "colour": "psc",
       "tooltip": {
         "title": "Xavier Sabaté i Ibarz",
-        "img": "img/other_leaders/xavier_sabate.jpg",
+        "img": "img/other_leaders/xavier_sabate.webp",
         "ideology": "Centrist Social Democracy, Federalism"
       }
     },
@@ -2354,7 +2354,7 @@
       "colour": "psc",
       "tooltip": {
         "title": "David Pérez Ibáñez",
-        "img": "img/other_leaders/david_perez_ibanez.jpg",
+        "img": "img/other_leaders/david_perez_ibanez.webp",
         "ideology": "Centrist Social Democracy, Federalism"
       }
     },
@@ -2364,7 +2364,7 @@
       "colour": "psc",
       "tooltip": {
         "title": "Salvador Illa i Roca",
-        "img": "img/other_leaders/salvador_illa.jpg",
+        "img": "img/other_leaders/salvador_illa.webp",
         "ideology": "Centrist Social Democracy, Federalism"
       }
     },
@@ -2374,7 +2374,7 @@
       "colour": "psc",
       "tooltip": {
         "title": "Esther Niubó i Cidoncha",
-        "img": "img/other_leaders/esther_niubo.jpg",
+        "img": "img/other_leaders/esther_niubo.webp",
         "ideology": "Centrist Social Democracy, Federalism"
       }
     },
@@ -2384,7 +2384,7 @@
       "colour": "psc",
       "tooltip": {
         "title": "Jaume Collboni i Cuadrado",
-        "img": "img/other_leaders/jaume_collboni.jpg",
+        "img": "img/other_leaders/jaume_collboni.webp",
         "ideology": "Centrist Social Democracy, Federalism"
       }
     },
@@ -2394,7 +2394,7 @@
       "colour": "psc",
       "tooltip": {
         "title": "Jordi Martí Grau",
-        "img": "img/other_leaders/jordi_marti.jpg",
+        "img": "img/other_leaders/jordi_marti.webp",
         "ideology": "Social Democracy, Plurinationalism"
       }
     },
@@ -2404,7 +2404,7 @@
       "colour": "psc",
       "tooltip": {
         "title": "Ferran Pedret i Santos",
-        "img": "img/other_leaders/ferran_pedret.jpg",
+        "img": "img/other_leaders/ferran_pedret.webp",
         "ideology": "Centrist Social Democracy, Federalism"
       }
     },
@@ -2414,7 +2414,7 @@
       "colour": "psc",
       "tooltip": {
         "title": "Carles Martí Jufresa",
-        "img": "img/other_leaders/carles_marti_jufresa.jpg",
+        "img": "img/other_leaders/carles_marti_jufresa.webp",
         "ideology": "Centrist Social Democracy, Federalism"
       }
     },
@@ -2424,7 +2424,7 @@
       "colour": "erc",
       "tooltip": {
         "title": "Josep Huguet i Biosca",
-        "img": "img/erc/josephuguet.jpg",
+        "img": "img/erc/josephuguet.webp",
         "ideology": "Left-wing Republicanism, Independence"
       }
     },
@@ -2434,7 +2434,7 @@
       "colour": "erc",
       "tooltip": {
         "title": "Manel Balcells i Díaz",
-        "img": "img/erc/manelbalcells.jpg",
+        "img": "img/erc/manelbalcells.webp",
         "ideology": "Left-wing Republicanism, Independence"
       }
     },
@@ -2444,7 +2444,7 @@
       "colour": "erc",
       "tooltip": {
         "title": "Alba Vergés i Bosch",
-        "img": "img/erc/albaverges.jpg",
+        "img": "img/erc/albaverges.webp",
         "ideology": "Left-wing Republicanism, Independence"
       }
     },
@@ -2454,7 +2454,7 @@
       "colour": "erc",
       "tooltip": {
         "title": "Josep Bargalló i Valls",
-        "img": "img/erc/josepbargallo.jpg",
+        "img": "img/erc/josepbargallo.webp",
         "ideology": "Left-wing Republicanism, Independence"
       }
     },
@@ -2464,7 +2464,7 @@
       "colour": "erc",
       "tooltip": {
         "title": "Josep Gonzàlez i Cambray",
-        "img": "img/erc/josepgonzalezcambray.jpg",
+        "img": "img/erc/josepgonzalezcambray.webp",
         "ideology": "Social Democracy, Independence"
       }
     },
@@ -2474,7 +2474,7 @@
       "colour": "erc",
       "tooltip": {
         "title": "Meritxell Serret i Aleu",
-        "img": "img/erc/meritxellserret.jpg",
+        "img": "img/erc/meritxellserret.webp",
         "ideology": "Social Democracy, Pragmatic Independence"
       }
     },
@@ -2488,7 +2488,7 @@
       "colour": "erc",
       "tooltip": {
         "title": "Julià (\"Juli\") Fernàndez i Olivares",
-        "img": "img/erc/julifernandez.jpg",
+        "img": "img/erc/julifernandez.webp",
         "ideology": "Left-wing Republicanism, Independence"
       }
     },
@@ -2498,7 +2498,7 @@
       "colour": "erc",
       "tooltip": {
         "title": "Anna Simó i Castelló",
-        "img": "img/erc/annasimo.jpg",
+        "img": "img/erc/annasimo.webp",
         "ideology": "Left-wing Republicanism, Independence"
       }
     },
@@ -2508,7 +2508,7 @@
       "colour": "erc",
       "tooltip": {
         "title": "Josep Lluís Salvadó i Tenesa",
-        "img": "img/erc/lluissalvado.jpg",
+        "img": "img/erc/lluissalvado.webp",
         "ideology": "Left-wing Republicanism, Independence"
       }
     },
@@ -2518,7 +2518,7 @@
       "colour": "erc",
       "tooltip": {
         "title": "Bernat Solé i Barril",
-        "img": "img/erc/bernatsole.jpg",
+        "img": "img/erc/bernatsole.webp",
         "ideology": "Left-wing Republicanism, Independence"
       }
     },
@@ -2528,7 +2528,7 @@
       "colour": "erc",
       "tooltip": {
         "title": "Montserrat Fornells i Solé",
-        "img": "img/erc/montserratfornells.jpg",
+        "img": "img/erc/montserratfornells.webp",
         "ideology": "Left-wing Republicanism, Independence"
       }
     },
@@ -2538,7 +2538,7 @@
       "colour": "erc",
       "tooltip": {
         "title": "Antoni Comín i Oliveres",
-        "img": "img/erc/tonicomin.jpg",
+        "img": "img/erc/tonicomin.webp",
         "ideology": "Social Democracy, Unilateralism"
       }
     },
@@ -2548,7 +2548,7 @@
       "colour": "psc",
       "tooltip": {
         "title": "Joan Ignasi Elena i Garcia",
-        "img": "img/erc/joanignasielena.jpg",
+        "img": "img/erc/joanignasielena.webp",
         "ideology": "Social Democracy, Independence"
       }
     },
@@ -2558,7 +2558,7 @@
       "colour": "bcomu",
       "tooltip": {
         "title": "Gerardo Pisarello Prados",
-        "img": "img/other_leaders/gerardo_pisarello.jpg",
+        "img": "img/other_leaders/gerardo_pisarello.webp",
         "ideology": "Anti-austerity Left, Plurinationalism"
       }
     },
@@ -2568,7 +2568,7 @@
       "colour": "icv",
       "tooltip": {
         "title": "Marc Vidal i Pou",
-        "img": "img/other_leaders/marc_vidal.jpg",
+        "img": "img/other_leaders/marc_vidal.webp",
         "ideology": "Green Left, Plurinationalism"
       }
     },
@@ -2578,7 +2578,7 @@
       "colour": "icv",
       "tooltip": {
         "title": "Hortènsia Grau Juan",
-        "img": "img/other_leaders/hortensia_grau.jpg",
+        "img": "img/other_leaders/hortensia_grau.webp",
         "ideology": "Green Left, Plurinationalism"
       }
     },
@@ -2588,7 +2588,7 @@
       "colour": "icv",
       "tooltip": {
         "title": "David Cid Colomer",
-        "img": "img/other_leaders/david_cid_colomer.jpg",
+        "img": "img/other_leaders/david_cid_colomer.webp",
         "ideology": "Green Left, Plurinationalism"
       }
     },
@@ -2618,7 +2618,7 @@
       "colour": "podemos",
       "tooltip": {
         "title": "Jéssica Albiach Satorres",
-        "img": "img/other_leaders/jessica_albiach.jpg",
+        "img": "img/other_leaders/jessica_albiach.webp",
         "ideology": "Anti-austerity Left, Plurinationalism"
       }
     },
@@ -2628,7 +2628,7 @@
       "colour": "icv",
       "tooltip": {
         "title": "Joan Mena i Arca",
-        "img": "img/other_leaders/joan_mena.jpg",
+        "img": "img/other_leaders/joan_mena.webp",
         "ideology": "Communism, Federalism"
       }
     },
@@ -2638,7 +2638,7 @@
       "colour": "icv",
       "tooltip": {
         "title": "Dolors Camats i Luis",
-        "img": "img/other_leaders/dolors_camats.jpg",
+        "img": "img/other_leaders/dolors_camats.webp",
         "ideology": "Green Left, Plurinationalism"
       }
     },
@@ -2648,7 +2648,7 @@
       "colour": "icv",
       "tooltip": {
         "title": "Josep Vendrell Gardeñes",
-        "img": "img/other_leaders/josep_vendrell.jpg",
+        "img": "img/other_leaders/josep_vendrell.webp",
         "ideology": "Green Left, Plurinationalism"
       }
     },
@@ -2658,7 +2658,7 @@
       "colour": "cs",
       "tooltip": {
         "title": "Carlos Carrizosa Torres",
-        "img": "img/other_leaders/carlos_carrizosa.jpg",
+        "img": "img/other_leaders/carlos_carrizosa.webp",
         "ideology": "Neo-liberalism, Centralism"
       }
     },
@@ -2668,7 +2668,7 @@
       "colour": "cs",
       "tooltip": {
         "title": "José Manuel Villegas Pérez",
-        "img": "img/other_leaders/jose_manuel_villegas.jpg",
+        "img": "img/other_leaders/jose_manuel_villegas.webp",
         "ideology": "Neo-liberalism, Centralism"
       }
     },
@@ -2688,7 +2688,7 @@
       "colour": "cs",
       "tooltip": {
         "title": "Jorge Soler González",
-        "img": "img/other_leaders/jorge_soler.jpg",
+        "img": "img/other_leaders/jorge_soler.webp",
         "ideology": "Neo-liberalism, Centralism"
       }
     },
@@ -2711,7 +2711,7 @@
       "colour": "cs",
       "tooltip": {
         "title": "José María Espejo-Saavedra Conesa",
-        "img": "img/other_leaders/jose_maria_espejo_saavedra.jpg",
+        "img": "img/other_leaders/jose_maria_espejo_saavedra.webp",
         "ideology": "Neo-liberalism, Centralism"
       }
     },
@@ -2721,7 +2721,7 @@
       "colour": "cs",
       "tooltip": {
         "title": "Joan García González",
-        "img": "img/other_leaders/joan_garcia.jpg",
+        "img": "img/other_leaders/joan_garcia.webp",
         "ideology": "Neo-liberalism, Centralism"
       }
     },
@@ -2731,7 +2731,7 @@
       "colour": "cs",
       "tooltip": {
         "title": "Lorena Roldán Suárez",
-        "img": "img/other_leaders/lorena_roldan.jpg",
+        "img": "img/other_leaders/lorena_roldan.webp",
         "ideology": "Neo-liberalism, Centralism"
       }
     },
@@ -2751,7 +2751,7 @@
       "colour": "cs",
       "tooltip": {
         "title": "Carina Mejías Sánchez",
-        "img": "img/other_leaders/carina_mejias.jpg",
+        "img": "img/other_leaders/carina_mejias.webp",
         "ideology": "Neo-liberalism, Centralism"
       }
     },
@@ -2761,7 +2761,7 @@
       "colour": "ppc",
       "tooltip": {
         "title": "Alejandro Fernández Álvarez",
-        "img": "img/other_leaders/alejandro_fernandez.jpg",
+        "img": "img/other_leaders/alejandro_fernandez.webp",
         "ideology": "Conservatism, Centralism"
       }
     },
@@ -2771,7 +2771,7 @@
       "colour": "ppc",
       "tooltip": {
         "title": "Manuel Reyes López",
-        "img": "img/other_leaders/manuel_reyes.jpg",
+        "img": "img/other_leaders/manuel_reyes.webp",
         "ideology": "Conservatism, Centralism"
       }
     },
@@ -2811,7 +2811,7 @@
       "colour": "ppc",
       "tooltip": {
         "title": "Santiago Rodríguez i Serra",
-        "img": "img/other_leaders/santi_rodriguez.jpg",
+        "img": "img/other_leaders/santi_rodriguez.webp",
         "ideology": "Conservatism, Centralism"
       }
     },
@@ -2841,7 +2841,7 @@
       "colour": "ppc",
       "tooltip": {
         "title": "Josep Enric Millo i Rocher",
-        "img": "img/other_leaders/enric_millo.jpg",
+        "img": "img/other_leaders/enric_millo.webp",
         "ideology": "Conservatism, Centralism"
       }
     },
@@ -2851,7 +2851,7 @@
       "colour": "ppc",
       "tooltip": {
         "title": "Alberto Fernández Díaz",
-        "img": "img/other_leaders/alberto_fernandez_diaz.jpg",
+        "img": "img/other_leaders/alberto_fernandez_diaz.webp",
         "ideology": "Conservatism, Centralism"
       }
     },
@@ -2861,7 +2861,7 @@
       "colour": "ppc",
       "tooltip": {
         "title": "Josep Bou i Vila",
-        "img": "img/other_leaders/josep_bou.jpg",
+        "img": "img/other_leaders/josep_bou.webp",
         "ideology": "Conservatism, Centralism"
       }
     },
@@ -2871,7 +2871,7 @@
       "colour": "vox",
       "tooltip": {
         "title": "Antonio Gallego Burgos",
-        "img": "img/other_leaders/antonio_gallego.jpg",
+        "img": "img/other_leaders/antonio_gallego.webp",
         "ideology": "Far-right Nationalism, Hypercentralism"
       }
     },
@@ -2881,7 +2881,7 @@
       "colour": "vox",
       "tooltip": {
         "title": "Alberto Tarradas Paneque",
-        "img": "img/other_leaders/alberto_tarradas.jpg",
+        "img": "img/other_leaders/alberto_tarradas.webp",
         "ideology": "Far-right Nationalism, Hypercentralism"
       }
     },
@@ -2891,7 +2891,7 @@
       "colour": "vox",
       "tooltip": {
         "title": "Ignacio Garriga Vaz de Concicao",
-        "img": "img/other_leaders/ignacio_garriga.jpg",
+        "img": "img/other_leaders/ignacio_garriga.webp",
         "ideology": "Far-right Nationalism, Hypercentralism"
       }
     },
@@ -2901,7 +2901,7 @@
       "colour": "vox",
       "tooltip": {
         "title": "Joan Garriga Doménech",
-        "img": "img/other_leaders/juan_garriga.jpg",
+        "img": "img/other_leaders/juan_garriga.webp",
         "ideology": "Far-right Nationalism, Hypercentralism"
       }
     },
@@ -2915,7 +2915,7 @@
       "colour": "vox",
       "tooltip": {
         "title": "María Elisa García Fuster",
-        "img": "img/other_leaders/maria_elisa_garcia.jpg",
+        "img": "img/other_leaders/maria_elisa_garcia.webp",
         "ideology": "Far-right Nationalism, Hypercentralism"
       }
     },
@@ -2935,7 +2935,7 @@
       "colour": "vox",
       "tooltip": {
         "title": "Isabel Lázaro Pina",
-        "img": "img/other_leaders/isabel_lazaro.jpg",
+        "img": "img/other_leaders/isabel_lazaro.webp",
         "ideology": "Far-right Nationalism, Hypercentralism"
       }
     },
@@ -2945,7 +2945,7 @@
       "colour": "vox",
       "tooltip": {
         "title": "Sergio Macián de Greef",
-        "img": "img/other_leaders/sergio_macian.jpg",
+        "img": "img/other_leaders/sergio_macian.webp",
         "ideology": "Far-right Nationalism, Hypercentralism"
       }
     },
@@ -2955,7 +2955,7 @@
       "colour": "vox",
       "tooltip": {
         "title": "Antonio Ramón López Gómez",
-        "img": "img/other_leaders/antonio_ramon_lopez.jpg",
+        "img": "img/other_leaders/antonio_ramon_lopez.webp",
         "ideology": "Far-right Nationalism, Hypercentralism"
       }
     },
@@ -2965,7 +2965,7 @@
       "colour": "vox",
       "tooltip": {
         "title": "Santiago Abascal Conde",
-        "img": "img/other_leaders/santiago_abascal.jpg",
+        "img": "img/other_leaders/santiago_abascal.webp",
         "ideology": "Far-right Nationalism, Hypercentralism"
       }
     },
@@ -2975,7 +2975,7 @@
       "colour": "#b8a12b",
       "tooltip": {
         "title": "Sergi Saladié i Gil",
-        "img": "img/cup/sergisaladie.jpg",
+        "img": "img/cup/sergisaladie.webp",
         "ideology": "Anti-capitalism, Unilateralism"
       }
     },
@@ -2985,7 +2985,7 @@
       "colour": "#b8a12b",
       "tooltip": {
         "title": "Quim Arrufat i Ibáñez",
-        "img": "img/cup/quimarrufat.jpg",
+        "img": "img/cup/quimarrufat.webp",
         "ideology": "Anti-capitalism, Unilateralism"
       }
     },
@@ -2995,7 +2995,7 @@
       "colour": "#b8a12b",
       "tooltip": {
         "title": "Pau Juvillà i Ballester",
-        "img": "img/cup/paujuvilla.jpg",
+        "img": "img/cup/paujuvilla.webp",
         "ideology": "Anti-capitalism, Unilateralism"
       }
     },
@@ -3005,7 +3005,7 @@
       "colour": "#b8a12b",
       "tooltip": {
         "title": "Julià de Jòdar i Muñoz",
-        "img": "img/cup/juliadejodar.jpg",
+        "img": "img/cup/juliadejodar.webp",
         "ideology": "Anti-capitalism, Unilateralism"
       }
     },
@@ -3015,7 +3015,7 @@
       "colour": "#b8a12b",
       "tooltip": {
         "title": "María José Lecha i González",
-        "img": "img/cup/mariajoselecha.jpg",
+        "img": "img/cup/mariajoselecha.webp",
         "ideology": "Anti-capitalism, Unilateralism"
       }
     },
@@ -3025,7 +3025,7 @@
       "colour": "#b8a12b",
       "tooltip": {
         "title": "Anna Saliente i Andrés",
-        "img": "img/cup/annasaliente.jpg",
+        "img": "img/cup/annasaliente.webp",
         "ideology": "Anti-capitalism, Unilateralism"
       }
     },
@@ -3035,7 +3035,7 @@
       "colour": "cs",
       "tooltip": {
         "title": "Manuel Valls i Galfetti",
-        "img": "img/other_leaders/manuel_valls.jpg",
+        "img": "img/other_leaders/manuel_valls.webp",
         "ideology": "Socio-Liberalism, Centralism"
       }
     },
@@ -3045,7 +3045,7 @@
       "colour": "primaries",
       "tooltip": {
         "title": "Jordi Graupera i Garcia-Milà",
-        "img": "img/other_leaders/jordi_graupera.png",
+        "img": "img/other_leaders/jordi_graupera.webp",
         "ideology": "Transversal single-issue, Unilateralism"
       }
     },
@@ -3055,7 +3055,7 @@
       "colour": "txt",
       "tooltip": {
         "title": "Jordi Ballart i Pastor",
-        "img": "img/other_leaders/jordi_ballart.jpg",
+        "img": "img/other_leaders/jordi_ballart.webp",
         "ideology": "Centrist Social Democracy, Municipalism"
       }
     },
@@ -3065,7 +3065,7 @@
       "colour": "ua-psc",
       "tooltip": {
         "title": "Francesc Xavier Boya Alós",
-        "img": "img/other_leaders/frances_boya_alos.jpg",
+        "img": "img/other_leaders/frances_boya_alos.webp",
         "ideology": "Social Democracy, Aranese Regionalism"
       }
     },
@@ -3075,7 +3075,7 @@
       "colour": "cda-pna",
       "tooltip": {
         "title": "Carles Barrera Sánchez",
-        "img": "img/other_leaders/carles_barrera_sanchez.jpg",
+        "img": "img/other_leaders/carles_barrera_sanchez.webp",
         "ideology": "Liberal-Conservatism, Aranese Regionalism"
       }
     },
@@ -3085,7 +3085,7 @@
       "colour": "upyd",
       "tooltip": {
         "title": "Rosa Díez González",
-        "img": "img/other_leaders/rosa_diez.jpg",
+        "img": "img/other_leaders/rosa_diez.webp",
         "ideology": "Liberal reformism, Hypercentralism"
       }
     },
@@ -3095,7 +3095,7 @@
       "colour": "iu",
       "tooltip": {
         "title": "Yolanda Díaz Pérez",
-        "img": "img/other_leaders/yolanda_diaz.jpg",
+        "img": "img/other_leaders/yolanda_diaz.webp",
         "ideology": "Left Social Democracy, Federalism"
       }
     },
@@ -3105,7 +3105,7 @@
       "colour": "pnv",
       "tooltip": {
         "title": "Iñigo Urkullu Renteria",
-        "img": "img/other_leaders/inigo_urkullu.jpg",
+        "img": "img/other_leaders/inigo_urkullu.webp",
         "ideology": "Christian Democracy, Basque Pact-Pragmatism"
       }
     },
@@ -3115,7 +3115,7 @@
       "colour": "pnv",
       "tooltip": {
         "title": "Andoni Ortuzar Arruabarrena",
-        "img": "img/other_leaders/andoni_ortuzar.jpg",
+        "img": "img/other_leaders/andoni_ortuzar.webp",
         "ideology": "Christian Democracy, Basque Pact-Pragmatism"
       }
     },
@@ -3125,7 +3125,7 @@
       "colour": "ehbildu",
       "tooltip": {
         "title": "Laura Mintegi Lakarra",
-        "img": "img/other_leaders/laura_mintegi.jpg",
+        "img": "img/other_leaders/laura_mintegi.webp",
         "ideology": "Left Social Democracy, Basque Independence"
       }
     },
@@ -3135,7 +3135,7 @@
       "colour": "ehbildu",
       "tooltip": {
         "title": "Maddalen Iriarte Okiñena",
-        "img": "img/other_leaders/maddalen_iriarte.jpg",
+        "img": "img/other_leaders/maddalen_iriarte.webp",
         "ideology": "Left Social Democracy, Basque Independence"
       }
     },
@@ -3145,7 +3145,7 @@
       "colour": "ehbildu",
       "tooltip": {
         "title": "Arnaldo Otegi Mondragon",
-        "img": "img/other_leaders/arnaldo_otegi.jpg",
+        "img": "img/other_leaders/arnaldo_otegi.webp",
         "ideology": "Left Social Democracy, Basque Independence"
       }
     },
@@ -3155,7 +3155,7 @@
       "colour": "amaiur",
       "tooltip": {
         "title": "Maite Aristegi Etxaniz",
-        "img": "img/other_leaders/maite_aristegi.jpg",
+        "img": "img/other_leaders/maite_aristegi.webp",
         "ideology": "Left Social Democracy, Basque Independence"
       }
     },
@@ -3165,7 +3165,7 @@
       "colour": "gbai",
       "tooltip": {
         "title": "Uxue Barkos Berruezo",
-        "img": "img/other_leaders/uxue_barkos.jpg",
+        "img": "img/other_leaders/uxue_barkos.webp",
         "ideology": "Centrist Social Democracy, Basque Independence"
       }
     },
@@ -3175,7 +3175,7 @@
       "colour": "upn",
       "tooltip": {
         "title": "Yolanda Barcina Angulo",
-        "img": "img/other_leaders/yolanda_barcina.jpg",
+        "img": "img/other_leaders/yolanda_barcina.webp",
         "ideology": "Conservatism, Navarrese Regionalism"
       }
     },
@@ -3185,7 +3185,7 @@
       "colour": "upn",
       "tooltip": {
         "title": "Javier Esparza Abaurrea",
-        "img": "img/other_leaders/javier_esparza.jpg",
+        "img": "img/other_leaders/javier_esparza.webp",
         "ideology": "Conservatism, Navarrese Regionalism"
       }
     },
@@ -3195,7 +3195,7 @@
       "colour": "upn",
       "tooltip": {
         "title": "Sergio Sayas López",
-        "img": "img/other_leaders/sergio_sayas.jpg",
+        "img": "img/other_leaders/sergio_sayas.webp",
         "ideology": "Conservatism, Navarrese Regionalism"
       }
     },
@@ -3205,7 +3205,7 @@
       "colour": "cc",
       "tooltip": {
         "title": "Paulino Rivero Baute",
-        "img": "img/other_leaders/paulino_rivero.jpg",
+        "img": "img/other_leaders/paulino_rivero.webp",
         "ideology": "Centrist Liberalism, Canarian Regionalism"
       }
     },
@@ -3215,7 +3215,7 @@
       "colour": "cc",
       "tooltip": {
         "title": "Fernando Clavijo Batlle",
-        "img": "img/other_leaders/fernando_clavijo.jpg",
+        "img": "img/other_leaders/fernando_clavijo.webp",
         "ideology": "Centrist Liberalism, Canarian Regionalism"
       }
     },
@@ -3225,7 +3225,7 @@
       "colour": "compromis",
       "tooltip": {
         "title": "Joan Baldoví Roda",
-        "img": "img/other_leaders/joan_baldovi.jpg",
+        "img": "img/other_leaders/joan_baldovi.webp",
         "ideology": "Social Democracy, Valencian Regionalism"
       }
     },
@@ -3235,7 +3235,7 @@
       "colour": "mes",
       "tooltip": {
         "title": "Biel Barceló i Milta",
-        "img": "img/other_leaders/biel_barcelo.jpg",
+        "img": "img/other_leaders/biel_barcelo.webp",
         "ideology": "Left Social Democracy, Balearic Regionalism"
       }
     },
@@ -3245,7 +3245,7 @@
       "colour": "mes",
       "tooltip": {
         "title": "Miquel Ensenyat i Riutort",
-        "img": "img/other_leaders/miquel_ensenyat.jpg",
+        "img": "img/other_leaders/miquel_ensenyat.webp",
         "ideology": "Left Social Democracy, Balearic Regionalism"
       }
     },
@@ -3255,7 +3255,7 @@
       "colour": "bng",
       "tooltip": {
         "title": "Francisco Jorquera Caselas",
-        "img": "img/other_leaders/francisco_jorquera.jpg",
+        "img": "img/other_leaders/francisco_jorquera.webp",
         "ideology": "Social Democracy, Galician Independence"
       }
     },
@@ -3265,7 +3265,7 @@
       "colour": "bng",
       "tooltip": {
         "title": "Ana Pontón Mondelo",
-        "img": "img/other_leaders/ana_ponton.jpg",
+        "img": "img/other_leaders/ana_ponton.webp",
         "ideology": "Social Democracy, Galician Independence"
       }
     },
@@ -3278,7 +3278,7 @@
       "colour": "fac",
       "tooltip": {
         "title": "Francisco Álvarez-Cascos Fernández",
-        "img": "img/other_leaders/francisco_alvarez_cascos.jpg",
+        "img": "img/other_leaders/francisco_alvarez_cascos.webp",
         "ideology": "Liberal Conservatism, Asturian Regionalism"
       }
     },
@@ -3288,7 +3288,7 @@
       "colour": "fac",
       "tooltip": {
         "title": "Cristina Coto de la Mata",
-        "img": "img/other_leaders/cristina_coto.jpg",
+        "img": "img/other_leaders/cristina_coto.webp",
         "ideology": "Liberal Conservatism, Asturian Regionalism"
       }
     },
@@ -3298,7 +3298,7 @@
       "colour": "fac",
       "tooltip": {
         "title": "Carmen Moriyón Entrialgo",
-        "img": "img/other_leaders/carmen_moriyon.jpg",
+        "img": "img/other_leaders/carmen_moriyon.webp",
         "ideology": "Liberal Conservatism, Asturian Regionalism"
       }
     },
@@ -3308,7 +3308,7 @@
       "colour": "prc",
       "tooltip": {
         "title": "Miguel Ángel Revilla Roiz",
-        "img": "img/other_leaders/miguel_angel_revilla.jpg",
+        "img": "img/other_leaders/miguel_angel_revilla.webp",
         "ideology": "Centrism, Cantabrian Regionalism"
       }
     },
@@ -3318,7 +3318,7 @@
       "colour": "te",
       "tooltip": {
         "title": "Tomás Guitarte Gimeno",
-        "img": "img/other_leaders/tomas_guitarte.jpg",
+        "img": "img/other_leaders/tomas_guitarte.webp",
         "ideology": "Transversal single-issue, Teruel Regionalism"
       }
     },
@@ -3338,7 +3338,7 @@
       "colour": "#464646",
       "tooltip": {
         "title": "José Ignacio Wert Ortega",
-        "img": "img/other_leaders/jose_ignacio_wert.jpg",
+        "img": "img/other_leaders/jose_ignacio_wert.webp",
         "ideology": "Conservatism, Centralism"
       }
     }

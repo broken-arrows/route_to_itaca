@@ -1,7 +1,7 @@
 title: ​Sergi Sabrià
 tags: advisor
-card-image: img/erc/sergisabria.jpg
-face-image: img/erc/sergisabria.jpg
+card-image: img/erc/sergisabria.webp
+face-image: img/erc/sergisabria.webp
 view-if: sergi_sabria_advisor = 1
 new-page: true
 role: pinned-advisor

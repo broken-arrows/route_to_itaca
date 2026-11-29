@@ -1,7 +1,7 @@
 title: ​Pere Aragonès
 tags: advisor
-card-image: img/erc/aragones.jpg
-face-image: img/erc/aragones.jpg
+card-image: img/erc/aragones.webp
+face-image: img/erc/aragones.webp
 view-if: pere_aragones_advisor = 1
 new-page: true
 role: pinned-advisor

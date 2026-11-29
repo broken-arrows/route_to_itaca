@@ -28,6 +28,9 @@ In-tree fork of [dendrynexus](https://github.com/aucchen/dendrynexus), based on
   See [LOCALIZATION.md](LOCALIZATION.md) for the authoring/runtime contract.
 - **Face images:** saved paragraph offsets accompany `displayContent` as its
   optional third argument, including load and special-scene returns.
+- **Saved image paths:** `setState` rewrites a saved image path the game no
+  longer authors to the one authored path with the same stem (`x.jpg` ->
+  `x.webp`), so re-encoding art keeps old saves' hands and portraits intact.
 - **Classic bundle:** `make-html` bundles the browser entry point with esbuild
   and uses Terser for minification. The CLI requires Node 18 or later.
 - **Browser saves:** Classic and Desk share an origin-wide persistent-storage

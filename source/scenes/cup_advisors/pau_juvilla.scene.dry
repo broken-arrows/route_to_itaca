@@ -1,7 +1,7 @@
 title: ​Pau Juvillà
 tags: advisor
-card-image: img/cup/paujuvilla.jpg
-face-image: img/cup/paujuvilla.jpg
+card-image: img/cup/paujuvilla.webp
+face-image: img/cup/paujuvilla.webp
 view-if: pau_juvilla_advisor = 1
 new-page: true
 role: pinned-advisor

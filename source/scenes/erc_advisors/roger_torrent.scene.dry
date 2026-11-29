@@ -1,7 +1,7 @@
 title: ​Roger Torrent
 tags: advisor
-card-image: img/erc/rogertorrent.jpg
-face-image: img/erc/rogertorrent.jpg
+card-image: img/erc/rogertorrent.webp
+face-image: img/erc/rogertorrent.webp
 view-if: roger_torrent_advisor = 1
 new-page: true
 role: pinned-advisor

@@ -1,7 +1,7 @@
 title: ​Marta Rovira
 tags: advisor
-card-image: img/erc/martarovira.jpg
-face-image: img/erc/martarovira.jpg
+card-image: img/erc/martarovira.webp
+face-image: img/erc/martarovira.webp
 view-if: marta_rovira_advisor = 1
 new-page: true
 role: pinned-advisor

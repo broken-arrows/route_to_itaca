@@ -1,7 +1,7 @@
 title: ​Elisenda Paluzie
 tags: advisor
-card-image: img/erc/paluzie.jpg
-face-image: img/erc/paluzie.jpg
+card-image: img/erc/paluzie.webp
+face-image: img/erc/paluzie.webp
 view-if: elisenda_paluzie_advisor = 1
 new-page: true
 role: pinned-advisor

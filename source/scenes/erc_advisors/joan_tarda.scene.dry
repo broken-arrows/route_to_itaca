@@ -1,7 +1,7 @@
 title: ​Joan Tardà
 tags: advisor
-card-image: img/erc/joantarda.jpg
-face-image: img/erc/joantarda.jpg
+card-image: img/erc/joantarda.webp
+face-image: img/erc/joantarda.webp
 view-if: joan_tarda_advisor = 1
 new-page: true
 role: pinned-advisor

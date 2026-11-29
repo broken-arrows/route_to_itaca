@@ -1,7 +1,7 @@
 title: ​Mireia Boya
 tags: advisor
-card-image: img/cup/mireiaboya.jpg
-face-image: img/cup/mireiaboya.jpg 
+card-image: img/cup/mireiaboya.webp
+face-image: img/cup/mireiaboya.webp 
 view-if: mireia_boya_advisor = 1
 new-page: true
 role: pinned-advisor

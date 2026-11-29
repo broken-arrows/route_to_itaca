@@ -3,7 +3,7 @@ view-if: year == 2014 and player_party == "erc"
 tags: event
 new-page: true
 max-visits: 1
-face-image: img/erc/rufian.png
+face-image: img/erc/rufian.webp
 on-arrival: {!
     if (!Q.erc_core_resign && !Q.gabriel_rufian_departed) Q.gabriel_rufian_advisor_available = 1;
     Q.joan_laporta_advisor_available = 0;

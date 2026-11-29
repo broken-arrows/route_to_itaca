@@ -96,7 +96,6 @@ What should our roadmap horizon be?
 
 - @roadmap_setdate_legislature
 - @roadmap_setdate_next
-- @roadmap_setdate_decade
 
 @roadmap_setdate_legislature
 title: Goal should be by the end of this legislature ([+ next_election_year +])
@@ -120,6 +119,7 @@ on-arrival: {!
 The party leadership agrees that [+ roadmap_year +] is a nice balanced goal. 
 
 @roadmap_setdate_decade
+# Unlisted: a 2020 deadline can never break before the game ends. Kept so saves parked here still load.
 title: We are not in any rush, let's set the goal by the end of the decade (2020)
 on-arrival: {!
     Q.roadmap_year = 2020;
@@ -158,9 +158,9 @@ We are now taking an new level of commitment, and we have updated our official l
 @push_roadmap_date
 title: Let's try to relax our date goal expectations
 view-if: roadmap_year > 0 
-choose-if: roadmap_year < 2020 and ((player_party == "erc" and not erc_in_gob and not erc_supporting) or (player_party == "cup" and not cup_in_gob and not cup_supporting))
+choose-if: roadmap_year < 2019 and ((player_party == "erc" and not erc_in_gob and not erc_supporting) or (player_party == "cup" and not cup_in_gob and not cup_supporting))
 subtitle: We can try to quietly push our target by one year
-unavailable-subtitle: [? if roadmap_year >= 2020: Our target year is already quite a late one... ?][? if (player_party == "erc" and erc_in_gob) or (player_party == "cup" and cup_in_gob): We are governing right now, and we are expected to keep our commitments. ?][? if (player_party == "erc" and erc_supporting) or (player_party == "cup" and cup_supporting): We are supporting the current government right now, and we are expected to keep our commitments. ?]
+unavailable-subtitle: [? if roadmap_year >= 2019: Our target year is already quite a late one... ?][? if (player_party == "erc" and erc_in_gob) or (player_party == "cup" and cup_in_gob): We are governing right now, and we are expected to keep our commitments. ?][? if (player_party == "erc" and erc_supporting) or (player_party == "cup" and cup_supporting): We are supporting the current government right now, and we are expected to keep our commitments. ?]
 on-arrival: {!
     Q.roadmap_year += 1;
     Q.independence_trust -= 7;

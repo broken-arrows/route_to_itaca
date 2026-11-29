@@ -1,7 +1,7 @@
 title: ​Dolors Bassa
 tags: advisor
-card-image: img/erc/bassa.jpg
-face-image: img/erc/bassa.jpg
+card-image: img/erc/bassa.webp
+face-image: img/erc/bassa.webp
 view-if: dolors_bassa_advisor = 1
 new-page: true
 role: pinned-advisor

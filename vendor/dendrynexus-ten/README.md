@@ -18,8 +18,8 @@ on the next build with no reinstall.
   inherit its destination's image when its own conditions do not match.
 
   ```dry
-  face-image: img/erc/martarovira.jpg if {! return Q.erc_leader === "Marta Rovira"; !}; img/erc/junqueras.jpg
-  set-sprites: topLeft: img/erc/junqueras.jpg, bottomRight: img/erc/martarovira.jpg if meeting; none
+  face-image: img/erc/martarovira.webp if {! return Q.erc_leader === "Marta Rovira"; !}; img/erc/junqueras.webp
+  set-sprites: topLeft: img/erc/junqueras.webp, bottomRight: img/erc/martarovira.webp if meeting; none
   ```
 
   Each conditional sprite branch supplies the whole layout. Plain sprite lists

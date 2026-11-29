@@ -1,7 +1,7 @@
 title: ​Quim Arrufat
 tags: advisor
-card-image: img/cup/quimarrufat.jpg
-face-image: img/cup/quimarrufat.jpg
+card-image: img/cup/quimarrufat.webp
+face-image: img/cup/quimarrufat.webp
 view-if: quim_arrufat_advisor = 1
 new-page: true
 role: pinned-advisor

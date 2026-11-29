@@ -57,6 +57,39 @@ Next.
     expect(game.importStateJSON(saved)).toMatchObject({ faceImage: 'first.jpg', sprites: frame.sprites });
   });
 
+  it('migrates saved image paths re-encoded under a new extension', async () => {
+    const game = DendryAdapter.fromJSONText(await compile(`title: Start
+face-image: img/erc/leader.webp
+on-arrival: {! Q.portrait = 'x'; !}
+
+Start.
+
+- @next
+
+@next
+title: Next
+choice-image: img/cup/a.webp if other; img/cup/a.png
+
+Next.
+
+- @root
+`));
+    game.beginGame();
+    const saved = JSON.parse(game.exportStateJSON());
+    expect(saved.currentContentFaceImage.image).toBe('img/erc/leader.webp');
+    // An older save, written while the art was still JPEG.
+    saved.currentContentFaceImage.image = 'img/erc/leader.jpg';
+    saved.qualities.portrait = 'img/erc/leader.jpg';
+    saved.qualities.unknown = 'img/erc/missing.jpg';
+    saved.qualities.ambiguous = 'img/cup/a.jpg';
+    const frame = game.importStateJSON(JSON.stringify(saved));
+    expect(frame.faceImage).toBe('img/erc/leader.webp');
+    const qualities = JSON.parse(game.exportStateJSON()).qualities;
+    expect(qualities.portrait).toBe('img/erc/leader.webp');
+    expect(qualities.unknown).toBe('img/erc/missing.jpg');
+    expect(qualities.ambiguous).toBe('img/cup/a.jpg');
+  });
+
   it('uses destination art when an option has no match and links relative visit references', async () => {
     const game = DendryAdapter.fromJSONText(await compile(`title: Start
 

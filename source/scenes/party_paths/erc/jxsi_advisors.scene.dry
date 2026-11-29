@@ -4,7 +4,7 @@ view-if: player_party = "erc" and (erc_in_jxsi or erc_in_jxcat) and not erc_civi
 tags: event
 new-page: true
 max-visits: 1
-face-image: img/erc/forcadell.jpg
+face-image: img/erc/forcadell.webp
 on-arrival: {!
     Q.carme_forcadell_advisor_available = 1;
 !}
@@ -25,7 +25,7 @@ view-if: not erc_core_resign and not erc_civic_resign and ((erc_in_jxsi and jxsi
 on-arrival: {!
     Q.raul_romeva_advisor_available = 1;
 !}
-face-image: img/erc/romeva.jpg
+face-image: img/erc/romeva.webp
 
 Along with her, Raül Romeva is also joining in. 
 

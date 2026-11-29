@@ -1,7 +1,7 @@
 title: ​Ernest Maragall
 tags: advisor
-card-image: img/erc/ernestmaragall.jpg
-face-image: img/erc/ernestmaragall.jpg
+card-image: img/erc/ernestmaragall.webp
+face-image: img/erc/ernestmaragall.webp
 view-if: ernest_maragall_advisor = 1
 new-page: true
 role: pinned-advisor

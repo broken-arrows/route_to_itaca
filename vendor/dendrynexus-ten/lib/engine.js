@@ -7,9 +7,9 @@
 (function () {
   "use strict";
 
-  var storageNamespace = require('./persistence').storageNamespace;
-  var localization = require('./localization');
-  var contentHTML = require('./ui/content/html');
+  var storageNamespace = require("./persistence").storageNamespace;
+  var localization = require("./localization");
+  var contentHTML = require("./ui/content/html");
 
   // To avoid the need to include any utility libraries when this is
   // used in a browser, define some helper functions we'd normally
@@ -522,7 +522,11 @@
   // display content.
   var UserInterface = function () {};
   UserInterface.prototype.beginGame = function () {};
-  UserInterface.prototype.displayContent = function (paragraphs, faceImage, faceImageOffset) {};
+  UserInterface.prototype.displayContent = function (
+    paragraphs,
+    faceImage,
+    faceImageOffset,
+  ) {};
   // these are the dendrynexus display functions
   // displays the decks
   UserInterface.prototype.displayDecks = function (decks) {};
@@ -590,8 +594,12 @@
     var saved = this.state.presentation;
     if (!saved || saved.version !== 1) {
       saved = this.state.presentation = {
-        version: 1, qualities: {}, currentContent: [], tempCurrentContent: [],
-        title: null, outputs: null
+        version: 1,
+        qualities: {},
+        currentContent: [],
+        tempCurrentContent: [],
+        title: null,
+        outputs: null,
       };
     }
     saved.qualities = saved.qualities || {};
@@ -603,89 +611,142 @@
   DendryEngine.prototype._installTextHelpers = function () {
     var that = this;
     var checkQ = function (Q) {
-      if (!that.state || Q !== that.state.qualities) throw new Error('Text helper received qualities from another engine/run.');
+      if (!that.state || Q !== that.state.qualities)
+        throw new Error(
+          "Text helper received qualities from another engine/run.",
+        );
     };
     var getText = function (Q, field) {
       checkQ(Q);
       var retained = that._presentation().qualities[field];
-      if (retained && retained.english === Q[field] && !localization.validateRecipe(retained.recipe).length) return localization.clone(retained.recipe);
+      if (
+        retained &&
+        retained.english === Q[field] &&
+        !localization.validateRecipe(retained.recipe).length
+      )
+        return localization.clone(retained.recipe);
       if (retained) delete that._presentation().qualities[field];
       return localization.literal(Q[field]);
     };
     var setText = function (Q, field, keyOrRecipe, params) {
       checkQ(Q);
-      var recipe = typeof keyOrRecipe === 'string' ? localization.text(keyOrRecipe, params) : localization.clone(keyOrRecipe);
+      var recipe =
+        typeof keyOrRecipe === "string"
+          ? localization.text(keyOrRecipe, params)
+          : localization.clone(keyOrRecipe);
       var errors = localization.validateRecipe(recipe);
-      if (errors.length) throw new Error(errors.join(' '));
-      var english = localization.render(recipe, 'en', null);
+      if (errors.length) throw new Error(errors.join(" "));
+      var english = localization.render(recipe, "en", null);
       Q[field] = english;
-      if (Q[field] === english) that._presentation().qualities[field] = { english: english, recipe: recipe };
+      if (Q[field] === english)
+        that._presentation().qualities[field] = {
+          english: english,
+          recipe: recipe,
+        };
       return Q[field];
     };
     Object.assign(this.gameLib, {
-      nameText: localization.nameText, text: localization.text, literalText: localization.literal, rawText: localization.raw,
-      markupText: localization.markup, joinText: localization.joinText,
-      englishText: function (recipe) { return localization.render(recipe, 'en', null); },
-      setText: setText, getText: getText,
+      nameText: localization.nameText,
+      text: localization.text,
+      literalText: localization.literal,
+      rawText: localization.raw,
+      markupText: localization.markup,
+      joinText: localization.joinText,
+      englishText: function (recipe) {
+        return localization.render(recipe, "en", null);
+      },
+      setText: setText,
+      getText: getText,
       copyText: function (Q, to, from) {
         checkQ(Q);
         var recipe = getText(Q, from);
         // Preserve unset/numeric sentinels used by existing history comparisons.
         var value = Q[from];
         Q[to] = value;
-        if (recipe.kind !== 'literal' && Q[to] === value) that._presentation().qualities[to] = { english: value, recipe: recipe };
+        if (recipe.kind !== "literal" && Q[to] === value)
+          that._presentation().qualities[to] = {
+            english: value,
+            recipe: recipe,
+          };
         return Q[to];
       },
       updateText: function (Q, field, patchOrMapper) {
         var recipe = getText(Q, field);
-        if (typeof patchOrMapper === 'function') recipe = patchOrMapper(recipe);
+        if (typeof patchOrMapper === "function") recipe = patchOrMapper(recipe);
         else {
-          if (recipe.kind !== 'text') throw new Error('Parameter update requires a text recipe.');
-          recipe.params = Object.assign({}, recipe.params, localization.clone(patchOrMapper || {}));
+          if (recipe.kind !== "text")
+            throw new Error("Parameter update requires a text recipe.");
+          recipe.params = Object.assign(
+            {},
+            recipe.params,
+            localization.clone(patchOrMapper || {}),
+          );
         }
         return setText(Q, field, recipe);
-      }
+      },
     });
   };
 
   DendryEngine.prototype._captureDisplayContent = function (content, useParas) {
     var that = this;
-    var declarations = this.game.data && this.game.data.localization || {};
+    var declarations = (this.game.data && this.game.data.localization) || {};
     return localization.captureContent(content, {
-      useParas: useParas, nameBindings: declarations.nameBindings || {}, grammarBindings: declarations.grammarBindings || {},
-      captureContext: function (name) { return localization.clone(that.state.qualities[name]); },
+      useParas: useParas,
+      nameBindings: declarations.nameBindings || {},
+      grammarBindings: declarations.grammarBindings || {},
+      captureContext: function (name) {
+        return localization.clone(that.state.qualities[name]);
+      },
       resolveDependency: function (def) {
-        if (def.type !== 'insert') return that._runPredicate(def.fn);
+        if (def.type !== "insert") return that._runPredicate(def.fn);
         var value = that._runExpression(def.fn);
         if (def.qdisplay) {
           value = that._getQDisplay(value, def.qdisplay);
-          if (typeof value === 'string') return localization.text(value);
+          if (typeof value === "string") return localization.text(value);
           // Formatted qdisplay cases can be inline node arrays without any
           // stateDependencies. Capture their markup before ordinary JS-value
           // coercion below; Array.toString() would emit commas/[object Object].
-          if (Array.isArray(value)) return that._captureDisplayContent(value, false);
+          if (Array.isArray(value))
+            return that._captureDisplayContent(value, false);
         } else if (def.quality) {
           var retained = that._presentation().qualities[def.quality];
-          if (retained && retained.english === value) return that.gameLib.getText(that.state.qualities, def.quality);
-          if (Array.isArray(declarations.displayQualities) && declarations.displayQualities.indexOf(def.quality) !== -1 && typeof value === 'string') return localization.text(value);
+          if (retained && retained.english === value)
+            return that.gameLib.getText(that.state.qualities, def.quality);
+          if (
+            Array.isArray(declarations.displayQualities) &&
+            declarations.displayQualities.indexOf(def.quality) !== -1 &&
+            typeof value === "string"
+          )
+            return localization.text(value);
         }
         if (value && value.stateDependencies !== undefined) {
-          return { kind: 'content', nodes: that._captureDisplayContent(value, false).nodes };
+          return {
+            kind: "content",
+            nodes: that._captureDisplayContent(value, false).nodes,
+          };
         }
         // Preserve Dendry's ordinary insert coercion for arrays and other
         // values; only explicitly retained display recipes are structured.
-        return value && typeof value === 'object'
+        return value && typeof value === "object"
           ? localization.literal(value.toString())
-          : (typeof value === 'string' ? localization.literal(value) : localization.clone(value));
-      }
+          : typeof value === "string"
+            ? localization.literal(value)
+            : localization.clone(value);
+      },
     });
   };
 
   DendryEngine.prototype._renderSnapshot = function (snapshot, english) {
-    return localization.renderContent(snapshot, english ? 'en' : this.locale, english ? null : this.catalog);
+    return localization.renderContent(
+      snapshot,
+      english ? "en" : this.locale,
+      english ? null : this.catalog,
+    );
   };
   DendryEngine.prototype.renderContent = function (content, useParas) {
-    return this._renderSnapshot(this._captureDisplayContent(content, useParas !== false));
+    return this._renderSnapshot(
+      this._captureDisplayContent(content, useParas !== false),
+    );
   };
   DendryEngine.prototype.renderLine = function (content) {
     return contentHTML.convertLine(this.renderContent(content, false));
@@ -693,43 +754,65 @@
   DendryEngine.prototype.getSceneTitle = function (sceneId) {
     sceneId = sceneId || this.state.sceneId;
     var presentation = this._presentation();
-    if (sceneId === this.state.sceneId && presentation.title) return contentHTML.convertLine(this._renderSnapshot(presentation.title));
+    if (sceneId === this.state.sceneId && presentation.title)
+      return contentHTML.convertLine(this._renderSnapshot(presentation.title));
     var scene = this.game.scenes[sceneId];
     return scene ? this.renderLine(scene.title || sceneId) : sceneId;
   };
-  DendryEngine.prototype.getCurrentTitle = function () { return this.getSceneTitle(); };
+  DendryEngine.prototype.getCurrentTitle = function () {
+    return this.getSceneTitle();
+  };
 
   DendryEngine.prototype._renderRecord = function (record) {
     var rendered = Object.assign({}, record);
     if (record.presentation) {
-      if (record.presentation.title) rendered.title = this._renderSnapshot(record.presentation.title);
-      if (record.presentation.subtitle) rendered.subtitle = this._renderSnapshot(record.presentation.subtitle);
+      if (record.presentation.title)
+        rendered.title = this._renderSnapshot(record.presentation.title);
+      if (record.presentation.subtitle)
+        rendered.subtitle = this._renderSnapshot(record.presentation.subtitle);
     }
     return rendered;
   };
   DendryEngine.prototype._renderRecords = function (records) {
     var that = this;
-    return (records || []).map(function (record) { return that._renderRecord(record); });
+    return (records || []).map(function (record) {
+      return that._renderRecord(record);
+    });
   };
-  DendryEngine.prototype.renderChoices = function (records) { return this._renderRecords(records); };
+  DendryEngine.prototype.renderChoices = function (records) {
+    return this._renderRecords(records);
+  };
   DendryEngine.prototype._renderPage = function () {
     var that = this;
     var segments = this._presentation().currentContent;
     if (!segments.length) return this.state.currentContent || [];
-    return segments.reduce(function (result, segment) { return result.concat(that._renderSnapshot(segment)); }, []);
+    return segments.reduce(function (result, segment) {
+      return result.concat(that._renderSnapshot(segment));
+    }, []);
   };
   DendryEngine.prototype.refreshPresentation = function () {
     if (!this.state || !this.state.sceneId) return this;
     var media = this.state.currentContentFaceImage;
     this.ui.newPage();
     this.ui.removeChoices();
-    this.ui.displayContent(this._renderPage(), media ? media.image : undefined, media ? media.offset : undefined);
+    this.ui.displayContent(
+      this._renderPage(),
+      media ? media.image : undefined,
+      media ? media.offset : undefined,
+    );
     var outputs = this._presentation().outputs;
     if (outputs) {
-      if (outputs.choices) this.ui.displayChoices(this._renderRecords(outputs.choices));
-      if (outputs.decks) this.ui.displayDecks(this._renderRecords(outputs.decks));
-      if (outputs.hand) this.ui.displayHand(this._renderRecords(outputs.hand), outputs.maxCards);
-      if (outputs.pinned) this.ui.displayPinnedCards(this._renderRecords(outputs.pinned));
+      if (outputs.choices)
+        this.ui.displayChoices(this._renderRecords(outputs.choices));
+      if (outputs.decks)
+        this.ui.displayDecks(this._renderRecords(outputs.decks));
+      if (outputs.hand)
+        this.ui.displayHand(
+          this._renderRecords(outputs.hand),
+          outputs.maxCards,
+        );
+      if (outputs.pinned)
+        this.ui.displayPinnedCards(this._renderRecords(outputs.pinned));
     }
     this.ui.setBg(this.state.bg);
     this.ui.setSprites(this.state.sprites);
@@ -740,7 +823,9 @@
   // source string (the key) to its translation. Passing null clears it.
   DendryEngine.prototype.setLocale = function (locale, catalog, names) {
     this.locale = locale || null;
-    this.catalog = names ? localization.mergeNames(catalog, names) : (catalog || null);
+    this.catalog = names
+      ? localization.mergeNames(catalog, names)
+      : catalog || null;
     return this;
   };
 
@@ -753,7 +838,12 @@
     if (typeof s !== "string") {
       return s;
     }
-    if (params !== undefined) return localization.render(localization.text(s, params), this.locale, this.catalog);
+    if (params !== undefined)
+      return localization.render(
+        localization.text(s, params),
+        this.locale,
+        this.catalog,
+      );
     if (!this.catalog) return s;
     return localization.render(localization.text(s), this.locale, this.catalog);
   };
@@ -779,7 +869,8 @@
   DendryEngine.prototype._resolveImage = function (image) {
     if (!image || !image.branches) return image;
     for (var branch of image.branches) {
-      if (!branch.predicate || this._runPredicate(branch.predicate)) return branch.value;
+      if (!branch.predicate || this._runPredicate(branch.predicate))
+        return branch.value;
     }
   };
 
@@ -788,7 +879,7 @@
     var choices = this.getCurrentChoices();
     assert(choices);
     var scene = this.getCurrentScene();
-    var outputs = this._presentation().outputs = {};
+    var outputs = (this._presentation().outputs = {});
     if (scene.isHand) {
       // separate choices into decks and pinned cards
       var decks = [];
@@ -860,13 +951,18 @@
     if (restorePage) {
       this.ui.newPage();
       this.state.currentContent = this.state.tempCurrentContent.slice();
-      presentation.currentContent = localization.clone(presentation.tempCurrentContent);
+      presentation.currentContent = localization.clone(
+        presentation.tempCurrentContent,
+      );
       presentation.title = localization.clone(presentation.tempTitle || null);
-      this.state.currentContentFaceImage = this.state.tempCurrentContentFaceImage || null;
+      this.state.currentContentFaceImage =
+        this.state.tempCurrentContentFaceImage || null;
       var restoredImage = this.state.currentContentFaceImage;
-      this.ui.displayContent(this._renderPage(),
+      this.ui.displayContent(
+        this._renderPage(),
         restoredImage ? restoredImage.image : undefined,
-        restoredImage ? restoredImage.offset : undefined);
+        restoredImage ? restoredImage.offset : undefined,
+      );
     } else if (scene.newPage) {
       this.ui.newPage();
       this.state.currentContent = [];
@@ -881,12 +977,21 @@
       var displayContent = this._renderSnapshot(snapshot, true);
       // A recipe-less old page may be continued. Capture its stored fallback
       // as literal nodes before appending newly authored recipe segments.
-      if (!presentation.currentContent.length && this.state.currentContent.length) {
-        presentation.currentContent.push({ kind: 'content', nodes: this.state.currentContent.map(function (node) {
-          var old = Object.assign({}, node);
-          if (old.content !== undefined) old.content = localization.raw(contentHTML.convertLine(old.content));
-          return old;
-        }) });
+      if (
+        !presentation.currentContent.length &&
+        this.state.currentContent.length
+      ) {
+        presentation.currentContent.push({
+          kind: "content",
+          nodes: this.state.currentContent.map(function (node) {
+            var old = Object.assign({}, node);
+            if (old.content !== undefined)
+              old.content = localization.raw(
+                contentHTML.convertLine(old.content),
+              );
+            return old;
+          }),
+        });
       }
       presentation.currentContent.push(snapshot);
       var faceImage = this._resolveImage(scene.faceImage);
@@ -903,7 +1008,11 @@
         this.state.currentContent.concat(displayContent);
       this.ui.displayContent(this._renderSnapshot(snapshot), faceImage);
     }
-    if (!restorePage || !presentation.title) presentation.title = this._captureDisplayContent(scene.title || scene.id, false);
+    if (!restorePage || !presentation.title)
+      presentation.title = this._captureDisplayContent(
+        scene.title || scene.id,
+        false,
+      );
     this._runActions(scene.onDisplay, "on-display");
 
     return this;
@@ -980,7 +1089,8 @@
       this._renderRecords(this.state.currentHands[currentSceneId]),
       scene.maxCards,
     );
-    var outputs = this._presentation().outputs || (this._presentation().outputs = {});
+    var outputs =
+      this._presentation().outputs || (this._presentation().outputs = {});
     outputs.hand = localization.clone(this.state.currentHands[currentSceneId]);
     outputs.maxCards = scene.maxCards;
     return this._renderRecord(card);
@@ -1055,8 +1165,12 @@
       // Translation recipes are presentation data. Q/currentContent/hands
       // always retain the ordinary English values consumed by game logic.
       presentation: {
-        version: 1, qualities: {}, currentContent: [], tempCurrentContent: [],
-        title: null, outputs: null
+        version: 1,
+        qualities: {},
+        currentContent: [],
+        tempCurrentContent: [],
+        title: null,
+        outputs: null,
       },
       // prevSpecialSceneId is only set when visiting scene tagged with
       // isSpecial = true, and is the scene before the special scene.
@@ -1107,8 +1221,13 @@
 
     var id = this.game.firstScene || this.state.rootSceneId;
     this.goToScene(id);
-    if (previousState && previousState.bg && !this.state.bg) this.ui.setBg(null);
-    if (previousState && previousState.sprites && !Object.keys(this.state.sprites).length) {
+    if (previousState && previousState.bg && !this.state.bg)
+      this.ui.setBg(null);
+    if (
+      previousState &&
+      previousState.sprites &&
+      !Object.keys(this.state.sprites).length
+    ) {
       this.ui.setSprites(this.state.sprites);
     }
 
@@ -1139,7 +1258,7 @@
 
   DendryEngine.prototype._achievementStorageKey = function () {
     var ifid = (this.game.info && this.game.info.ifid) || this.game.ifid;
-    return ifid ? storageNamespace(ifid) + ':achievements' : null;
+    return ifid ? storageNamespace(ifid) + ":achievements" : null;
   };
 
   DendryEngine.prototype.gameOver = function () {
@@ -1168,9 +1287,56 @@
   };
 
   // Sets the current state of the engine from an exportable state.
+  // Saves keep resolved image paths (hand cards, page portraits, sprites,
+  // qualities). When an asset is re-encoded under a new extension (e.g.
+  // x.jpg -> x.webp), a stored path the game no longer authors is replaced by
+  // the single authored path sharing its stem. Anything else is left alone.
+  var IMAGE_PATH = /\.(?:webp|jpe?g|png|gif|svg|avif)$/i;
+  function imageStem(path) {
+    return path.replace(IMAGE_PATH, "");
+  }
+  DendryEngine.prototype._authoredImages = function () {
+    if (this.__authoredImages) return this.__authoredImages;
+    var known = new Set();
+    var byStem = new Map();
+    (function walk(value) {
+      if (typeof value === "string") {
+        if (IMAGE_PATH.test(value) && !known.has(value)) {
+          known.add(value);
+          var stem = imageStem(value);
+          byStem.set(stem, byStem.has(stem) ? null : value);
+        }
+      } else if (Array.isArray(value)) {
+        value.forEach(walk);
+      } else if (value && typeof value === "object") {
+        for (var key in value)
+          if (Object.prototype.hasOwnProperty.call(value, key))
+            walk(value[key]);
+      }
+    })(this.game.scenes);
+    return (this.__authoredImages = { known: known, byStem: byStem });
+  };
+  DendryEngine.prototype._migrateImagePaths = function (value) {
+    var images = this._authoredImages();
+    return (function migrate(v) {
+      if (typeof v === "string") {
+        if (!IMAGE_PATH.test(v) || images.known.has(v)) return v;
+        return images.byStem.get(imageStem(v)) || v;
+      }
+      if (Array.isArray(v)) {
+        for (var i = 0; i < v.length; i++) v[i] = migrate(v[i]);
+      } else if (v && typeof v === "object") {
+        for (var key in v)
+          if (Object.prototype.hasOwnProperty.call(v, key))
+            v[key] = migrate(v[key]);
+      }
+      return v;
+    })(value);
+  };
+
   DendryEngine.prototype.setState = function (state) {
     // Set the state.
-    this.state = state;
+    this.state = this._migrateImagePaths(state);
     this._setUpQualities();
     this.random = Random.fromState(this.state.currentRandomState);
     this._loadAchievements();
@@ -1190,13 +1356,21 @@
     this.ui.newPage();
     this.ui.removeChoices();
     // Saves predating page portraits can recover a static scene image.
-    if (this.state.currentContentFaceImage === undefined && typeof scene.faceImage === "string") {
-      this.state.currentContentFaceImage = { image: scene.faceImage, offset: 0 };
+    if (
+      this.state.currentContentFaceImage === undefined &&
+      typeof scene.faceImage === "string"
+    ) {
+      this.state.currentContentFaceImage = {
+        image: scene.faceImage,
+        offset: 0,
+      };
     }
     var restoredFaceImage = this.state.currentContentFaceImage;
-    this.ui.displayContent(this._renderPage(),
+    this.ui.displayContent(
+      this._renderPage(),
       restoredFaceImage ? restoredFaceImage.image : undefined,
-      restoredFaceImage ? restoredFaceImage.offset : undefined);
+      restoredFaceImage ? restoredFaceImage.offset : undefined,
+    );
     if (this.isGameOver()) {
       this.displayGameOver();
     } else {
@@ -1341,10 +1515,22 @@
     // Legacy callers pass useParas=true even for compiled inline titles.
     // Historically a content wrapper without paragraph nodes stayed inline.
     var inline = Array.isArray(content);
-    if (content && typeof content === 'object' && !content.type && content.content !== undefined) {
-      var nodes = Array.isArray(content.content) ? content.content : [content.content];
+    if (
+      content &&
+      typeof content === "object" &&
+      !content.type &&
+      content.content !== undefined
+    ) {
+      var nodes = Array.isArray(content.content)
+        ? content.content
+        : [content.content];
       inline = !nodes.some(function (node) {
-        return node && ['paragraph', 'heading', 'quotation', 'attribution', 'hrule'].indexOf(node.type) !== -1;
+        return (
+          node &&
+          ["paragraph", "heading", "quotation", "attribution", "hrule"].indexOf(
+            node.type,
+          ) !== -1
+        );
       });
     }
     return this.renderContent(content, inline ? false : useParas);
@@ -1352,7 +1538,8 @@
 
   DendryEngine.prototype._setUpQualities = function () {
     var _Q = (this._qualitiesAccessorsPrivate = {});
-    var Q = this._qualityTargets.get(this.state.qualities) || this.state.qualities;
+    var Q =
+      this._qualityTargets.get(this.state.qualities) || this.state.qualities;
     var that = this;
     var presentation = this._presentation();
     var proxy = new Proxy(Q, {
@@ -1369,7 +1556,7 @@
       defineProperty: function (target, key, descriptor) {
         delete presentation.qualities[key];
         return Reflect.defineProperty(target, key, descriptor);
-      }
+      },
     });
     this._qualityTargets.set(proxy, Q);
     this.state.qualities = proxy;
@@ -1408,7 +1595,7 @@
 
           // Signal after the change is made.
           if (signal !== undefined && value !== was) {
-          var signalObj = {
+            var signalObj = {
               signal: signal,
               event: "quality-change",
               id: id,
@@ -1484,10 +1671,18 @@
       }
       if (scene.isSpecial && this.state.prevSpecialSceneId === null) {
         this.state.tempCurrentContent = this.state.currentContent.slice();
-        this.state.tempSceneMedia = { bg: this.state.bg, sprites: this.state.sprites };
-        this.state.tempCurrentContentFaceImage = this.state.currentContentFaceImage || null;
-        this._presentation().tempCurrentContent = localization.clone(this._presentation().currentContent);
-        this._presentation().tempTitle = localization.clone(this._presentation().title);
+        this.state.tempSceneMedia = {
+          bg: this.state.bg,
+          sprites: this.state.sprites,
+        };
+        this.state.tempCurrentContentFaceImage =
+          this.state.currentContentFaceImage || null;
+        this._presentation().tempCurrentContent = localization.clone(
+          this._presentation().currentContent,
+        );
+        this._presentation().tempTitle = localization.clone(
+          this._presentation().title,
+        );
         this.state.prevSpecialSceneId = fromId;
       }
       var from = this.getCurrentScene();
@@ -1564,19 +1759,28 @@
       this.state.bg = bg;
       this.ui.setBg(bg);
     }
-    var sprites = restoredMedia ? restoredMedia.sprites : this._resolveImage(scene.setSprites);
+    var sprites = restoredMedia
+      ? restoredMedia.sprites
+      : this._resolveImage(scene.setSprites);
     if (sprites || restoredMedia) {
       // A conditional branch selects a complete layout. A legacy list updates
       // individual positions, including a per-position "none" to remove one.
       if (!restoredMedia && Array.isArray(sprites)) {
         var layout = new Map();
         var previous = this.state.sprites;
-        if (!scene.setSprites.branches && previous && typeof previous === "object") {
-          var entries = Array.isArray(previous) ? previous : Object.entries(previous);
+        if (
+          !scene.setSprites.branches &&
+          previous &&
+          typeof previous === "object"
+        ) {
+          var entries = Array.isArray(previous)
+            ? previous
+            : Object.entries(previous);
           for (var entry of entries) layout.set(entry[0].toLowerCase(), entry);
         }
         for (var [loc, image] of sprites) {
-          if (image === "none" || image === "clear") layout.delete(loc.toLowerCase());
+          if (image === "none" || image === "clear")
+            layout.delete(loc.toLowerCase());
           else layout.set(loc.toLowerCase(), [loc, image]);
         }
         sprites = Array.from(layout.values());
@@ -1730,7 +1934,12 @@
     // Preserve any existing entry verbatim: in addition to keeping the first
     // timestamp stable, this leaves legacy numeric records unlocked with an
     // intentionally unknown date rather than silently backfilling them.
-    if (!Object.prototype.hasOwnProperty.call(this.state.achievements, achievementName)) {
+    if (
+      !Object.prototype.hasOwnProperty.call(
+        this.state.achievements,
+        achievementName,
+      )
+    ) {
       this.state.achievements[achievementName] = {
         unlockedAt: new Date().toISOString(),
       };
@@ -1742,9 +1951,7 @@
     // set localStorage for achievement
     var achievementKey = this._achievementStorageKey();
     if (typeof localStorage !== "undefined" && achievementKey) {
-      localStorage[achievementKey] = JSON.stringify(
-        this.state.achievements,
-      );
+      localStorage[achievementKey] = JSON.stringify(this.state.achievements);
     }
   };
 
@@ -1936,7 +2143,9 @@
       }
 
       var titleSnapshot = this._captureDisplayContent(title, false);
-      var subtitleSnapshot = subtitle ? this._captureDisplayContent(subtitle, false) : null;
+      var subtitleSnapshot = subtitle
+        ? this._captureDisplayContent(subtitle, false)
+        : null;
       var finalChoice = {
         id: choice.id,
         canChoose: canChoose,
@@ -1947,7 +2156,9 @@
         finalChoice.subtitle = this._renderSnapshot(subtitleSnapshot, true);
         finalChoice.presentation.subtitle = subtitleSnapshot;
       }
-      var choiceImage = this._resolveImage(choice.choiceImage) || this._resolveImage(choiceScene.choiceImage);
+      var choiceImage =
+        this._resolveImage(choice.choiceImage) ||
+        this._resolveImage(choiceScene.choiceImage);
       if (choiceImage) {
         finalChoice.choiceImage = choiceImage;
       }

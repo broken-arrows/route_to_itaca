@@ -1,7 +1,7 @@
 title: ​Raül Romeva
 tags: advisor
-card-image: img/erc/romeva.jpg
-face-image: img/erc/romeva.jpg
+card-image: img/erc/romeva.webp
+face-image: img/erc/romeva.webp
 view-if: raul_romeva_advisor = 1
 new-page: true
 role: pinned-advisor
