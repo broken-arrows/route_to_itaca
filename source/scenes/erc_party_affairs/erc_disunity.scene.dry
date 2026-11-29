@@ -1,6 +1,6 @@
 title: Party Disunity
 new-page: true
-view-if: player_party = "erc" and erc_disunity_timer = 0 and (erc_dissent >= 30 or (erc_left_dissent > 30) or (erc_core_dissent > 30) or (erc_civic_dissent > 30) or (erc_pragmatic_dissent > 30))
+view-if: player_party = "erc" and erc_disunity_timer = 0 and (erc_dissent >= 30 or (erc_left_dissent > 30 and erc_left_strength >= 5) or (erc_core_dissent > 30 and erc_core_strength >= 5) or (erc_civic_dissent > 30 and erc_civic_strength >= 5) or (erc_pragmatic_dissent > 30 and erc_pragmatic_strength >= 5))
 on-arrival: month_actions += 1 if not erc_advisor_action or difficulty >= 0; erc_disunity_timer = 4
 card-image: img/erc/disunity.jpeg
 face-image: img/erc/disunity.jpeg
@@ -12,10 +12,10 @@ role: card-party
 
 The party is being torn apart by internal dissent. Upset at the leadership and general direction, factions have started sabotaging their rivals, hampering our efforts to win votes and carry out our policies.
 
-[? if erc_civic_dissent > 30 : Our ties with civil society organizations are strained due to recent party decisions.  ?]
-[? if erc_pragmatic_dissent > 30 : The pragmatic wing is displeased with the direction of our party. ?]
-[? if erc_core_dissent > 30 : The republican core of our party feels says we're betraying our principles. ?]
-[? if erc_left_dissent > 30: The left wing is quite unhappy with our course of action. ?]
+[? if erc_civic_dissent > 30 and erc_civic_strength >= 5 : Our ties with civil society organizations are strained due to recent party decisions.  ?]
+[? if erc_pragmatic_dissent > 30 and erc_pragmatic_strength >= 5 : The pragmatic wing is displeased with the direction of our party. ?]
+[? if erc_core_dissent > 30 and erc_core_strength >= 5 : The republican core of our party feels says we're betraying our principles. ?]
+[? if erc_left_dissent > 30 and erc_left_strength >= 5: The left wing is quite unhappy with our course of action. ?]
 
 Something must be done to reinforce party unity.
 
@@ -88,28 +88,28 @@ Enforcing party discipline reduces dissent, but it could lead to an exit of diss
 
 @concessions_civic
 title: Give concessions to the civil organizations.
-view-if: erc_civic_dissent > 30
+view-if: erc_civic_dissent > 30 and erc_civic_strength >= 5
 on-arrival: erc_civic_dissent -= 15; erc_pragmatic_dissent += 10
 
 We have promised to follow through with our promises to many civil society organizations. The pragmatic wing of our party is bickering about it not being very realistic.
 
 @concessions_core
 title: Give concessions to our republican core.
-view-if: erc_core_dissent > 30
+view-if: erc_core_dissent > 30 and erc_core_strength >= 5
 on-arrival: erc_core_dissent -= 15; erc_left_dissent += 8; erc_pragmatic_dissent += 8;
 
 We have promised to take more policy suggestions from the republican core. Both the left and pragmatic wings of the party might be displeased.
 
 @concessions_left
 title: Give concessions to the left.
-view-if: erc_left_dissent > 30
+view-if: erc_left_dissent > 30 and erc_left_strength >= 5
 on-arrival: erc_left_dissent -= 15; erc_pragmatic_dissent += 5; erc_core_dissent += 5
 
 We have promised that we will listen to the left wing of the party. Of course, this leads to increased dissent from the pragmatics and the republican core.
 
 @concessions_pragmatics
 title: Give concessions to the pragmatics.
-view-if: erc_pragmatic_dissent > 30
+view-if: erc_pragmatic_dissent > 30 and erc_pragmatic_strength >= 5
 on-arrival: erc_pragmatic_dissent -= 15; erc_left_dissent += 5; erc_civic_dissent += 10;
 
 We have promised to follow the path of pragmatism and Realpolitik a bit closer from now on. This upsets the civic organizations and the left wing of our party, for they believe that values should always come first.

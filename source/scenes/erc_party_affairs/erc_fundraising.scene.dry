@@ -99,7 +99,7 @@ In times of economic uncertainty, it's never popular to increase public subsidie
 title: Lobby for a reduction of party subsidies
 subtitle: [? if not erc_advisor_action: \[-1 resources\] ?]
 choose-if: party_resources_mult > 0 and erc_pragmatic_strength < 30 and (erc_advisor_action or party_resources > 0)
-unavailable-subtitle: [? if party_resources_mult <= 0: Party subsidies are already virtually non-existing. ?][? if erc_left_strength >= 30: The Pragmatics oppose this, and they are too strong at the moment. ?][? if not erc_advisor_action and party_resources < 1: Not enough resources. ?]
+unavailable-subtitle: [? if party_resources_mult <= 0: Party subsidies are already virtually non-existing. ?][? if erc_pragmatic_strength >= 30: The Pragmatics oppose this, and they are too strong at the moment. ?][? if not erc_advisor_action and party_resources < 1: Not enough resources. ?]
 on-arrival: {!
     if (Q.party_resources_mult > 0 && Q.erc_pragmatic_strength < 30 && (Q.erc_advisor_action || Q.party_resources > 0)) {
         var reactionTransfers = [];
