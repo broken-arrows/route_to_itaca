@@ -22,10 +22,10 @@ Fact is, the party needs resources to work. [? if party_income < 2: Right now, t
 
 @higher_allocation
 title: Lobby for an increase of party subsidies
-choose-if: party_resources_mult <=3 and erc_left_strength < 30
-unavailable-subtitle: [? if party_resources_mult > 3: Party subsidies are already as high as they can reasonably be. ?][? if erc_left_strength >= 30: The Left faction opposes this, and they are too strong at the moment.?]
+choose-if: party_resources_mult <= 2 and erc_left_strength < 30
+unavailable-subtitle: [? if party_resources_mult > 2: Party subsidies are already as high as they can reasonably be. ?][? if erc_left_strength >= 30: The Left faction opposes this, and they are too strong at the moment.?]
 on-arrival: {!
-    if (Q.party_resources_mult <= 3 && Q.erc_left_strength < 30) {
+    if (Q.party_resources_mult <= 2 && Q.erc_left_strength < 30) {
         var reactionTransfers = [];
         Q.party_resources += 1;
         Q.party_resources_mult += 1;
@@ -170,7 +170,7 @@ on-arrival: {!
 
         Q.party_resources += 1;
         if (Q.party_income > 0) {
-            if (Q.party_income_increased == 2) {
+            if (Q.party_income_increased) {
                 Q.party_income += 1;
             } else {
                 Q.party_income_increased = true;

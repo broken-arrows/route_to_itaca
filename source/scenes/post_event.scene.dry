@@ -189,7 +189,7 @@ if (has_time_passed) {
             fundingSeats = Q[fundingList + "_parlament_s"] * playerShare;
         }
         var sizeGrant = fundingSeats >= 20 ? 2 : 1;
-        var subsidyLevel = Math.max(0, Number(Q.party_resources_mult) || 0);
+        var subsidyLevel = Math.min(3, Math.max(0, Number(Q.party_resources_mult) || 0));
         var publicFunding = subsidyLevel > 0 ? sizeGrant + subsidyLevel - 1 : 0;
         var baseFunding = publicFunding + Math.max(0, Number(Q.party_income) || 0);
         var yearlyFunding = baseFunding > 0 ? Math.max(1, baseFunding - (Number(Q.difficulty) || 0)) : 0;
