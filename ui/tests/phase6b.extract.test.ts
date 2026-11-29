@@ -3,14 +3,14 @@ import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { extractFiles, extractProject } from 'dendrynexus-ten/lib/localization-extract.js';
 import { compile } from 'dendrynexus-ten/lib/parsers/content.js';
 import { collectUnits, captureContent, renderContent } from 'dendrynexus-ten/lib/localization.js';
 import { convertLine } from 'dendrynexus-ten/lib/ui/content/html.js';
 
 const require = createRequire(import.meta.url);
-const { confirmPrune } = require('../../vendor/dendrynexus-ten/lib/cli/cmd/extract-strings.js');
+const { confirmPrune } = require('dendrynexus-ten/lib/cli/cmd/extract-strings.js');
 
 const scene = (body: string, arrival = '') => ({
   name: join('source', 'scenes', 'sample.scene.dry'),
@@ -234,7 +234,7 @@ describe('Phase 6B localization extraction and discovery', () => {
       expect(prunedPreview.catalogs.ca.Retired).toBeUndefined();
       expect(prunedPreview.catalogReports.ca.orphanedKeys).toEqual(['Retired']);
       const cli = spawnSync(process.execPath,
-        [resolve(import.meta.dirname, '../../vendor/dendrynexus-ten/lib/cli/main.js'), 'extract-strings', project, '--prune'],
+        [require.resolve('dendrynexus-ten/lib/cli/main.js'), 'extract-strings', project, '--prune'],
         { encoding: 'utf8' });
       expect(cli.status).toBe(1);
       expect(cli.stderr).toContain('interactive terminal');

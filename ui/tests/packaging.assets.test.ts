@@ -6,7 +6,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 const { validateGameAssets, publishRuntimeAssets } = createRequire(import.meta.url)(
-  '../../vendor/dendrynexus-ten/lib/cli/game-assets.js',
+  'dendrynexus-ten/lib/cli/game-assets.js',
 ) as {
   validateGameAssets(root: string, options?: { extraSources: string[] }): {
     imageCount: number; referenceCount: number; locales: string[]; warnings: string[];

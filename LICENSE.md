@@ -48,8 +48,8 @@ and copyright notices. Preserve those notices when redistributing that material.
 The project's upstream credits include Petrograd 1917 by Autumn Chen and
 Dynamic Social Democracy by origin0; see README.md for links.
 
-The vendored engine in vendor/dendrynexus-ten/ is, however, under MIT license; see
-vendor/dendrynexus-ten/LICENSE. Other third-party code, fonts, photographs,
+The dendrynexus-ten game engine uses the MIT license.
+Other third-party code, fonts, photographs,
 artwork, and datasets remain subject to their respective licenses or rights.
 Their inclusion in this repository does not grant rights under either of the
 licenses for original contributions above.

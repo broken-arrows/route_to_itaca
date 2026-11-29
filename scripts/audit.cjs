@@ -1,8 +1,8 @@
 'use strict';
 
 const path = require('path');
-const { cmd: auditCommand } = require('../vendor/dendrynexus-ten/lib/cli/cmd/audit');
-const { validateGameAssets } = require('../vendor/dendrynexus-ten/lib/cli/game-assets');
+const { cmd: auditCommand } = require('dendrynexus-ten/lib/cli/cmd/audit');
+const { validateGameAssets } = require('dendrynexus-ten/lib/cli/game-assets');
 const root = path.resolve(__dirname, '..');
 auditCommand.run({ project: root }, err => {
   if (err) {

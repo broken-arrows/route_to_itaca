@@ -14,8 +14,8 @@ async function boot() {
   new Function(read('out/html/jquery-1.11.1.min.js'))();
   (globalThis as any).jQuery = w.jQuery;
   (globalThis as any).$ = w.jQuery;
-  const BrowserUI = require('../../vendor/dendrynexus-ten/lib/ui/browser.js');
-  const { convertJSONToGame } = require('../../vendor/dendrynexus-ten/lib/engine.js');
+  const BrowserUI = require('dendrynexus-ten/lib/ui/browser.js');
+  const { convertJSONToGame } = require('dendrynexus-ten/lib/engine.js');
   const game = await new Promise<any>((accept, reject) => convertJSONToGame(read('out/game.json'), (error: any, value: any) => error ? reject(error) : accept(value)));
   w.mountWidgets = vi.fn();
   w.RTI_GAME_LIB = require('../../source/lib/index.js');

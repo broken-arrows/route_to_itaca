@@ -173,7 +173,7 @@ Start.
   it('replaces and clears Classic sprite corners, including legacy saved maps', () => {
     const require = createRequire(import.meta.url);
     new Function(readFileSync(resolve(import.meta.dirname, '../../out/html/jquery-1.11.1.min.js'), 'utf8'))();
-    const BrowserUI = require('../../vendor/dendrynexus-ten/lib/ui/browser.js');
+    const BrowserUI = require('dendrynexus-ten/lib/ui/browser.js');
     const ui = Object.create(BrowserUI.prototype);
     ui.spriteLocs = { topLeft: 1, topRight: 1, bottomLeft: 1, bottomRight: 1 };
     document.body.innerHTML = Object.keys(ui.spriteLocs).map(loc => '<div id="' + loc + 'Sprite"></div>').join('');

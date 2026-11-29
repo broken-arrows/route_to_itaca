@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { DendryAdapter } from '../src/engine/adapter';
-import { miniGameText } from './fixtures/mini-game';
+import { miniGame, miniGameText } from './fixtures/mini-game';
 
 describe('DendryAdapter hand mechanics', () => {
   let adapter: DendryAdapter;
@@ -54,6 +54,27 @@ describe('DendryAdapter hand mechanics', () => {
     const back = adapter.choose(0);
     expect(back.sceneId).toBe('desk');
     expect(back.hand).toHaveLength(1); // hand untouched
+  });
+
+  it('clears the displayed hand and capacity on entering a pinned-only hand', () => {
+    const game = structuredClone(miniGame);
+    Object.assign(game.scenes.advisor_note, {
+      isHand: true, maxCards: 0, options: [{ id: '@back_to_desk' }],
+    });
+    Object.assign(game.scenes.back_to_desk, { isPinnedCard: true });
+    const player = DendryAdapter.fromJSONText(JSON.stringify(game));
+    player.beginGame();
+    player.choose(0);
+    const { frame } = player.drawCard('gov_deck');
+    expect(frame.hand).toHaveLength(1);
+    expect(frame.maxCards).toBe(2);
+    const pinnedOnly = player.playPinnedCard('advisor_note');
+    expect(pinnedOnly.pinned.map(card => card.id)).toEqual(['back_to_desk']);
+    expect(pinnedOnly.hand).toEqual([]);
+    expect(pinnedOnly.maxCards).toBe(0);
+    const restored = player.playPinnedCard('back_to_desk');
+    expect(restored.hand).toEqual(frame.hand);
+    expect(restored.maxCards).toBe(2);
   });
 
   it('export/import round-trips hand and qualities', () => {

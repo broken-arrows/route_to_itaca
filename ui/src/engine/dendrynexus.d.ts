@@ -86,7 +86,7 @@ declare module 'dendrynexus-ten/lib/engine.js' {
     // Installs the game's own code namespace (source/lib/*), handed to
     // compiled content as a third `G` parameter alongside `state`/`Q` in
     // on-arrival/on-departure/on-display, predicates, and expression inserts.
-    // See vendor/dendrynexus-ten/lib/engine.js DendryEngine.prototype.setGameLib.
+    // See dendrynexus-ten/lib/engine.js DendryEngine.prototype.setGameLib.
     gameLib: Record<string, unknown> & {
       /** Materialize captured recipes in English for native comparisons/lists. */
       englishText(recipe: unknown): string;
@@ -135,7 +135,7 @@ declare module 'dendrynexus-ten/lib/ui/content/html.js' {
   }
   export function createRenderer(options?: { formatText?: (text: string) => string }): HTMLRenderer;
   export function convert(paragraphs: unknown[]): string;
-  // Verified against vendor/dendrynexus-ten/lib/ui/content/html.js
+  // Verified against dendrynexus-ten/lib/ui/content/html.js
   // (module.exports.convertLine = _contentToHTML): the engine's compiled
   // choice/card titles and subtitles are dendry "content" arrays
   // (e.g. ['The Desk']), not plain strings, despite RawChoice/RawCard

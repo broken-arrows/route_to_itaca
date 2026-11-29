@@ -44,6 +44,7 @@
   var main = function (dendryUI) {
     ui = dendryUI;
     game = ui.game;
+    ui.recoverySaveFilename = "route-to-itaca.dnt";
     ui.setTextFormatter(formatText);
     ui.translateUI = tr;
 

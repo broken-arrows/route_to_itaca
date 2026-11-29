@@ -17,7 +17,7 @@ interface AssetValidation {
   warnings: string[];
 }
 const { validateGameAssets, publishRuntimeAssets } = createRequire(import.meta.url)(
-  '../vendor/dendrynexus-ten/lib/cli/game-assets.js',
+  'dendrynexus-ten/lib/cli/game-assets.js',
 ) as {
   validateGameAssets(root: string, options: { extraSources: string[] }): AssetValidation;
   publishRuntimeAssets(root: string, dest: string, validation: AssetValidation): void;

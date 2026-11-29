@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const require = createRequire(import.meta.url);
 (globalThis as any).jQuery = vi.fn();
-const BrowserUserInterface = require('../../vendor/dendrynexus-ten/lib/ui/browser.js') as {
+const BrowserUserInterface = require('dendrynexus-ten/lib/ui/browser.js') as {
   prototype: Record<string, any>;
 };
 const gameJs = readFileSync(resolve(import.meta.dirname, '../../out/html/game.js'), 'utf8');

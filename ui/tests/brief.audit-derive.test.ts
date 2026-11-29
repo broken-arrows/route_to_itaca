@@ -2,8 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { writeFileSync, readFileSync, mkdtempSync, mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { createRequire } from 'node:module';
 import { join } from 'node:path';
 
+const require = createRequire(import.meta.url);
 const ROOT = join(__dirname, '..', '..');
 const GAME = join(ROOT, 'out', 'game.json');
 
@@ -20,7 +22,7 @@ describe('audit-globals deriveFrom check', () => {
       mkdirSync(join(project, 'out'));
       writeFileSync(join(project, 'out/game.json'), JSON.stringify(game));
       expect(() =>
-        execFileSync(process.execPath, ['vendor/dendrynexus-ten/lib/cli/main.js', 'audit', project,
+        execFileSync(process.execPath, [require.resolve('dendrynexus-ten/lib/cli/main.js'), 'audit', project,
           '--config', join(ROOT, 'dendrynexus.audit.mjs')], { cwd: ROOT, stdio: 'pipe' }),
       ).toThrow(/Unknown derivation: totally_bogus/);
     } finally {

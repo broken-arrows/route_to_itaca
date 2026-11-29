@@ -5,13 +5,13 @@ const require = createRequire(import.meta.url);
 (globalThis as any).jQuery = vi.fn();
 
 const BrowserUserInterface = require(
-  '../../vendor/dendrynexus-ten/lib/ui/browser.js',
+  'dendrynexus-ten/lib/ui/browser.js',
 ) as {
   prototype: Record<string, any>;
   canonicalSlot(slot: string | number): string;
 };
 const { createSaveStore } = require(
-  '../../vendor/dendrynexus-ten/lib/persistence.js',
+  'dendrynexus-ten/lib/persistence.js',
 ) as {
   createSaveStore(options: Record<string, unknown>): any;
 };
@@ -131,6 +131,7 @@ describe('old-shell persistence adapter', () => {
 
   it.each(['manual save', 'autosave rotation'])('offers an importable snapshot of the current game if a %s write fails', async (action) => {
     const ui = makeUi();
+    ui.recoverySaveFilename = 'route-to-itaca.dnt';
     const persist = vi.fn().mockResolvedValue(true);
     vi.stubGlobal('navigator', { storage: { persist } });
     const showMessage = vi.fn<(message: string, download: () => void) => void>();

@@ -622,7 +622,7 @@ describe('DeskView', () => {
   // fix round 1 stripped and discarded it; Task 7 EXTRACTS it instead, to
   // DeskMonth, rather than dropping it on the floor. A `heading`-type
   // content node is exactly what a `=` line in the .dry source compiles to
-  // (vendor/dendrynexus-ten/lib/ui/content/html.js's `_paragraphsToHTML`,
+  // (dendrynexus-ten/lib/ui/content/html.js's `_paragraphsToHTML`,
   // case 'heading' -> '<h1>...</h1>'), so this fixture is the real compiled
   // shape, not a hand-written HTML string.
   it('extracts a leading <h1> heading as the desk title (DeskMonth), instead of stripping it from the note', () => {

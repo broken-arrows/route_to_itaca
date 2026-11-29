@@ -6,7 +6,7 @@ const plainRenderer = createRenderer();
 /**
  * The engine hands us titles/subtitles as dendry "content" arrays
  * (e.g. ['The Desk']) even though RawChoice/RawCard declare `title: string`
- * — verified against vendor/dendrynexus-ten/lib/engine.js
+ * — verified against dendrynexus-ten/lib/engine.js
  * (`_makeDisplayContent(title, false)` in `__getChoiceDisplayData`).
  * convertLine flattens content to plain text (and passes an already-plain
  * string through unchanged), so we normalize at this boundary — the one
@@ -91,6 +91,8 @@ export class CaptureUI {
   removeChoices(): void {
     this.choices = [];
     this.decks = [];
+    this.hand = [];
+    this.maxCards = 0;
     this.pinned = [];
   }
   displayGameOver(): void {}
@@ -118,10 +120,7 @@ export class CaptureUI {
 
   /** Reset per-action volatile state (choices are re-displayed each scene). */
   resetTransient(): void {
-    this.choices = [];
-    this.decks = [];
-    this.hand = [];
-    this.pinned = [];
+    this.removeChoices();
     this.signals = [];
   }
 }

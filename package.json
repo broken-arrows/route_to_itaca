@@ -5,7 +5,7 @@
   "main": "out/html/index.html",
   "scripts": {
     "dendrynexus-ten": "dendrynexus-ten",
-    "build:classic": "dendrynexus-ten make-html --publish-game-lib --publish-game-assets && npm run audit",
+    "build:classic": "node scripts/build-classic.cjs && npm run audit",
     "package": "node scripts/package.cjs",
     "audit": "node scripts/audit.cjs",
     "extract:strings": "dendrynexus-ten extract-strings",
@@ -23,7 +23,7 @@
   },
   "homepage": "https://github.com/broken-arrows/route_to_itaca",
   "dependencies": {
-    "dendrynexus-ten": "file:vendor/dendrynexus-ten",
+    "dendrynexus-ten": "github:broken-arrows/dendrynexus-ten",
     "parliament-svg": "^3.0.0"
   }
 }

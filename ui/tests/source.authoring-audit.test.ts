@@ -6,8 +6,8 @@ import { promisify } from 'node:util';
 import { describe, expect, it, vi } from 'vitest';
 
 const require = createRequire(import.meta.url);
-const { auditSourceFiles } = require('../../vendor/dendrynexus-ten/lib/audit.js');
-const { cmd } = require('../../vendor/dendrynexus-ten/lib/cli/cmd/audit.js');
+const { auditSourceFiles } = require('dendrynexus-ten/lib/audit.js');
+const { cmd } = require('dendrynexus-ten/lib/cli/cmd/audit.js');
 const policy = {
   deprecatedSceneProperties: {
     'is-card': 'Use role: card.',

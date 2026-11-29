@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 const require = createRequire(import.meta.url);
 const { formatSaveSceneName, formatSaveTimestamp } = require(
-  '../../vendor/dendrynexus-ten/lib/ui/save-label.js',
+  'dendrynexus-ten/lib/ui/save-label.js',
 ) as {
   formatSaveSceneName(scene: string): string;
   formatSaveTimestamp(timestamp: string): string;

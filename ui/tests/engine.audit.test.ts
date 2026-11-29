@@ -2,7 +2,7 @@ import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
 
 const require = createRequire(import.meta.url);
-const { auditCompiledGame } = require('../../vendor/dendrynexus-ten/lib/audit.js') as {
+const { auditCompiledGame } = require('dendrynexus-ten/lib/audit.js') as {
   auditCompiledGame(game: object, options: object): {
     violations: unknown[];
     unknownWidgets: string[];

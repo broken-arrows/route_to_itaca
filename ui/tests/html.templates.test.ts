@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 Object.assign(globalThis, { jQuery: () => {} });
-const BrowserUI = require('../../vendor/dendrynexus-ten/lib/ui/browser.js');
+const BrowserUI = require('dendrynexus-ten/lib/ui/browser.js');
 delete (globalThis as { jQuery?: unknown }).jQuery;
 
 describe('Classic formatter installation', () => {
@@ -17,16 +17,18 @@ describe('Classic formatter installation', () => {
       ui.game = { data: { glossary: { terms: [{ id: 'erc', match: ['ERC'], colour: 'erc' }] } } };
       ui.dendryEngine = { touchedSettings: true, setGameLib() {} };
       const window: Record<string, any> = { dendryUI: ui, alert() {}, RTI_GAME_LIB: {} };
-      const file = template === 'custom' ? '../../out/html/game.js'
-        : `../../vendor/dendrynexus-ten/lib/templates/html/${template}/+game.js`;
-      runInNewContext(readFileSync(resolve(import.meta.dirname, file), 'utf8'), {
+      const file = template === 'custom' ? resolve(import.meta.dirname, '../../out/html/game.js')
+        : require.resolve(`dendrynexus-ten/lib/templates/html/${template}/+game.js`);
+      runInNewContext(readFileSync(file, 'utf8'), {
         window, console: { log() {} },
       });
       window.dendryModifyUI(ui);
       expect(window.displayText).toBeUndefined();
       const html = ui.contentToHTML.convertLine('ERC');
-      if (template === 'custom') expect(html).toContain("data-term='erc'");
-      else expect(html).toBe('ERC');
+      if (template === 'custom') {
+        expect(ui.recoverySaveFilename).toBe('route-to-itaca.dnt');
+        expect(html).toContain("data-term='erc'");
+      } else expect(html).toBe('ERC');
       const other = Object.create(BrowserUI.prototype);
       other.setTextFormatter((text: string) => `Other:${text}`);
       expect(other.contentToHTML.convertLine('ERC')).toBe('Other:ERC');

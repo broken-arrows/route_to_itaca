@@ -2,8 +2,8 @@ import { createRequire } from 'node:module';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 const require = createRequire(import.meta.url);
-const { createSaveStore } = require('../../vendor/dendrynexus-ten/lib/persistence.js');
-const { DendryEngine, NullUserInterface } = require('../../vendor/dendrynexus-ten/lib/engine.js');
+const { createSaveStore } = require('dendrynexus-ten/lib/persistence.js');
+const { DendryEngine, NullUserInterface } = require('dendrynexus-ten/lib/engine.js');
 const saveKey = 'dnt:integrity:save:manual-1';
 const ledgerKey = 'dnt:integrity:achievements';
 const store = () => createSaveStore({ storage: localStorage, ifid: 'integrity', gameVersion: '0.1.0' });

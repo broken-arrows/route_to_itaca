@@ -24,7 +24,7 @@
     "d3-array": "^3.2.4",
     "d3-scale": "^4.0.2",
     "d3-shape": "^3.2.0",
-    "dendrynexus-ten": "file:../vendor/dendrynexus-ten",
+    "dendrynexus-ten": "github:broken-arrows/dendrynexus-ten",
     "pinia": "^3.0.0",
     "vue": "^3.5.45",
     "vue-i18n": "^11.4.23"

@@ -3,16 +3,8 @@
 const fs = require("fs");
 const path = require("path");
 const { spawnSync } = require("child_process");
-const { listFiles } = require("../vendor/dendrynexus-ten/lib/cli/game-assets");
+const { listFiles } = require("dendrynexus-ten/lib/cli/game-assets");
 const root = path.resolve(__dirname, "..");
-const engineCLI = path.join(
-  root,
-  "vendor",
-  "dendrynexus-ten",
-  "lib",
-  "cli",
-  "main.js",
-);
 const stage = path.join(root, "out", "release");
 
 function run(script, args, cwd = root) {
@@ -66,12 +58,7 @@ try {
   }
   // Force one shared compilation, then build both consumers from that artifact.
   // The same publication flags and audit are used by build:classic and existing CI.
-  run(engineCLI, [
-    "make-html",
-    "--force",
-    "--publish-game-lib",
-    "--publish-game-assets",
-  ]);
+  run(path.join(root, "scripts", "build-classic.cjs"), ["--force"]);
   run(path.join(root, "scripts", "audit.cjs"), []);
   run(
     path.join(root, "ui", "node_modules", "vite", "bin", "vite.js"),

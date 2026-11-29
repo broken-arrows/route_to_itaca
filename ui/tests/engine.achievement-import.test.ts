@@ -2,8 +2,8 @@ import { createRequire } from 'node:module';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 const require = createRequire(import.meta.url);
-const { DendryEngine, NullUserInterface } = require('../../vendor/dendrynexus-ten/lib/engine.js');
-const { createSaveStore } = require('../../vendor/dendrynexus-ten/lib/persistence.js');
+const { DendryEngine, NullUserInterface } = require('dendrynexus-ten/lib/engine.js');
+const { createSaveStore } = require('dendrynexus-ten/lib/persistence.js');
 const key = 'dnt:achievement-import:achievements';
 const date = '2026-08-15T12:00:00.000Z';
 // Loading re-renders the saved scene, so the fixture needs one to restore.

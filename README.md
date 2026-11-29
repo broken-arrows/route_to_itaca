@@ -22,7 +22,7 @@ This repo is quite heavy compared to other mods or dendry games since I include 
 
 ### Strictly required folders and files
 
-The `source` folder, `vendor` folder, and the `out/html` folder contain game-essential components, even if some of the contents on the latter get re-written on game build. This goes beyond broken images and assets, as many bits of the original `css`, `js`, and `html` files have been adapted to the needs of this mod. **Without those the basic game will NOT work as intended**, these do way more than just visual changes.
+The `source` and `out/html` folders contain game-essential components, even if some of the contents on the latter get re-written on game build. This goes beyond broken images and assets, as many bits of the original `css`, `js`, and `html` files have been adapted to the needs of this mod. **Without those the basic game will NOT work as intended**, these do way more than just visual changes.
 
 ### Demographics and data analyses
 
@@ -40,7 +40,7 @@ _Note: the `d3-parliament` and `d3-linegraph` libraries has been heavily modifie
 
 ### Modified Game Engine
 
-The Game Engine itself is a first-class part of this repo, and lives in `vendor/dendrynexus-ten/`. It has been heavily modified to fit the needs of this project. Do not assume stuff will work using the original [dendrynexus](https://github.com/aucchen/dendrynexus) library. See `vendor/dendrynexus-ten/VENDORING.md` for more details on where it was forked from and how it compares to the original.
+The game uses [dendrynexus-ten](https://github.com/broken-arrows/dendrynexus-ten), a fork of DendryNexus adapted for this project.
 
 ### Building the game
 

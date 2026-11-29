@@ -24,6 +24,11 @@ export default defineConfig({
       }
       this.emitFile({
         type: 'asset',
+        fileName: 'licenses/dendrynexus-ten.txt',
+        source: readFileSync(require.resolve('dendrynexus-ten/LICENSE')),
+      });
+      this.emitFile({
+        type: 'asset',
         fileName: 'licenses/fflate.txt',
         source: readFileSync(join(dirname(require.resolve('fflate/package.json')), 'LICENSE'), 'utf8'),
       });
@@ -45,30 +50,7 @@ export default defineConfig({
     },
   },
   optimizeDeps: {
-    // The dendry engine is CommonJS (`module.exports = {convert, convertLine}`)
-    // AND a `file:` dependency junctioned into node_modules. Vite does not
-    // pre-bundle LINKED packages by default — it resolves the junction to the
-    // real `vendor/` path and serves the file as raw source. Raw CJS has no ESM
-    // named exports, so the browser dies with:
-    //   "does not provide an export named 'convertLine'"
-    // Listing the engine's entrypoints here forces esbuild to pre-bundle them,
-    // which is what performs the CJS -> ESM interop.
-    //
-    // This bites the DEV SERVER ONLY, which is why it hid for two phases: vitest
-    // runs the engine through Node's native `require` (CJS is fine) and the
-    // production build goes through Rollup + `build.commonjsOptions` below.
-    // Neither exercises Vite's module server. Do not "simplify" this away
-    // without loading the app in a real browser.
-    // `source/lib/index.js` (the GAME's own code) is CommonJS for the SAME
-    // reason as the engine above, but it is a RELATIVE import (`game-bindings.ts`
-    // imports it by path, not as a package) — `optimizeDeps.include` only
-    // redirects BARE/package specifiers to its pre-bundled cache, so listing a
-    // relative path here has NO effect on what actually gets served (confirmed:
-    // it does get pre-bundled into `.vite/deps`, but the import is never
-    // rewritten to point at it). `game-bindings.ts` works around the dev
-    // server serving it raw with a namespace import + a `window.RTI_GAME_LIB`
-    // fallback instead — see that file's header. Do not "fix" this by adding a
-    // relative path here again; it doesn't do anything.
+    // Prebundle the CommonJS engine entrypoints used by the new UI at cold start.
     include: [
       'dendrynexus-ten/lib/engine.js',
       'dendrynexus-ten/lib/localization.js',
@@ -77,17 +59,9 @@ export default defineConfig({
     ],
   },
   build: {
-    // Same CJS engine, other bundler: Rollup resolves the junction to its real
-    // `vendor/dendrynexus-ten` path, which falls outside the default CJS-interop
-    // scope (/node_modules/). Widen the include so the named exports are
-    // detected in the production build. `source/lib` (the GAME's own code —
-    // game-bindings.ts) is the same story: it's CommonJS (`module.exports`,
-    // dual-consumable with the old shell's plain <script> tags) and lives
-    // outside node_modules, so without this Rollup treats it as ESM with no
-    // exports and the build fails with `"default" is not exported by
-    // "../source/lib/index.js"`.
+    // The game library is also CommonJS and lives outside node_modules.
     commonjsOptions: {
-      include: [/node_modules/, /vendor[\\/]dendrynexus-ten/, /source[\\/]lib/],
+      include: [/node_modules/, /source[\\/]lib/],
     },
   },
   test: {

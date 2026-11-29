@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const require = createRequire(import.meta.url);
 const { createSaveStore } = require(
-  '../../vendor/dendrynexus-ten/lib/persistence.js',
+  'dendrynexus-ten/lib/persistence.js',
 ) as {
   createSaveStore(options: {
     storage: Storage;
