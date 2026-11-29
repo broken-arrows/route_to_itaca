@@ -52,7 +52,7 @@ go-to: parlament_card.sovereignty
 title: Let's get this done!
 subtitle: [? if parlament_referendum_saw_ciu: CiU is very probably going to hold this against us. ?][? if parlament_referendum_saw_erc: Without even the votes from ERC, there's a chance this gets brushed off as some sort of as an "unrealistic" CUP chicanery. ?]
 choose-if: (player_party != "erc" or (erc_pragmatic_strength < 30 and erc_roadmap < 3)) and (independence_parlament_s >= parlament_s_majority or speaker_party = "cup")
-unavailable-subtitle: [? if erc_pragmatic_strength >= 30 and erc_roadmap < 3 : The pragmatics within our party currently enjoy a position of strength, and are currently skeptical in thinking this may be the best course of action. ?][? if independence_parlament_s >= parlament_s_majority and speaker_party != "cup": Without a clear pro-independence majority in the Parlament, Speaker of the House [+ speaker +] does not feel now is the right time for this. ?]
+unavailable-subtitle: [? if erc_pragmatic_strength >= 30 and erc_roadmap < 3 : The pragmatics within our party currently enjoy a position of strength, and are currently skeptical in thinking this may be the best course of action. ?][? if independence_parlament_s < parlament_s_majority and speaker_party != "cup": Without a clear pro-independence majority in the Parlament, Speaker of the House [+ speaker +] does not feel now is the right time for this. ?]
 go-to: ciu_sure if (not unio_split or parlament_current_ciu_roadmap <= 1) and not parlament_referendum_saw_ciu; erc_sure if not player_party = "erc" and erc_roadmap <= 1 and not parlament_referendum_saw_erc; vote
 
 @ciu_sure

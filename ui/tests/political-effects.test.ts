@@ -154,6 +154,23 @@ describe('Persistent political reactions', () => {
     expect(q.political_effects).toEqual(before.political_effects);
   });
 
+  it('reaches the second dues step and caps subsidies at level 3', () => {
+    const {a,q}=setup();
+    Object.assign(q,{party_income:1,party_income_increased:false});
+    a.goToScene('erc_fundraising.raise_rates');
+    expect(q.party_income).toBe(1); expect(q.party_income_increased).toBe(true);
+    a.goToScene('erc_fundraising.raise_rates');
+    expect(q.party_income).toBe(2);
+    q.erc_fundraising_timer=0;
+    expect(a.goToScene('erc_fundraising').choices.find(c=>c.id==='erc_fundraising.raise_rates')!.canChoose).toBe(false);
+    a.goToScene('erc_fundraising.higher_allocation');
+    a.goToScene('erc_fundraising.higher_allocation');
+    expect(q.party_resources_mult).toBe(3);
+    const resources=q.party_resources;
+    a.goToScene('erc_fundraising.higher_allocation');
+    expect(q.party_resources_mult).toBe(3); expect(q.party_resources).toBe(resources);
+  });
+
   it('uses the united dues route and actually lowers dues through the lower option', () => {
     const {a,q}=setup();
     Object.assign(q,{erc_in_jxsi:true,player_in_jxsi:true,jxsi_in_congreso:false,jxsi_in_local:false});

@@ -8,7 +8,8 @@
     "build:classic": "dendrynexus-ten make-html --publish-game-lib --publish-game-assets && npm run audit",
     "package": "node scripts/package.cjs",
     "audit": "node scripts/audit.cjs",
-    "extract:strings": "dendrynexus-ten extract-strings"
+    "extract:strings": "dendrynexus-ten extract-strings",
+    "translate": "node scripts/translation-editor/server.cjs"
   },
   "repository": {
     "type": "git",

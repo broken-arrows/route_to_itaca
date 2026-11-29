@@ -54,13 +54,6 @@
         ui.dendryEngine.beginGame();
       });
     }
-    // I want these settings on by default, but the engine does not have a way to set them and I don't fancy touching that sht.
-    if (!window.dendryUI.dendryEngine.touchedSettings) {
-      window.dendryUI.animate = true;
-      window.dendryUI.show_portraits = true;
-      window.dendryUI.dark_mode = false;
-      window.dendryUI.saveSettings();
-    }
     return !!window.ClassicI18n;
   };
 
@@ -82,7 +75,6 @@
     playtestKeys = ""; // TODO: REMOVE PLAYTEST GATE.
     var save_element = document.getElementById("options");
     window.populateOptions();
-    window.dendryUI.dendryEngine.touchedSettings = true;
     save_element.style.display = "block";
     if (!save_element.onclick) {
       save_element.onclick = function (evt) {
@@ -738,7 +730,12 @@
 
   window.onload = async function () {
     if (window.classicLocaleReady) await window.classicLocaleReady;
-    window.dendryUI.loadSettings({ show_portraits: false });
+    // First-visit defaults only; a stored settings-old record always wins.
+    window.dendryUI.loadSettings({
+      animate: true,
+      show_portraits: true,
+      dark_mode: false,
+    });
     if (window.dendryUI.dark_mode) {
       document.body.classList.add("dark-mode");
     }

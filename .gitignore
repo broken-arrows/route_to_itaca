@@ -35,3 +35,6 @@ Overview.pdf
 /ui/tests/macro-calibration.test.ts
 /ui/tests/natural-balance.test.ts
 /ui/tests/fiscal-outliers.test.ts
+
+# Local translation tool
+/scripts/translation-editor/
