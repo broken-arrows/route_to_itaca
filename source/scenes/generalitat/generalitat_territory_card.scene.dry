@@ -1029,7 +1029,7 @@ We have prepared the contractual transition and technical rollout for a public, 
 - @post_event
 
 @roads1
-title: Work on removing tool roads
+title: Work on removing toll roads
 subtitle: Tolls in Catalonia have been remarkably more extensive and expensive than in Spain for a while now. \[-1 budget \]
 choose-if: territory_controls_ministry and government_budget > 0
 view-if: not territory_roads or territory_roads < 1
