@@ -45,8 +45,8 @@
   "- Raise Regional Taxes when the next budget is discussed.": "- Raise Regional Taxes when the next budget is discussed.",
   "- Raise the shared social spending cap through the next budget.": "- Raise the shared social spending cap through the next budget.",
   "- That the planned reform of the Constitution includes provisions for further decentralization. ": "- That the planned reform of the Constitution includes provisions for further decentralization. ",
-  "- The new government will pursue a Roadmap of {clause1}{clause2}, to be fulfilled by {clause3}{clause4}.": "- The new government will pursue a Roadmap of {clause1}{clause2}, to be fulfilled by {clause3}{clause4}.",
-  "- The new government will pursue a Roadmap of {clause1}{clause2}{clause3}{clause4}{clause5}{clause6}, to be fulfilled by {clause7}{clause8}.": "- The new government will pursue a Roadmap of {clause1}{clause2}{clause3}{clause4}{clause5}{clause6}, to be fulfilled by {clause7}{clause8}.",
+  "- Pursue a Roadmap of {clause1}{clause2}, to be fulfilled by {clause3}{clause4}.": "- Pursue a Roadmap of {clause1}{clause2}, to be fulfilled by {clause3}{clause4}.",
+  "- Pursue a Roadmap of {clause1}{clause2}{clause3}{clause4}{clause5}{clause6}, to be fulfilled by {clause7}{clause8}.": "- Pursue a Roadmap of {clause1}{clause2}{clause3}{clause4}{clause5}{clause6}, to be fulfilled by {clause7}{clause8}.",
   "- Universal healthcare access. ": "- Universal healthcare access. ",
   "-1": "-1",
   "-2": "-2",
@@ -6255,5 +6255,11 @@
   "​VOX, Public Domain, <a target=\"_blank\" class=\"link\" href=\"https://commons.wikimedia.org/w/index.php?curid=30795789\">commons.wikimedia.org/w/index.php?curid=30795789</a> (2014)": "​VOX, Public Domain, <a target=\"_blank\" class=\"link\" href=\"https://commons.wikimedia.org/w/index.php?curid=30795789\">commons.wikimedia.org/w/index.php?curid=30795789</a> (2014)",
   "With {clause1}{clause2} now having entered the Parlament, this positioning is seen as quite necessary by many! ": "With {clause1}{clause2} now having entered the Parlament, this positioning is seen as quite necessary by many! ",
   "With angry teachers on the street and a Ministry deeply against any concession that would put further strain on Generalitat finances, it looks like the labour dispute is here to stay. ": "With angry teachers on the street and a Ministry deeply against any concession that would put further strain on Generalitat finances, it looks like the labour dispute is here to stay. ",
-  "With angry workers on the street and a Ministry unable to broker any suitable agreement, it looks like the labour dispute is here to stay. ": "With angry workers on the street and a Ministry unable to broker any suitable agreement, it looks like the labour dispute is here to stay. "
+  "With angry workers on the street and a Ministry unable to broker any suitable agreement, it looks like the labour dispute is here to stay. ": "With angry workers on the street and a Ministry unable to broker any suitable agreement, it looks like the labour dispute is here to stay. ",
+  "- Increase Healthcare spending. {clause1}": "- Increase Healthcare spending. {clause1}",
+  "· Fourth achievement batch.": "· Fourth achievement batch.",
+  "Changelog": "Changelog",
+  "Future Updates": "Future Updates",
+  "pre-release closed beta": "pre-release closed beta",
+  "v0.3.0": "v0.3.0"
 }

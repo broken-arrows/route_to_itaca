@@ -57,7 +57,12 @@ on-arrival: {!
         }) : G.text("<span style='color: var(--{party}); font-style: italic;'>Sovereignty</span> <span style='color: var(--erc); font-style: italic;'>government</span>", {
             party: String(Q.parlament_current_ciu)
         })))))));
-        if (Q.parlament_coalition_sovereignty_deadline > Q.year && Q.roadmap_year > Q.parlament_coalition_sovereignty_deadline) Q.roadmap_year = Q.parlament_coalition_sovereignty_deadline;
+        var deadline = Q.parlament_coalition_sovereignty_deadline;
+        if (deadline > Q.year && (!Q.roadmap_year || Q.roadmap_year > deadline)) {
+            Q.roadmap_year = deadline;
+        } else if (!Q.roadmap_year) {
+            Q.roadmap_year = Q.year + 2;
+        }
         if (Q.parlament_coalition_concessions_indy) {
             var signatories = Q.cat_coalition.concat(Q.cat_coalition_support);
             var roadmap = Math.max.apply(null, signatories.map(function (p) { return Q[p + "_roadmap"] || 0; }));

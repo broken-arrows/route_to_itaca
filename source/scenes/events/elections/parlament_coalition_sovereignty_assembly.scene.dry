@@ -87,7 +87,7 @@ on-arrival: {!
     Q.parlament_coalition_sovereignty_assembly_yes_pc = Math.round(Q.parlament_coalition_sovereignty_assembly_yes * 1000 / 3030) / 10;
     Q.parlament_coalition_sovereignty_assembly_result = yes === 1515 ? 'tie' : yes > 1515 ? 'approve' : 'veto';
     Q.parlament_coalition_sovereignty_assembly_terms = JSON.parse(JSON.stringify(Q.parlament_coalition_sovereignty_last_terms || []));
-    Q.parlament_coalition_sovereignty_assembly_deadline = n(Q.parlament_coalition_sovereignty_deadline) || n(Q.roadmap_year);
+    Q.parlament_coalition_sovereignty_assembly_deadline = n(Q.parlament_coalition_sovereignty_deadline) || n(Q.roadmap_year) || Q.year + 2;
     if (Q.parlament_coalition_concessions_indy) Q.parlament_coalition_sovereignty_assembly_terms.push({ policy: "indy", target: 1 });
     if (Q.parlament_coalition_sovereignty_assembly_result == "tie") {
         this.achieve("tie_1515");

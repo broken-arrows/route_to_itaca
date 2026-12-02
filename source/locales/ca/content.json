@@ -103,8 +103,8 @@
   "- Raise Regional Taxes when the next budget is discussed.": null,
   "- Raise the shared social spending cap through the next budget.": null,
   "- That the planned reform of the Constitution includes provisions for further decentralization. ": null,
-  "- The new government will pursue a Roadmap of {clause1}{clause2}, to be fulfilled by {clause3}{clause4}.": "- El nou govern seguirà el Full de Ruta acordat: {clause1}{clause2}, que s’haurà de complir abans de {clause3}{clause4}.",
-  "- The new government will pursue a Roadmap of {clause1}{clause2}{clause3}{clause4}{clause5}{clause6}, to be fulfilled by {clause7}{clause8}.": "- El nou govern seguirà el Full de Ruta acordat: {clause1}{clause2}{clause3}{clause4}{clause5}{clause6}, que s’haurà de complir abans de {clause7}{clause8}.",
+  "- Pursue a Roadmap of {clause1}{clause2}, to be fulfilled by {clause3}{clause4}.": "- El nou govern seguirà el Full de Ruta acordat: {clause1}{clause2}, que s’haurà de complir abans de {clause3}{clause4}.",
+  "- Pursue a Roadmap of {clause1}{clause2}{clause3}{clause4}{clause5}{clause6}, to be fulfilled by {clause7}{clause8}.": "- El nou govern seguirà el Full de Ruta acordat: {clause1}{clause2}{clause3}{clause4}{clause5}{clause6}, que s’haurà de complir abans de {clause7}{clause8}.",
   "- Universal healthcare access. ": null,
   "-1": null,
   "-2": null,
@@ -6267,5 +6267,11 @@
   "​VOX, Public Domain, <a target=\"_blank\" class=\"link\" href=\"https://commons.wikimedia.org/w/index.php?curid=30795789\">commons.wikimedia.org/w/index.php?curid=30795789</a> (2014)": null,
   "With {clause1}{clause2} now having entered the Parlament, this positioning is seen as quite necessary by many! ": null,
   "With angry teachers on the street and a Ministry deeply against any concession that would put further strain on Generalitat finances, it looks like the labour dispute is here to stay. ": null,
-  "With angry workers on the street and a Ministry unable to broker any suitable agreement, it looks like the labour dispute is here to stay. ": null
+  "With angry workers on the street and a Ministry unable to broker any suitable agreement, it looks like the labour dispute is here to stay. ": null,
+  "- Increase Healthcare spending. {clause1}": null,
+  "· Fourth achievement batch.": null,
+  "Changelog": "Historial de Versions",
+  "Future Updates": "Plans pel Futur",
+  "pre-release closed beta": null,
+  "v0.3.0": null
 }

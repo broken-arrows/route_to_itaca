@@ -524,10 +524,11 @@ describe('presidential pressure, assembly and nomination', () => {
       frame = a.choose(frame.choices.findIndex(c => c.id === phase + '.withdrawal'));
     }
     Object.assign(a.qualities, {
-      parlament_coalition_concessions_indy: 1, [P + 'deadline']: 2017,
+      parlament_coalition_changes: true, parlament_coalition_concessions_indy: 1, [P + 'deadline']: 2017,
       parlament_coalition_policy_education: true, parlament_coalition_policy_education_target: 0,
       parlament_coalition_policy_health: true, parlament_coalition_policy_health_target: target,
     });
+    frame = a.goToScene(phase + '.choices');
     a.choose(frame.choices.findIndex(c => c.id === phase + '.submit'));
     expect(a.qualities.parlament_coalition_proposal_accept).toBe(accepted);
     if (accepted) {

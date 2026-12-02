@@ -41,7 +41,7 @@ set-jump: choices_menu
 
 @choices_menu
 
- - The new government will pursue a Roadmap of [? if not parlament_coalition_concessions_indy: [+ jxsi_roadmap : roadmap +]?][? if parlament_coalition_concessions_indy: [? if jxsi_roadmap >= cup_roadmap: [+ jxsi_roadmap : roadmap +]?][? if cup_roadmap > jxsi_roadmap: [+ cup_roadmap : roadmap +]?]?], to be fulfilled by [? if not parlament_coalition_sovereignty_deadline: [+ roadmap_year +]?][? if parlament_coalition_sovereignty_deadline: [+ parlament_coalition_sovereignty_deadline +]?].
+ - Pursue a Roadmap of [? if not parlament_coalition_concessions_indy: [+ jxsi_roadmap : roadmap +]?][? if parlament_coalition_concessions_indy: [? if jxsi_roadmap >= cup_roadmap: [+ jxsi_roadmap : roadmap +]?][? if cup_roadmap > jxsi_roadmap: [+ cup_roadmap : roadmap +]?]?], to be fulfilled by [? if not parlament_coalition_sovereignty_deadline: [? if roadmap_year: [+ roadmap_year +]?][? if not roadmap_year: [+ year + 2 +]?]?][? if parlament_coalition_sovereignty_deadline: [+ parlament_coalition_sovereignty_deadline +]?].
 
 [? if parlament_coalition_sovereignty_withdrawal: - Artur Mas must step down.?]
 

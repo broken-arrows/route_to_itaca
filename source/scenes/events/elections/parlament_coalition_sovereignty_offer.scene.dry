@@ -56,7 +56,7 @@ on-arrival: {!
         Q[prefix + 'policy_' + term.policy] = true;
         Q[prefix + 'policy_' + term.policy + '_target'] = term.target;
     }
-    if (Q.parlament_coalition_sovereignty_assembly_deadline > Q.year && Q.roadmap_year > Q.parlament_coalition_sovereignty_assembly_deadline) {
+    if (Q.parlament_coalition_sovereignty_assembly_deadline > Q.year && (Q.roadmap_year || Q.year + 2) > Q.parlament_coalition_sovereignty_assembly_deadline) {
         Q.parlament_coalition_sovereignty_deadline = Q.parlament_coalition_sovereignty_assembly_deadline;
     }
     var candidate = Q.parlament_coalition_proposal_president_name;

@@ -174,7 +174,7 @@ on-arrival: {!
         var count = policies.filter(function (p) {
             return Q['parlament_coalition_policy_' + p];
         }).length;
-        var deadline = n(Q.parlament_coalition_sovereignty_deadline) || n(Q.roadmap_year);
+        var deadline = n(Q.parlament_coalition_sovereignty_deadline) || n(Q.roadmap_year) || Q.year + 2;
         var reasons = reasonList([]);
         if (count < (name === 'Neus Munté' ? 3 : 2))(addReason(reasons, G.text("The CUP expects a broader set of social commitments before making an exception for {name}.", {
             name: String(name),
@@ -203,7 +203,8 @@ on-arrival: {!
                 return term.policy !== 'indy' && (!Q['parlament_coalition_policy_' + term.policy] || n(Q['parlament_coalition_policy_' + term.policy + '_target']) < n(term.target));
             });
             if (weakened)(addReason(reasons, G.text('The new proposal weakens social commitments previously offered and voted by the CUP\'s assembly.')));
-            if (deadline > n(Q.parlament_coalition_sovereignty_assembly_deadline))(addReason(reasons, G.text('The new proposal pushes the roadmap deadline past what was promised and voted by the CUP\'s assembly.')));
+            var assemblyDeadline = n(Q.parlament_coalition_sovereignty_assembly_deadline);
+            if (assemblyDeadline > 0 && deadline > assemblyDeadline)(addReason(reasons, G.text('The new proposal pushes the roadmap deadline past what was promised and voted by the CUP\'s assembly.')));
         }
         return (reasons.length && Q.player_party === 'cup' ? G.text("This proposal goes against what the party's National Assembly agreed.{reasons}", {
             reasons: G.joinText(reasons.text, ' ')

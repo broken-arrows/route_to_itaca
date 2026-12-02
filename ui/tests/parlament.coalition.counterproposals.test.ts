@@ -205,6 +205,7 @@ describe('sovereignty counter-proposals', () => {
   it.each(routes)('can accept a received social agreement without a roadmap upgrade in %s', route => {
     const a = adapter(route, 'Carles Puigdemont');
     a.goToScene(route);
+    a.qualities.roadmap_year = 2016;
     a.qualities[P + 'phase'] = 2;
     const frame = a.goToScene(route);
     expect(a.qualities.parlament_coalition_concessions_indy).toBe(0);
@@ -213,6 +214,47 @@ describe('sovereignty counter-proposals', () => {
     a.choose(accept);
     expect(a.qualities.parlament_coalition_proposal_accept, String(a.qualities[P + 'reject_reasons'])).toBe(true);
     expect(a.qualities[P + 'phase']).toBe(0);
+    expect(a.qualities.roadmap_year).toBe(2016);
+  });
+
+  it.each(routes)('uses the two-year deadline in the offer and the signed pact in %s', route => {
+    const a = adapter(route, 'Carles Puigdemont');
+    const q = a.qualities;
+    q.roadmap_year = 0;
+    q[P + 'phase'] = 2;
+
+    const offer = a.goToScene(route);
+    expect(offer.html).toContain(String(Number(q.year) + 2));
+    expect(q.roadmap_year).toBe(0);
+    expect(q[P + 'deadline']).toBe(0);
+
+    const accept = offer.choices.findIndex(c => c.id === route + '.accept');
+    expect(offer.choices[accept]?.canChoose).toBe(true);
+    a.choose(accept);
+    expect(q[P + 'can_form']).toBe(true);
+    expect(q.roadmap_year).toBe(Number(q.year) + 2);
+  });
+
+  it('carries the fallback year voted by the CUP assembly across a calendar year', () => {
+    const route = 'parlament_coalition_joint_cup_phase_erc_player_jxsi_led';
+    const a = adapter(route);
+    const q = a.qualities;
+    Object.assign(q, { roadmap_year: 0, coalition_phase_timer: 1, [P + 'phase']: 2 });
+    a.goToScene(P + 'assembly.vote');
+    expect(q[P + 'assembly_deadline']).toBe(2017);
+
+    Object.assign(q, {
+      year: 2016, coalition_phase_timer: 0, [P + 'phase']: 3,
+      [P + 'assembly_result']: 'approve', [P + 'replacement_needed']: false,
+    });
+    const offer = a.goToScene(route);
+    expect(q[P + 'deadline']).toBe(2017);
+    expect(offer.html).toContain('2017');
+    const accept = offer.choices.findIndex(c => c.id === route + '.accept');
+    expect(offer.choices[accept]?.canChoose, String(q[P + 'candidate_reason'])).toBe(true);
+    a.choose(accept);
+    expect(q[P + 'can_form']).toBe(true);
+    expect(q.roadmap_year).toBe(2017);
   });
 
   it.each(routes)('generates an NPC response that stays stable during player editing in %s', route => {

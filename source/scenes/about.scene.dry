@@ -15,7 +15,8 @@ In any case, if you're lost or confused on what's this about, do check the info 
 - @route_to_itaca: Route to Ítaca - AAH
 - @frequent_questions: Frequently Asked Questions
 - @bug_report: Bug Reporting
-- @changelog: Changelog & Future Updates
+- @changelog: Changelog
+- @future_plans: Future Updates
 - @credits: Credits
 - @root: Back
 
@@ -113,17 +114,25 @@ Any and all reports are most welcome!
 
 · First achievement batch.
 
+
+
+@future_plans
+
 = Future Plans
 
-**v0.2.0** - *pre-release beta* - TBD, circa 2027
+**v0.2.0** - *pre-release closed alpha* - TBD, circa 2027
 
 · Local Elections
-
-· October 2017 events, aka. "Rubicon".
 
 · Playable CUP.
 
 · Second achievement batch.
+
+**v0.3.0** - *pre-release closed beta* - TBD, circa 2027
+
+· October 2017 events, aka. "Rubicon".
+
+· Third achievement batch.
 
 **v1.0.0** - TBD
 
@@ -131,7 +140,7 @@ Any and all reports are most welcome!
 
 · UI revamp.
 
-· Third achievement batch.
+· Fourth achievement batch.
 
 · ???
 
